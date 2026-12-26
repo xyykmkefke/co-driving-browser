@@ -1,0 +1,47 @@
+# 个人人机共驾浏览器集群 · 工作目录
+
+**版本**：v3.4（个人非商业立项定稿）· 2026-12-26
+**状态**：已立项 ✔　｜　下一步：Gate 0a 证伪实验（两周级）
+
+个人非商业项目 —— 不设预算、不设工期、不设人力；只回答三件事：值不值得做、能不能证伪、失败怎么退（总书 6.1）。
+
+## 目录
+
+| 路径 | 是什么 | 先读 |
+| --- | --- | --- |
+| `00-总书/` | 集群立项总书 v3.4（全文） + v3.2→v3.3 审校报告 | 总书 → 附录 → 报告 |
+| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一 · 引擎内核与控制总线（L0/L1） | [立项说明书.md](https://github.com/xyykmkefke/servo-core/blob/main/立项说明书.md) |
+| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二 · 零拷贝原生桌面工作台与宿主外壳（L2） | [立项说明书.md](https://github.com/xyykmkefke/human-shell/blob/main/立项说明书.md) |
+| [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三 · 本地因果浏览图谱与开放记忆引擎（L3） | [立项说明书.md](https://github.com/xyykmkefke/browse-graph/blob/main/立项说明书.md) |
+
+## 文件
+
+- `00-总书/个人人机共驾浏览器集群-立项总书-v3.4.md` —— 完整总书：三仓库边界、五项冻结契约、三个立项说明书、四道门禁、个人非商业立项定稿（第六部分）、已核实主张（附录）
+- `00-总书/审校报告-v3.2→v3.3.md` —— 47 条修订（原文 → 依据 → 修正），21 条已核实、5 条建议
+- `servo-core/立项说明书.md`、`human-shell/立项说明书.md`、`browse-graph/立项说明书.md` —— 各项目分册（总书对应部分 + 契约/门禁索引 + 第一件事）
+
+## 现在的状态
+
+| 项 | 状态 |
+| --- | --- |
+| 立项 | 通过（个人非商业，v3.4） |
+| 第一件事 | Gate 0a 证伪实验（两周级，见总书 6.2） |
+| 代码 | 未初始化（各文件夹 README 里是目录约定，待 Gate 0a 通过后建） |
+| 并行/依赖 | `browse-graph` 可并行开工；`human-shell` 的启动条件是 Gate 0 通过 |
+
+## 最小端到端（别忘）
+
+非商业项目最贵的是动机：先打通「打开一页 → 语义树 → Spool → `ledger.jsonl` → `bg-cli` 能查」，可以丑（总书 6.4）。
+
+内容由AI生成
+
+---
+AIGC:
+  Label: "1"
+  ContentProducer: 001191340100MA8QP9WJ5400000
+  ProduceID: cca8523b-7473-4501-a25b-4e8e18ed81ff:f0c7afec-9ba5-424a-abf0-bb1c994a6763
+  ReservedCode1: ""
+  ContentPropagator: 001191340100MA8QP9WJ5400000
+  PropagateID: cca8523b-7473-4501-a25b-4e8e18ed81ff:f0c7afec-9ba5-424a-abf0-bb1c994a6763
+  ReservedCode2: ""
+---

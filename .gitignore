@@ -1,0 +1,9 @@
+# 三个项目是独立仓库（各自有 .git 与远端），本仓只放总书与文档入口
+/servo-core/
+/human-shell/
+/browse-graph/
+
+# 本地工具/IDE 状态
+.arts/
+.codeartsdoer/
+.security/
