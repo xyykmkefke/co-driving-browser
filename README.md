@@ -38,7 +38,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 立项 | 通过（个人非商业，v3.4） |
-| 第一件事 | Gate 0a 证伪实验（两周级，见总书 6.2） |
+| 第一件事 | Gate 0a 证伪实验（两周级，总书 6.2）——探针清单已落 [`servo-core/gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) |
 | 代码 | 未初始化（各文件夹 README 里是目录约定，待 Gate 0a 通过后建） |
 | 并行/依赖 | `browse-graph` 可并行开工；`human-shell` 的启动条件是 Gate 0 通过 |
 
