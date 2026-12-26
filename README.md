@@ -20,6 +20,19 @@
 - `00-总书/审校报告-v3.2→v3.3.md` —— 47 条修订（原文 → 依据 → 修正），21 条已核实、5 条建议
 - `servo-core/立项说明书.md`、`human-shell/立项说明书.md`、`browse-graph/立项说明书.md` —— 各项目分册（总书对应部分 + 契约/门禁索引 + 第一件事）
 
+## 远端（GitHub · 私有）
+
+四个仓库，四个 git 根：根目录本身是 `co-driving-browser`，三个项目目录各自独立成仓（根仓 `.gitignore` 忽略它们）。
+
+| 仓库 | 本地位置 | 内容 |
+| --- | --- | --- |
+| `xyykmkefke/co-driving-browser` | 根目录 | README + `00-总书/` |
+| `xyykmkefke/servo-core` | `./servo-core` | 项目一分册 + README |
+| `xyykmkefke/human-shell` | `./human-shell` | 项目二分册 + README |
+| `xyykmkefke/browse-graph` | `./browse-graph` | 项目三分册 + README |
+
+先均建为 **private**；按立项书定位它们是三块独立开源仓，待 Gate 0a 通过后再转 public（转公开时先补 LICENSE / MPL-2.0 头注，见总书 6.5）。
+
 ## 现在的状态
 
 | 项 | 状态 |
