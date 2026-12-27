@@ -1,7 +1,7 @@
 # 个人人机共驾浏览器集群 · 工作目录
 
 **版本**：v3.4（个人非商业立项定稿）· 2026-12-26
-**状态**：已立项 ✔　｜　下一步：Gate 0a 证伪实验（两周级）
+**状态**：已立项 ✔　｜　Gate 0a 进行中：A0/A1/P2/P3/P4/P8 通过，P1 有条件，P5 用 A1 代，**P6/P7 需 fork**
 
 个人非商业项目 —— 不设预算、不设工期、不设人力；只回答三件事：值不值得做、能不能证伪、失败怎么退（总书 6.1）。
 
@@ -38,8 +38,8 @@
 | 项 | 状态 |
 | --- | --- |
 | 立项 | 通过（个人非商业，v3.4） |
-| 第一件事 | Gate 0a 证伪实验（两周级，总书 6.2）——探针清单已落 [`servo-core/gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) |
-| 代码 | 未初始化（各文件夹 README 里是目录约定，待 Gate 0a 通过后建） |
+| 第一件事 | Gate 0a 证伪实验（两周级，总书 6.2）——探针清单与实测结果见 [`servo-core/gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) |
+| 代码 | `servo-core/gate0a/` 已有探针 crate 与实测记录（`probe-surfman`、`probe-servo-run`）；三个正式 `crates/` 目录仍待 Gate 0 通过后建 |
 | 并行/依赖 | `browse-graph` 可并行开工；`human-shell` 的启动条件是 Gate 0 通过 |
 
 ## 最小端到端（别忘）
