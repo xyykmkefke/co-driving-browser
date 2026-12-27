@@ -1,7 +1,7 @@
 # 个人人机共驾浏览器集群 · 工作目录
 
 **版本**：v3.4（个人非商业立项定稿）· 2026-12-26
-**状态**：已立项 ✔　｜　**Gate 0a 通过 ✔**（详 [`servo-core/gate0a/探针清单.md`](servo-core/gate0a/探针清单.md) §9/§10）　｜　**Gate 0b 通过 ✔**（B0–B4，详 [`servo-core/gate0b/探针清单.md`](servo-core/gate0b/探针清单.md) §7）　｜　**Gate 0c 进行中**：C0/C1a/C1b/C3a/C4a ☑、**C3 真 Servo 强杀 ☑（fork 版）**、C2 阻塞（无 macOS 实机）、C4 真 Servo 待做（详 [`servo-core/gate0c/探针清单.md`](servo-core/gate0c/探针清单.md) §8）
+**状态**：已立项 ✔　｜　**Gate 0a 通过 ✔**（详 [`servo-core/gate0a/探针清单.md`](servo-core/gate0a/探针清单.md) §9/§10）　｜　**Gate 0b 通过 ✔**（B0–B4，详 [`servo-core/gate0b/探针清单.md`](servo-core/gate0b/探针清单.md) §7）　｜　**Gate 0c 进行中**：C0/C1a/C1b/C3a/C4a ☑、**C3 真 Servo 强杀 ☑（fork 版）**、**C4 真 Servo 热轮换 ☑（fork 版）**、**只剩 C2 阻塞（无 macOS 实机）**（详 [`servo-core/gate0c/探针清单.md`](servo-core/gate0c/探针清单.md) §8/§9）
 
 个人非商业项目 —— 不设预算、不设工期、不设人力；只回答三件事：值不值得做、能不能证伪、失败怎么退（总书 6.1）。
 
@@ -38,7 +38,7 @@
 | 项 | 状态 |
 | --- | --- |
 | 立项 | 通过（个人非商业，v3.4） |
-| 第一件事 | **Gate 0a 通过**（2026-12-27）——无窗口缓存驻留全通（[`gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) §7/§9/§10）；**Gate 0b 通过**（2026-12-27）——B0/B1 0px 几何等价、B2 DisplayList 截断绘制归零、B3/B4 令牌双缓冲 SHM + 违约写槽 0 panic（[`gate0b/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0b/探针清单.md) §7）；**Gate 0c 进行中**：C1b 已过（WSL2 真 Servo Content 子进程 userns+seccomp 沙箱，12-28 00:11）；**C3 真 Servo 强杀已过（fork 版，12-28 00:55）**；剩余 C2（macOS，阻塞）与 C4 真 Servo（预热池 250ms） |
+| 第一件事 | **Gate 0a 通过**（2026-12-27）——无窗口缓存驻留全通（[`gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) §7/§9/§10）；**Gate 0b 通过**（2026-12-27）——B0/B1 0px 几何等价、B2 DisplayList 截断绘制归零、B3/B4 令牌双缓冲 SHM + 违约写槽 0 panic（[`gate0b/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0b/探针清单.md) §7）；**Gate 0c 进行中**：C1b ✔、**C3 真 Servo 强杀 ✔（fork 版）**、**C4 真 Servo 热轮换 ✔（fork 版，p95 80 ms）**；**只剩 C2（macOS，阻塞）** |
 | 代码 | `servo-core/gate0a/`、`gate0b/`、`gate0c/` 已有探针清单与实测记录；fork 版 0a/0b 探针与补丁在工作区外 `C:/tmp/g0-fork/`（分支 `gate0a-p6p7`，最新 `a0d9025ef`）；0c 的 Linux 构建在 WSL2 ext4 `/root/g0c/servo`（同分支 `af4407b4b`）；三个正式 `crates/` 目录仍待 Gate 0 全通后建 |
 | 并行/依赖 | `browse-graph` 可并行开工；`human-shell` 的启动条件是 Gate 0 通过 |
 
