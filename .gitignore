@@ -7,3 +7,6 @@
 .arts/
 .codeartsdoer/
 .security/
+
+# 另一工具（workbuddy）的本地记忆，不入版本库
+.workbuddy-ai/
