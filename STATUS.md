@@ -23,11 +23,11 @@
 | --- | --- | --- | --- |
 | `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 2、`zenith-ipc` gate1 5、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 27 passed / 0 failed | 28 passed / 0 failed |
 | `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 4、graph-ledger 1、graph-mcp 2 + gate2 1 | 20 passed / 0 failed | 20 passed / 0 failed |
-| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`） | 24 passed / 0 failed | 24 passed / 0 failed |
+| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence 与 GPU 合成 pass `gl_fences_ok=4500`、`composite_red=357474 composite_overlay=120000`、`APP_EXIT=0`） | 24 passed / 0 failed | 24 passed / 0 failed |
 
 ## 仍未做（需对应平台 / 真实 Servo / 网络环境）
 
-- `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵；S9 剩余：真实 GPU 合成（`shell-compositor` 持有真实 surfman 面）与 4 窗格覆盖层渲染（`tools/shell-servo-smoke` 已在 WSL2 Xvfb 与 Windows 原生 WGL 跑通直接 `RenderingContext` 接线、像素回读与 GPU Fence）。
+- `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵；S9 剩余：4 窗格覆盖层渲染（`tools/shell-servo-smoke` 已在 WSL2 Xvfb 与 Windows 原生 WGL 跑通直接 `RenderingContext` 接线、像素回读与 GPU Fence，并在 WSL2 跑通真实 GL Fence 与 GPU 合成 pass：`gl.blit_framebuffer` 合成到纹理 FBO + 覆盖层条回读校验）。
 - `human-shell` Gate 3 D4 剩余：真实 GPU 合成未验证（WSL2 Xvfb/Windows 原生窗口事件循环、合成面 `present`/`wait_fence`、`handoff.release` 控制面闭环、`Handoff Dock` surfman widget surface + GL 自绘内容与回读校验均已跑通）。
 - `servo-core`：macOS 侧 `browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑 B14；未配置 `BROWSERD_SERVO_BRIDGE` 时仍走适配器内占位）。
 - Gate 3 第 2 项剩余：真实站点登录/验证码流程（无账号凭据未测）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。

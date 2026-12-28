@@ -29,7 +29,7 @@
 | S6 | 逐 `WebView` 帧调度器（60/20/0 fps） | `shell-app`：`frame_scheduler_tiered_refresh` | ☑ 本机已验证 |
 | S7 | OS Keychain 来源绑定填充 | `shell-app`：`keychain_origin_binding` | ☑ 本机已验证 |
 | S8 | macOS 原生拼音 / Linux `fcitx5`/`ibus` 输入法矩阵 | 无对应平台与真实输入法 | ☐ 外部环境待验 |
-| S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；Windows 原生（surfman WGL）实跑 `frames=7300 fences_ok=7301`、回读 `pixels=480000 non_blank=480000 red=478239`、`APP_EXIT=0`；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机可验证部分通过；真实 GPU 合成（`shell-compositor` 持有真实 surfman 面）与 4 窗格覆盖层渲染待验 |
+| S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；Windows 原生（surfman WGL）实跑 `frames=7300 fences_ok=7301`、回读 `pixels=480000 non_blank=480000 red=478239`、`APP_EXIT=0`（合成 pass 之前的版本）；WSL2 追加真实 GL Fence（`gl_fences_ok=4500`）与 GPU 合成 pass（`gl.blit_framebuffer` 合成到纹理 FBO + 覆盖层条，回读 `composite_pixels=480000 composite_red=357474 composite_overlay=120000`、`APP_EXIT=0`）；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机可验证部分通过；4 窗格覆盖层渲染待验 |
 
 **Gate 2 第 1 项结论**：S1–S7、S9 本机可验证部分通过；S8 与 S9 的真实 GPU 合成/4 窗格覆盖层渲染需在 macOS / Linux 桌面 + 真实输入法 + 带 GPU 环境补验。
 
@@ -100,7 +100,7 @@
 **外部环境待验（本机无法验证，未虚报通过）**
 
 - `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵（需 macOS / Linux 桌面 + 真实输入法）。
-- `human-shell` S9 剩余：真实 GPU 合成（`shell-compositor` 持有真实 surfman 面；本机 WSL2 Xvfb 为 llvmpipe 软件 GL，Windows 侧 `shell-servo-smoke` 与 `winit-smoke` Dock 自绘均走 surfman WGL 真实驱动路径）与 4 窗格覆盖层渲染。
+- `human-shell` S9 剩余：4 窗格覆盖层渲染（本机 WSL2 Xvfb 为 llvmpipe 软件 GL，Windows 侧 `shell-servo-smoke` 与 `winit-smoke` Dock 自绘均走 surfman WGL 真实驱动路径；WSL2 已跑通真实 GL Fence 与 GPU 合成 pass）。
 - `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑）。
 - Gate 3 第 2 项剩余：真实站点登录/验证码流程（无账号凭据未测）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
