@@ -1,0 +1,146 @@
+# Gate 0–3 验收对照报告
+
+> 日期：2026-12-28　｜　范围：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`
+> 规则：只记录**已实测**证据；每条判据区分「本机已验证」与「外部环境待验」。本机环境：Windows x86_64 + WSL2 Ubuntu 24.04（`Ubuntu2Test`，Xvfb + llvmpipe 软件 GL）。
+
+## 1. 门禁总览
+
+| 门禁 | 状态 | 证据 | 验证环境 |
+| --- | --- | --- | --- |
+| Gate 0a（无窗口缓存驻留） | ✔ 通过 | [`servo-core/gate0a/探针清单.md`](servo-core/gate0a/探针清单.md) §9/§10（A0–A1、P1–P8） | Windows + fork `gate0a-p6p7` |
+| Gate 0b（0px 几何等价 / 绘制归零 / SHM 违约） | ✔ 通过 | [`servo-core/gate0b/探针清单.md`](servo-core/gate0b/探针清单.md) §7（B0–B4） | Windows + fork |
+| Gate 0c（沙箱与 250ms 热轮换） | ✔ 通过 | [`servo-core/gate0c/探针清单.md`](servo-core/gate0c/探针清单.md) §8/§9/§10（C0、C1a/C1b、C2、C3a/C3、C4a/C4） | WSL2 Linux + macOS 26 arm64 CI（C2） |
+| Gate 1（ACL / 写三元组 / SessionPolicy / 脱敏 / Spool） | ✔ 通过 | [`servo-core/gate1/探针清单.md`](servo-core/gate1/探针清单.md)（G1–G5，含 fork 原生 `SetTrustedInputValue`） | Windows + fork |
+| Gate 2 第 2 项（`browse-graph` 检索与 MCP） | ✔ 通过 | [`browse-graph/docs/gate2-探针清单.md`](browse-graph/docs/gate2-探针清单.md)（H1–H6；p50 9.184ms / p95 10.549ms） | Windows + WSL2 |
+| Gate 2 第 1 项（`human-shell` OSR 壳层与输入法） | ◑ 进行中（S1–S7、S9 本机可验证部分通过；S8 待对应平台） | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md)（S1–S9） | Windows + WSL2 Xvfb |
+| Gate 3（`servo-core` 侧） | ✔ 通过 | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md)（B1–B17） | Windows + WSL2 |
+| Gate 3（`human-shell` 侧） | ☑ 通过（本机可验证部分，D1–D14） | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md)（D1–D14） | Windows + WSL2 Xvfb |
+| Gate 3（`browse-graph` 侧） | ✔ 通过 | [`browse-graph/docs/gate3-探针清单.md`](browse-graph/docs/gate3-探针清单.md)（T1–T8） | Windows + WSL2 |
+
+## 2. Gate 2 第 1 项（`human-shell`）逐条对照
+
+| ID | 判据 | 证据 | 状态 |
+| --- | --- | --- | --- |
+| S1 | 三段式坐标变换往返零偏移 | `shell-tiling`：`three_stage_transform_zero_offset`、`candidate_rect_zero_offset` | ☑ 本机已验证 |
+| S2 | 二叉树平铺布局与焦点跳转 | `shell-tiling`：`split_layout_and_close` | ☑ 本机已验证 |
+| S3 | 输入法状态机 + dead-key + 候选框坐标 | `shell-ime`：`preedit_commit_dismissed`、`dead_key_compat`、`candidate_rect_zero_offset` | ☑ 本机已验证 |
+| S4 | 自研页内查找栏 | `shell-widgets`：`find_in_page_next_prev_wrap` | ☑ 本机已验证 |
+| S5 | `<select>` 下拉浮层 | `shell-widgets`：`select_popup_navigation` | ☑ 本机已验证 |
+| S6 | 逐 `WebView` 帧调度器（60/20/0 fps） | `shell-app`：`frame_scheduler_tiered_refresh` | ☑ 本机已验证 |
+| S7 | OS Keychain 来源绑定填充 | `shell-app`：`keychain_origin_binding` | ☑ 本机已验证 |
+| S8 | macOS 原生拼音 / Linux `fcitx5`/`ibus` 输入法矩阵 | 无对应平台与真实输入法 | ☐ 外部环境待验 |
+| S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机可验证部分通过；真实 GPU 合成与 4 窗格覆盖层渲染待验 |
+
+**Gate 2 第 1 项结论**：S1–S7、S9 本机可验证部分通过；S8 与 S9 的真实 GPU 合成/4 窗格覆盖层渲染需在 macOS / Linux 桌面 + 真实输入法 + 带 GPU 环境补验。
+
+## 3. Gate 3 逐条对照
+
+### 3.1 `servo-core`（B1–B17）
+
+| ID | 判据 | 证据 | 状态 |
+| --- | --- | --- | --- |
+| B1 | 完整适配器覆盖契约二 ACL 矩阵 | `bin/browserd-mcp/tests/gate3.rs::acl_matrix_full_adapter` | ☑ 本机已验证 |
+| B2 | 写三元组 / 幂等 / 抢占 / 失败重试 | `gate3.rs::write_triplet_idempotency_preempt_and_retry` | ☑ 本机已验证 |
+| B3 | 出口 PEP 与租约归属（`-32007` → `Handoff-Suspended` → `handoff.release`） | `gate3.rs::agent_egress_pep_handoff_release_and_lease` + stdio 实跑 | ☑ 本机已验证 |
+| B4 | 出口脱敏 Spool 与真 `bg-cli` 闭环 | `gate3.rs::spool_export_desensitized_and_status` + 真 `bg-cli` | ☑ 本机已验证 |
+| B5 | 审计日志 | `gate3.rs::acl_matrix_full_adapter` + `audit.tail` | ☑ 本机已验证 |
+| B6 | 租约感知 `Cold-Evicted` 内存仲裁与背压 | `zenith-arbiter` 测试 + 适配器集成 | ☑ 本机已验证 |
+| B7 | 违约子进程写 SHM 触发校验失败路径 | `zenith-shm` 测试（Windows 6 / Linux 7） | ☑ 本机已验证 |
+| B8 | 随机强杀 Content Worker 与 `GAP_MARKER` | `zenith-pool --test gate3_pool` | ☑ 本机已验证 |
+| B9 | 系统级混沌套件 5 场景 | `chaos-suite` 实跑 `5/5 PASS` | ☑ 本机已验证 |
+| B10 | 适配器 ↔ 子进程池联动 | `gate3.rs::worker_pool_integration` | ☑ 本机已验证 |
+| B11 | 语义树返回脱敏 | `gate3.rs::semantic_tree_is_desensitized` | ☑ 本机已验证 |
+| B12 | MCP 协议兼容 | `gate3.rs::mcp_protocol_compat` | ☑ 本机已验证 |
+| B13 | SHM 帧校验与强杀轮换联动 | `gate3.rs::shm_frame_validation_and_kill_rotate` | ☑ 本机已验证 |
+| B14 | `browserd-mcp` 驱动真实 Servo `WebView`（`gate3/servo-bridge`） | WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）；Windows 实跑 | ☑ 本机已验证（Linux/WSL2 + Windows）；macOS 待验 |
+| B15 | `zenith-pool` 管理真实 Servo Content Worker（`RealContentPool` + `pool-ctl`） | WSL2 与 Windows 均实跑 `real_worker_e2e.py`：`rotate` 后 `navigate` 加载目标页、语义树 11 节点、`registered content worker pids after rotate` 含新 PID、`new content worker spawned: True`、`bg-cli ingest events=2 gaps=2` | ☑ 本机已验证（Linux/WSL2 + Windows） |
+| B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未实现）、`html/dom` 391 全过 | ☑ 本机已验证（非全量 WPT） |
+| B17 | 常访问站点公开页基线 | WSL2 `site_baseline.py`：docs.rs / baidu.com / bing.com / example.com 均 `Complete` | ☑ 本机已验证（公开页） |
+
+### 3.2 `human-shell`（D1–D14）
+
+| ID | 判据 | 证据 | 状态 |
+| --- | --- | --- | --- |
+| D1 | `Handoff Dock` 接管 / 外部逃生舱 | `shell-hud`：`handoff_dock_takeover_and_external_escape` | ☑ 本机已验证 |
+| D2 | 一键派生协同（Split & Delegate） | `shell-hud`：`split_and_delegate_spawns_isolated_agent_session` | ☑ 本机已验证 |
+| D3 | 租约感知 `Cold-Evicted` 内存仲裁与背压 | `shell-hud`：`lease_aware_cold_eviction_and_backpressure` | ☑ 本机已验证 |
+| D4 | 真实窗口 / 控制面联调 | `tools/winit-smoke`：WSL2 Xvfb X11 与 Windows 原生窗口均创建真实 winit 0.30 窗口；经 `browserd-mcp` 驱动真实 Servo `WebView`（`load_status=Complete`、13 节点、`password=[REDACTED]`、`leaked=false`）；Agent 越域 `-32007` → `Handoff Dock` 真实 winit 浮窗（X11 窗口树可观测）→ 人类释放 → `handoff.release`（`released=true, was_suspended=true, owner=human`）→ `session.list` 恢复 `Human-Owned`；`Handoff Dock` 自绘内容：surfman widget surface + GL 清屏/高亮条 + 回读校验（WSL2 `highlight_pixels=4920 total_pixels=43200`、Windows `highlight_pixels=7440 total_pixels=97200`，`APP_EXIT=0`） | ☑ 本机已验证（WSL2 Xvfb + Windows 原生） |
+| D5 | 命令面板模糊检索活跃与冷驱逐会话 | `shell-hud`：`command_palette_fuzzy_search_active_and_evicted` | ☑ 本机已验证 |
+| D6 | 无头壳层会话接线 | `shell-app`：`shell_session_wires_handoff_delegate_and_palette` | ☑ 本机已验证 |
+| D7 | 多窗格合成显存预算与 GPU Fence | `shell-compositor`：`surface_bytes_match_4k_math`、`budget_fallback_to_headless_and_cold_evict`、`gpu_fence_ordering_and_headless_no_submit` | ☑ 本机已验证 |
+| D8 | Stylo 规则切换器 + 遥测 HUD | `shell-hud`：`style_switcher_and_telemetry_hud` | ☑ 本机已验证 |
+| D9 | 其余 `EmbedderControl` 覆盖层 | `shell-widgets`：`embedder_controls_state_machines` | ☑ 本机已验证 |
+| D10 | 全键盘平铺键位映射 | `shell-app`：`keymap_and_full_keyboard_tiling` | ☑ 本机已验证 |
+| D11 | 工作区布局持久化 | `shell-tiling`：`workspace_persistence_roundtrip` | ☑ 本机已验证 |
+| D12 | `ShellSession` ↔ `shell-compositor` 合成面接线 | `shell-app`：`shell_session_compositor_surfaces_and_fences` | ☑ 本机已验证 |
+| D13 | `ShellSession` 工作区保存/恢复 | `shell-app`：`shell_session_workspace_save_and_restore` | ☑ 本机已验证 |
+| D14 | winit 0.30 真实窗口事件循环 smoke | `tools/winit-smoke`：WSL2 Xvfb + xdotool `frames=3113051 fences_ok=3113051`、`dock_observed_poll=5 id=2097155`、`app_exit=0`；Windows 原生 `frames=347168 fences_ok=347168`、`app_exit=0` | ☑ 本机已验证 |
+
+### 3.3 `browse-graph`（T1–T8）
+
+| ID | 判据 | 证据 | 状态 |
+| --- | --- | --- | --- |
+| T1 | `text_simhash` 近重复聚类 | `graph-cas`：`simhash_near_duplicates`；`graph-index`：`near_duplicates_clusters_similar_text` | ☑ 本机已验证 |
+| T2 | `browse-graphd` 守护进程 | `browse-graphd --once` 实跑 | ☑ 本机已验证 |
+| T3 | Spool 中断写入（截断行 / 坏行 / CRC 失败） | `graph-ingest --test chaos`：`interrupted_spool_truncated_line_and_crc_failure_stop_ack` | ☑ 本机已验证 |
+| T4 | `GAP_MARKER` 与 `producer_epoch` 回退 | `graph-ingest --test chaos`：`gap_marker_and_producer_epoch_rollover` | ☑ 本机已验证 |
+| T5 | 幂等重放 | `graph-ingest --test chaos`：`idempotent_replay_does_not_duplicate_ledger_or_index`、`preexisting_ack_skips_events` | ☑ 本机已验证 |
+| T6 | 开放格式导出 | `graph-index`：`export_writes_markdown_and_manifest` + `bg-cli export` | ☑ 本机已验证 |
+| T7 | 完整性校验 | `graph-index`：`verify_detects_integrity_problems` + `bg-cli verify` | ☑ 本机已验证 |
+| T8 | MCP 只读聚合工具（`list_gaps` / `graph_stats`） | `graph-mcp --test gate2`：`gate2_mcp_auth_acl_audit_and_anti_injection` | ☑ 本机已验证 |
+
+## 4. 本机已验证 vs 外部环境待验
+
+**本机已验证（Windows + WSL2 Ubuntu 24.04）**
+
+- Gate 0a/0b/0c、Gate 1 全部判据；Gate 2 第 2 项 H1–H6；Gate 3 `servo-core` B1–B17、`human-shell` D1–D14、`browse-graph` T1–T8。
+- 测试规模：`servo-core` 27 passed（Windows）/ 28 passed（Linux）；`browse-graph` 20 passed / 20 passed；`human-shell` 24 passed / 24 passed；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`。
+- 真实 Servo 联调：`gate3/servo-bridge` 在 WSL2 与 Windows 驱动真实 `WebView`（`navigate` / `step_action` / `semantic.get_tree`）；`RealContentPool` + `pool-ctl` 在 WSL2 与 Windows 强杀内容进程后自动拉起新进程（B15）；`shell-servo-smoke` 在壳层进程内直接接线 `RenderingContext` 并回读真实像素（S9）；`winit-smoke` 的 `Handoff Dock` 用 surfman widget surface + GL 自绘内容并回读校验（D4）。
+
+**外部环境待验（本机无法验证，未虚报通过）**
+
+- `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵（需 macOS / Linux 桌面 + 真实输入法）。
+- `human-shell` S9 剩余：真实 GPU 合成（本机 WSL2 Xvfb 为 llvmpipe 软件 GL；Windows 侧 `winit-smoke` 的 Dock 自绘走 WGL，但 `shell-servo-smoke` 仅在 WSL2 实跑）与 4 窗格覆盖层渲染。
+- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑）。
+- Gate 3 第 2 项剩余：真实站点登录/验证码流程（无账号凭据未测）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
+- `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
+
+## 5. 复现命令（摘要）
+
+```text
+# Windows 单元测试
+servo-core:   C:\tmp\servo-test.bat test --offline --workspace -j 2
+human-shell:  build.bat test --workspace
+browse-graph: build.bat test --workspace
+
+# WSL2 单元测试
+cd /root/g3/servo-core && cargo test --offline --workspace -j 2
+cd /root/g3/human-shell && cargo test --offline --workspace -j 2
+cd /root/g3/browse-graph && cargo test --offline --workspace -j 2
+
+# WSL2 Xvfb：S9 直接 RenderingContext 接线
+Xvfb :97 -screen 0 1024x768x24 &
+export DISPLAY=:97; unset WAYLAND_DISPLAY
+/root/g0c/target-linux/debug/shell-servo-smoke
+
+# WSL2 Xvfb：D4 Handoff Dock + handoff.release 控制面闭环 + Dock 自绘
+WINIT_SMOKE_MCP=/root/g3/servo-core/target/debug/browserd-mcp \
+WINIT_SMOKE_BRIDGE=/root/g0c/target-linux/debug/servo-bridge \
+WINIT_SMOKE_SPOOL=/tmp/winit-smoke-spool \
+/root/g3/human-shell/tools/winit-smoke/target/debug/winit-smoke
+
+# Windows：D4 Handoff Dock + Dock 自绘
+WINIT_SMOKE_MCP="C:/tmp/g0-g1-target/debug/browserd-mcp.exe" \
+WINIT_SMOKE_BRIDGE="C:/tmp/g0-rust/target/debug/servo-bridge.exe" \
+WINIT_SMOKE_SPOOL="C:/tmp/winit-smoke-win-spool" \
+"C:/tmp/winit-smoke-win-target/debug/winit-smoke.exe"
+
+# Windows / WSL2：B15 RealContentPool 强杀轮换
+python gate3/servo-bridge/real_worker_e2e.py   # 环境变量见 servo-core/gate3/探针清单.md
+```
+
+## 6. 结论
+
+- Gate 0、Gate 1、Gate 2 第 2 项、Gate 3 三个仓库侧的本机可验证判据全部通过，证据见各仓探针清单。
+- Gate 2 第 1 项（`human-shell`）为 ◑ 进行中：S1–S7、S9 本机可验证部分通过，S8 与 S9 的真实 GPU 合成/4 窗格覆盖层渲染需在对应平台补验。
+- 所有未验证项已在 §4 明确列出，未计入通过。
