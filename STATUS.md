@@ -12,9 +12,9 @@
 | Gate 0c | ✔ 通过（含 macOS C2 via CI） | [`servo-core/gate0c/探针清单.md`](servo-core/gate0c/探针清单.md) |
 | Gate 1 | ✔ 通过（G1–G5，含 fork 原生 `SetTrustedInputValue`） | [`servo-core/gate1/探针清单.md`](servo-core/gate1/探针清单.md) |
 | Gate 2 第 2 项（`browse-graph`） | ✔ 通过（双模检索 p50 9.18ms / p95 10.55ms、域 ACL + 防注入 MCP、删库重建 `missing_cas=0`） | [`browse-graph/docs/gate2-探针清单.md`](browse-graph/docs/gate2-探针清单.md) |
-| Gate 2 第 1 项（`human-shell`） | ◑ 平台无关核心通过（S1–S7）；S8 输入法矩阵 / S9 winit+servo 接线待对应平台 | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md) |
+| Gate 2 第 1 项（`human-shell`） | ◑ 平台无关核心通过（S1–S7）；S9 直接 `RenderingContext` 接线通过（本机可验证部分，WSL2 Xvfb `tools/shell-servo-smoke`）；S8 输入法矩阵待对应平台 | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md) |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8：simhash 近重复、`browse-graphd`、Spool 混沌回归、开放格式导出、完整性校验、MCP 只读聚合工具 `list_gaps`/`graph_stats`） | [`browse-graph/docs/gate3-探针清单.md`](browse-graph/docs/gate3-探针清单.md) |
-| Gate 3（`servo-core` 侧） | ✔ 通过（B1–B17：`browserd-mcp` 完整适配器、`zenith-arbiter`、`zenith-shm`（Linux 真实 `memfd` 双映射 + `rkyv` 校验）、`zenith-pool`（含 `RealContentPool` + `pool-ctl` 管理真实 Servo Content Worker；Linux/WSL2 强杀后自动拉起新内容进程，Windows 侧 discover/rotate/GAP_MARKER 已验证但强杀后未自动拉起新内容进程）、`chaos-suite` 5 场景、适配器↔Worker 池联动、语义树返回脱敏、MCP 协议兼容、SHM 帧校验与强杀轮换联动、`gate3/servo-bridge` 在 WSL2 与 Windows 上驱动真实 Servo `WebView` 端到端（`navigate`/`step_action`/`semantic.get_tree`，含多进程内容子进程）、WPT 核心子集 19 测试全过（全目录：`dom/nodes` 453 测试 450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全部通过；`dom/events` 218 测试 217 通过 + 1 个 GamepadEvent 未实现；`html/dom` 391 测试全过）、常访问站点公开页基线） | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
+| Gate 3（`servo-core` 侧） | ✔ 通过（B1–B17：`browserd-mcp` 完整适配器、`zenith-arbiter`、`zenith-shm`（Linux 真实 `memfd` 双映射 + `rkyv` 校验）、`zenith-pool`（含 `RealContentPool` + `pool-ctl` 管理真实 Servo Content Worker；Linux/WSL2 与 Windows 强杀后均自动拉起新内容进程）、`chaos-suite` 5 场景、适配器↔Worker 池联动、语义树返回脱敏、MCP 协议兼容、SHM 帧校验与强杀轮换联动、`gate3/servo-bridge` 在 WSL2 与 Windows 上驱动真实 Servo `WebView` 端到端（`navigate`/`step_action`/`semantic.get_tree`，含多进程内容子进程）、WPT 核心子集 19 测试全过（全目录：`dom/nodes` 453 测试 450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全部通过；`dom/events` 218 测试 217 通过 + 1 个 GamepadEvent 未实现；`html/dom` 391 测试全过）、常访问站点公开页基线） | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
 | Gate 3（`human-shell` 侧） | ☑ 通过（本机可验证部分，D1–D14）：平台无关核心 + `tools/winit-smoke` 在 WSL2 Xvfb X11 与 Windows 原生窗口创建真实 winit 0.30 窗口、xdotool 键位驱动分割/关闭/命令面板、合成面 `present`/`wait_fence`；经 `browserd-mcp` 控制面驱动真实 Servo `WebView`（`navigate` Complete、13 节点、脱敏）；Agent 越域 `-32007` → `Handoff Dock` 真实 winit 浮窗（X11 窗口树可观测）→ 人类释放 → `handoff.release`（`released=true, was_suspended=true`）→ 恢复 `Human-Owned`；浮窗未做 GPU 自绘内容、真实 GPU 合成未验证 | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md) |
 
 ## 本机可验证的测试规模（Windows + WSL2 Linux，2026-12-28）
@@ -23,18 +23,18 @@
 | --- | --- | --- | --- |
 | `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 2、`zenith-ipc` gate1 5、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 27 passed / 0 failed | 28 passed / 0 failed |
 | `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 4、graph-ledger 1、graph-mcp 2 + gate2 1 | 20 passed / 0 failed | 20 passed / 0 failed |
-| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0） | 24 passed / 0 failed | 24 passed / 0 failed |
+| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`） | 24 passed / 0 failed | 24 passed / 0 failed |
 
 ## 仍未做（需对应平台 / 真实 Servo / 网络环境）
 
-- `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵。
+- `human-shell` Gate 2 S8：macOS 原生拼音、Linux `fcitx5`/`ibus` 三段式坐标零偏移矩阵；S9 剩余：真实 GPU 合成与 4 窗格覆盖层渲染（本机 WSL2 Xvfb 为 llvmpipe 软件 GL，`tools/shell-servo-smoke` 已跑通直接 `RenderingContext` 接线、像素回读与 GPU Fence）。
 - `human-shell` Gate 3 D4 剩余：`Handoff Dock` 浮窗为真实 winit 窗口但未做 GPU 自绘内容；真实 GPU 合成未验证（WSL2 Xvfb/Windows 原生窗口事件循环、合成面 `present`/`wait_fence`、`handoff.release` 控制面闭环已跑通）。
-- `servo-core`：macOS 侧 `browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑 B14；未配置 `BROWSERD_SERVO_BRIDGE` 时仍走适配器内占位）；`RealContentPool` 在 Windows 侧强杀后 Servo 未自动拉起新内容进程（Linux/WSL2 已拉起）。
+- `servo-core`：macOS 侧 `browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑 B14；未配置 `BROWSERD_SERVO_BRIDGE` 时仍走适配器内占位）。
 - Gate 3 第 2 项剩余：真实站点登录/验证码流程（无账号凭据未测）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
 ## 下一步建议顺序
 
-1. 在 macOS / Linux 桌面补 S8 输入法矩阵；在带 GPU 的桌面环境验证真实 GPU 合成与 `Handoff Dock` 自绘内容。
+1. 在 macOS / Linux 桌面补 S8 输入法矩阵；在带 GPU 的桌面环境验证真实 GPU 合成、4 窗格覆盖层渲染与 `Handoff Dock` 自绘内容。
 2. 在 macOS 侧接线真实 Servo `WebView`（`gate3/servo-bridge` 已提供 Linux/WSL2 与 Windows 参考实现）。
-3. 补真实站点登录/验证码基线（需账号凭据）；排查 Windows 侧强杀内容进程后 Servo 未自动拉起新内容进程的问题；扩大 WPT 覆盖并处理 3 个 debug 超时测试。
+3. 补真实站点登录/验证码基线（需账号凭据）；扩大 WPT 覆盖并处理 `dom/events` 的 GamepadEvent 未实现失败。
