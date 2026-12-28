@@ -44,7 +44,7 @@
 
 ## 最小端到端（别忘）
 
-非商业项目最贵的是动机：先打通「打开一页 → 语义树 → Spool → `ledger.jsonl` → `bg-cli` 能查」，可以丑（总书 6.4）。
+非商业项目最贵的是动机：先打通「打开一页 → 语义树 → Spool → `ledger.jsonl` → `bg-cli` 能查」，可以丑（总书 6.4）。**2026-12-28 已用真实 Servo 语义树跑通**（`servo-core/tools/emit_spool.py` → `browse-graph` 真 `bg-cli.exe`；ingest 3 事件 / 2 VisitNode / 1 因果边，`search 语义树` 命中，幂等与 rebuild 通过）；此前 `browse-graph` 的合成样本闭环见 `browse-graph/README.md`。
 
 内容由AI生成
 
