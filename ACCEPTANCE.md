@@ -12,7 +12,7 @@
 | Gate 0c（沙箱与 250ms 热轮换） | ✔ 通过 | [`servo-core/gate0c/探针清单.md`](servo-core/gate0c/探针清单.md) §8/§9/§10（C0、C1a/C1b、C2、C3a/C3、C4a/C4） | WSL2 Linux + macOS 26 arm64 CI（C2） |
 | Gate 1（ACL / 写三元组 / SessionPolicy / 脱敏 / Spool） | ✔ 通过 | [`servo-core/gate1/探针清单.md`](servo-core/gate1/探针清单.md)（G1–G5，含 fork 原生 `SetTrustedInputValue`） | Windows + fork |
 | Gate 2 第 2 项（`browse-graph` 检索与 MCP） | ✔ 通过 | [`browse-graph/docs/gate2-探针清单.md`](browse-graph/docs/gate2-探针清单.md)（H1–H6；p50 9.184ms / p95 10.549ms） | Windows + WSL2 |
-| Gate 2 第 1 项（`human-shell` OSR 壳层与输入法） | ◑ 进行中（S1–S7、S9 本机可验证部分通过；S8 待对应平台） | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md)（S1–S9） | Windows + WSL2 Xvfb |
+| Gate 2 第 1 项（`human-shell` OSR 壳层与输入法） | ◑ 进行中（S1–S7、S9 本机可验证部分通过，含 Windows 原生 WGL 4 窗格 GPU 合成 pass；S8 Linux `fcitx5` 部分通过，macOS 原生拼音待对应平台） | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md)（S1–S9） | Windows + WSL2 Xvfb |
 | Gate 3（`servo-core` 侧） | ✔ 通过 | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md)（B1–B17） | Windows + WSL2 |
 | Gate 3（`human-shell` 侧） | ☑ 通过（本机可验证部分，D1–D14） | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md)（D1–D14） | Windows + WSL2 Xvfb |
 | Gate 3（`browse-graph` 侧） | ✔ 通过 | [`browse-graph/docs/gate3-探针清单.md`](browse-graph/docs/gate3-探针清单.md)（T1–T8） | Windows + WSL2 |
@@ -29,9 +29,9 @@
 | S6 | 逐 `WebView` 帧调度器（60/20/0 fps） | `shell-app`：`frame_scheduler_tiered_refresh` | ☑ 本机已验证 |
 | S7 | OS Keychain 来源绑定填充 | `shell-app`：`keychain_origin_binding` | ☑ 本机已验证 |
 | S8 | macOS 原生拼音 / Linux `fcitx5`/`ibus` 输入法矩阵 | WSL2 Xvfb + `fcitx5 5.1.7` + `pinyin` + winit XIM：`tools/winit-smoke` `WINIT_SMOKE_IME=1` 实跑 `ime preedit="" cursor=None` → `ime commit="你好"`，`ime summary preedit_count=1 commit_count=1 last_commit="你好"`，候选窗 `Fcitx5 Input Window 367x58+100+110` 与 `set_ime_cursor_area((100,100),(2,20))` 一致（x=100、y=110），`APP_EXIT=0`；macOS 原生拼音无 macOS 环境 | ◑ Linux `fcitx5` 部分通过；macOS 原生拼音待验 |
-| S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；Windows 原生（surfman WGL）实跑 `frames=7300 fences_ok=7301`、回读 `pixels=480000 non_blank=480000 red=478239`、`APP_EXIT=0`（合成 pass 之前的版本）；WSL2 追加真实 GL Fence（`gl_fences_ok=3540`）与 4 窗格 GPU 合成 pass（`gl.blit_framebuffer` 合成到纹理 FBO 左上象限 + 3 个覆盖层象限，回读 `composite_pixels=480000 composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`）；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机可验证部分通过；真实 GPU 硬件上的合成验证待验 |
+| S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；Windows 原生（surfman WGL）实跑 `frames=7300 fences_ok=7301`、回读 `pixels=480000 non_blank=480000 red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence（`gl_fences_ok=3540`）与 4 窗格 GPU 合成 pass（`gl.blit_framebuffer` 合成到纹理 FBO 左上象限 + 3 个覆盖层象限，回读 `composite_pixels=480000 composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`）；Windows 原生（surfman WGL，真实 GPU 驱动）重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 panes=5 active_surfaces=4 composite_pixels=480000 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000 title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机已验证（WSL2 Xvfb + Windows 原生 WGL 真实 GPU 驱动） |
 
-**Gate 2 第 1 项结论**：S1–S7、S9 本机可验证部分通过（S9 含 WSL2 上的真实 GL Fence 与 4 窗格 GPU 合成 pass）；S8 Linux `fcitx5` 部分通过（WSL2 Xvfb + fcitx5 pinyin + winit XIM）；macOS 原生拼音与真实 GPU 硬件上的合成验证需在对应平台补验。
+**Gate 2 第 1 项结论**：S1–S7、S9 本机可验证部分通过（S9 含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass）；S8 Linux `fcitx5` 部分通过（WSL2 Xvfb + fcitx5 pinyin + winit XIM）；macOS 原生拼音需在 macOS 平台补验。
 
 ## 3. Gate 3 逐条对照
 
@@ -100,9 +100,9 @@
 **外部环境待验（本机无法验证，未虚报通过）**
 
 - `human-shell` Gate 2 S8 剩余：macOS 原生拼音（需 macOS 环境）；Linux `fcitx5` 部分已通过（WSL2 Xvfb + fcitx5 5.1.7 + pinyin + winit XIM）。
-- `human-shell` S9 剩余：真实 GPU 硬件上的合成验证（本机 WSL2 Xvfb 为 llvmpipe 软件 GL，Windows 侧 `shell-servo-smoke` 与 `winit-smoke` Dock 自绘均走 surfman WGL 真实驱动路径；WSL2 已跑通真实 GL Fence 与 4 窗格 GPU 合成 pass）。
-- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑）。
-- Gate 3 第 2 项剩余：真实站点登录/验证码流程（无账号凭据未测）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
+- `human-shell` S9：真实 GPU 合成已在 Windows 原生 WGL（真实 GPU 驱动）实跑通过（4 窗格 GPU 合成 pass 两次一致：`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161/1221`、`APP_EXIT=0`）；WSL2 Xvfb 为 llvmpipe 软件 GL，亦已跑通真实 GL Fence 与 4 窗格 GPU 合成 pass。
+- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑；macOS CI `b14-macos-servo-bridge` 已触发，结果待记录）。
+- Gate 3 第 2 项剩余：真实站点登录/验证码流程（公开演示站登录流程验证中；验证码不自动求解，按人机共驾协议转人工接管）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
 ## 5. 复现命令（摘要）
