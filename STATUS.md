@@ -14,8 +14,8 @@
 | Gate 2 第 2 项（`browse-graph`） | ✔ 通过（双模检索 p50 9.18ms / p95 10.55ms、域 ACL + 防注入 MCP、删库重建 `missing_cas=0`） | [`browse-graph/docs/gate2-探针清单.md`](browse-graph/docs/gate2-探针清单.md) |
 | Gate 2 第 1 项（`human-shell`） | ◑ 平台无关核心通过（S1–S7）；S8 输入法矩阵 / S9 winit+servo 接线待对应平台 | [`human-shell/docs/gate2-探针清单.md`](human-shell/docs/gate2-探针清单.md) |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8：simhash 近重复、`browse-graphd`、Spool 混沌回归、开放格式导出、完整性校验、MCP 只读聚合工具 `list_gaps`/`graph_stats`） | [`browse-graph/docs/gate3-探针清单.md`](browse-graph/docs/gate3-探针清单.md) |
-| Gate 3（`servo-core` 侧） | ✔ 通过（B1–B14：`browserd-mcp` 完整适配器、`zenith-arbiter`、`zenith-shm`（Linux 真实 `memfd` 双映射 + `rkyv` 校验）、`zenith-pool`、`chaos-suite` 5 场景、适配器↔Worker 池联动、语义树返回脱敏、MCP 协议兼容、SHM 帧校验与强杀轮换联动、`gate3/servo-bridge` 在 WSL2 驱动真实 Servo `WebView` 端到端） | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
-| Gate 3（`human-shell` 侧） | ◑ 平台无关核心通过（D1–D3、D5–D12）；D4 真实窗口/控制面联调待对应平台 | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md) |
+| Gate 3（`servo-core` 侧） | ✔ 通过（B1–B14：`browserd-mcp` 完整适配器、`zenith-arbiter`、`zenith-shm`（Linux 真实 `memfd` 双映射 + `rkyv` 校验）、`zenith-pool`、`chaos-suite` 5 场景、适配器↔Worker 池联动、语义树返回脱敏、MCP 协议兼容、SHM 帧校验与强杀轮换联动、`gate3/servo-bridge` 在 WSL2 驱动真实 Servo `WebView` 端到端（`navigate`/`step_action`/`semantic.get_tree`，含多进程内容子进程）） | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
+| Gate 3（`human-shell` 侧） | ◑ 平台无关核心通过（D1–D3、D5–D13）；D4 真实窗口/控制面联调待对应平台 | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md) |
 
 ## 本机可验证的测试规模（Windows + WSL2 Linux，2026-12-28）
 
@@ -23,7 +23,7 @@
 | --- | --- | --- | --- |
 | `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 2、`zenith-ipc` gate1 5、`zenith-pool` 2、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 26 passed / 0 failed | 27 passed / 0 failed |
 | `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 4、graph-ledger 1、graph-mcp 2 + gate2 1 | 20 passed / 0 failed | 20 passed / 0 failed |
-| `human-shell` | shell-app 5、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3 | 23 passed / 0 failed | 23 passed / 0 failed |
+| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3 | 24 passed / 0 failed | 24 passed / 0 failed |
 
 ## 仍未做（需对应平台 / 真实 Servo / 网络环境）
 
