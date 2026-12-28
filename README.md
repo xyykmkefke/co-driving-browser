@@ -40,6 +40,7 @@
 | 立项 | 通过（个人非商业，v3.4） |
 | 第一件事 | **Gate 0a 通过**（2026-12-27）——无窗口缓存驻留全通（[`gate0a/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0a/探针清单.md) §7/§9/§10）；**Gate 0b 通过**（2026-12-27）——B0/B1 0px 几何等价、B2 DisplayList 截断绘制归零、B3/B4 令牌双缓冲 SHM + 违约写槽 0 panic（[`gate0b/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0b/探针清单.md) §7）；**Gate 0c ✔ 通过**：C1b ✔、C3 ✔（fork 版）、C4 ✔（fork 版，p95 80 ms）、**C2 macOS Seatbelt ✔（CI，GitHub Actions macOS 26 arm64）** → **Gate 0 全通** |
 | 第二件事 | **Gate 1 ✔ 通过**（2026-12-28）：G1（ACL 矩阵）、G2（写三元组/幂等/lease 抢占）、G3a（SessionPolicy/TrustedInputValue）、G3b（fork 原生 `SetTrustedInputValue` 入口，提交 `21bcc1547`）、G4（入口脱敏）、G5（Rust SpoolWriter → 真 `bg-cli` 闭环）全过，详 [`servo-core/gate1/探针清单.md`](servo-core/gate1/探针清单.md) |
+| 第三件事 | **Gate 2 第 2 项 ✔ 通过**（2026-12-28，`browse-graph`）：`jieba-rs` 双模分词 + FTS5 三级检索，10,000 节点混合数据集 `p50=9.184ms` / `p95=10.549ms`（目标 `<15ms` / `<30ms`）；只读 MCP `browse-graph-mcp`（令牌认证 + 域级 ACL + 审计 + 防注入定界/截断）；删库后全量灾备重建 `missing_cas=0`，详 [`browse-graph/docs/gate2-探针清单.md`](browse-graph/docs/gate2-探针清单.md)。**Gate 2 第 1 项（`human-shell` OSR 壳层与输入法矩阵）待做** |
 | 代码 | `servo-core/gate0a/`、`gate0b/`、`gate0c/`、`gate1/` 已有探针清单与实测记录；`servo-core/crates/zenith-ipc` + `bin/browserd-mcp-test` 已落盘；fork 版 0a/0b 探针与补丁在工作区外 `C:/tmp/g0-fork/`（分支 `gate0a-p6p7`，最新 `a0d9025ef`）；0c/G3b 的 Linux 构建在 WSL2 ext4 `/root/g0c/servo`（同分支，最新 `21bcc1547`）；`browse-graph` 最小端到端已跑通（`c9d073f`） |
 | 并行/依赖 | `browse-graph` 可并行开工；`human-shell` 的启动条件是 Gate 0 通过（已满足）；下一步 Gate 2 |
 
