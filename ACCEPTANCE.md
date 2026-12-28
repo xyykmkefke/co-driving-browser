@@ -54,7 +54,7 @@
 | B13 | SHM 帧校验与强杀轮换联动 | `gate3.rs::shm_frame_validation_and_kill_rotate` | ☑ 本机已验证 |
 | B14 | `browserd-mcp` 驱动真实 Servo `WebView`（`gate3/servo-bridge`） | WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）；Windows 实跑 | ☑ 本机已验证（Linux/WSL2 + Windows）；macOS 待验 |
 | B15 | `zenith-pool` 管理真实 Servo Content Worker（`RealContentPool` + `pool-ctl`） | WSL2 与 Windows 均实跑 `real_worker_e2e.py`：`rotate` 后 `navigate` 加载目标页、语义树 11 节点、`registered content worker pids after rotate` 含新 PID、`new content worker spawned: True`、`bg-cli ingest events=2 gaps=2` | ☑ 本机已验证（Linux/WSL2 + Windows） |
-| B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未实现）、`html/dom` 391 全过 | ☑ 本机已验证（非全量 WPT） |
+| B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未实现）、`html/dom` 391 全过；`dom/collections` + `dom/abort` + `dom/traversal` + `dom/ranges` 118 全过 | ☑ 本机已验证（非全量 WPT） |
 | B17 | 常访问站点公开页基线 | WSL2 `site_baseline.py`：docs.rs / baidu.com / bing.com / example.com 均 `Complete` | ☑ 本机已验证（公开页） |
 
 ### 3.2 `human-shell`（D1–D14）
