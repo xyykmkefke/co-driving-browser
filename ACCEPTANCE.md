@@ -95,7 +95,7 @@
 **本机已验证（Windows + WSL2 Ubuntu 24.04）**
 
 - Gate 0a/0b/0c、Gate 1 全部判据；Gate 2 第 2 项 H1–H6；Gate 3 `servo-core` B1–B17、`human-shell` D1–D14、`browse-graph` T1–T8。
-- 测试规模：`servo-core` 27 passed（Windows）/ 29 passed（Linux，新增 `mask_secrets_matrix`）；`browse-graph` 20 passed / 21 passed（Linux，新增 `redacted_disposition_and_search_acl`）；`human-shell` 24 passed / 24 passed；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`；三仓新增 Linux CI workflow（`linux-tests.yml`，`cargo test --workspace --locked`）均通过（servo-core 40s、human-shell 33s、browse-graph 1m8s）。
+- 测试规模：`servo-core` 27 passed（Windows）/ 29 passed（Linux，新增 `mask_secrets_matrix`）；`browse-graph` 21 passed / 21 passed（Linux，新增 `redacted_disposition_and_search_acl`）；`human-shell` 26 passed / 26 passed（新增 `hud_state_snapshot`、`widgets_state_snapshot` 两个确定性状态快照测试）；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`；三仓新增 Linux CI workflow（`linux-tests.yml`，`cargo test --workspace --locked`）均通过（servo-core 40s、human-shell 33s、browse-graph 1m8s）；`human-shell` 与 `browse-graph` 新增 macOS CI `macos-tests.yml`（run 52452756487 / 52452762282 均 success）；`servo-core` macOS CI `b14-macos-servo-bridge` run 52451488704 全绿。
 - 真实 Servo 联调：`gate3/servo-bridge` 在 WSL2 与 Windows 驱动真实 `WebView`（`navigate` / `step_action` / `semantic.get_tree`）；`RealContentPool` + `pool-ctl` 在 WSL2 与 Windows 强杀内容进程后自动拉起新进程（B15）；`shell-servo-smoke` 在壳层进程内直接接线 `RenderingContext` 并回读真实像素（S9）；`winit-smoke` 的 `Handoff Dock` 用 surfman widget surface + GL 自绘内容并回读校验（D4）。
 
 **外部环境待验（本机无法验证，未虚报通过）**

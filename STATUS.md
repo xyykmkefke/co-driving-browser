@@ -21,9 +21,9 @@
 
 | 仓库 | 测试 | Windows | Linux（WSL2 Ubuntu 24.04） |
 | --- | --- | --- | --- |
-| `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 2、`zenith-ipc` gate1 5、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 27 passed / 0 failed | 28 passed / 0 failed |
-| `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 4、graph-ledger 1、graph-mcp 2 + gate2 1 | 20 passed / 0 failed | 20 passed / 0 failed |
-| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 5、shell-ime 3、shell-tiling 4、shell-widgets 3；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence 与 4 窗格 GPU 合成 pass `gl_fences_ok=3540`、`composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`；Windows 原生 WGL 重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`APP_EXIT=0`） | 24 passed / 0 failed | 24 passed / 0 failed |
+| `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 2、`zenith-ipc` gate1 6（含 `mask_secrets_matrix`）、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 27 passed / 0 failed | 29 passed / 0 failed |
+| `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 5（含 `redacted_disposition_and_search_acl`）、graph-ledger 1、graph-mcp 2 + gate2 1 | 21 passed / 0 failed | 21 passed / 0 failed |
+| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 6（含 `hud_state_snapshot`）、shell-ime 3、shell-tiling 4、shell-widgets 4（含 `widgets_state_snapshot`）；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence 与 4 窗格 GPU 合成 pass `gl_fences_ok=3540`、`composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`；Windows 原生 WGL 重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`APP_EXIT=0`） | 26 passed / 0 failed | 26 passed / 0 failed |
 
 ## 仍未做（需对应平台 / 真实 Servo / 网络环境）
 
@@ -36,5 +36,5 @@
 ## 下一步建议顺序
 
 1. 在 macOS / Linux 桌面补 S8 输入法矩阵（Linux `fcitx5` 已在 WSL2 Xvfb 通过；真实 GPU 合成与 4 窗格覆盖层渲染已在 Windows 原生 WGL 实跑通过）。
-2. macOS 侧真实 Servo `WebView` 已通过 CI `b14-macos-servo-bridge` 验证（run 52451488704 全绿）；后续可在 macOS 桌面补 S8 原生拼音与 `human-shell` macOS CI。
+2. macOS 侧真实 Servo `WebView` 已通过 CI `b14-macos-servo-bridge` 验证（run 52451488704 全绿）；`human-shell` 与 `browse-graph` 已加 macOS CI `macos-tests`（run 52452756487 / 52452762282 均 success）；后续可在 macOS 桌面补 S8 原生拼音。
 3. 补真实站点登录/验证码基线（需账号凭据）；扩大 WPT 覆盖并处理 `dom/events` 的 GamepadEvent 未实现失败。
