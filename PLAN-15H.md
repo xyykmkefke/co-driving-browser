@@ -38,7 +38,7 @@
 |---|------|-------------|
 | 3.1 | S8 输入法矩阵：WSL2 安装 `ibus` + `ibus-pinyin`/`ibus-libpinyin`，`WINIT_SMOKE_IME=1` 实跑（Xvfb + ibus-daemon） | `ime commit=...` 记录；若 ibus 在 Xvfb 下不可用则如实记录原因 |
 | 3.2 | Windows 原生 IME 探测：检查本机是否有可用中文输入法（`Get-WinUserLanguageList`），尝试 `WINIT_SMOKE_IME=1` 实跑 | 结果记录（成功或明确说明无法自动化） |
-| 3.3 | Windows 侧 `winit-smoke` + `browserd-mcp` + `bg-cli` 重跑（重建 Windows `browserd-mcp.exe`/`pool-ctl.exe`/`bg-cli.exe`，target 放 `C:/tmp/g0-g1-target`，控制体积） | Windows 原生 `navigate`/`step_action`/`semantic.get_tree`/Handoff Dock 实跑记录 |
+| 3.3 | Windows 侧 `winit-smoke` + `browserd-mcp` + `bg-cli` 重跑（重建 Windows `browserd-mcp.exe`/`pool-ctl.exe`/`bg-cli.exe`，target 放 `D:/capy-build/g0-g1-target`，控制体积） | Windows 原生 `navigate`/`step_action`/`semantic.get_tree`/Handoff Dock 实跑记录 |
 | 3.4 | `shell-servo-smoke` 4 窗格合成 pass 在 Windows 原生 WGL 的实跑（接 0.3） | `composite_*` 记录 + 文档 |
 | 3.5 | 补充单元/集成测试：`shell-compositor` 合成 pass 边界、`shell-ime` 候选窗坐标、`shell-tiling` 多窗格布局 | `cargo test` 新增测试通过 |
 
@@ -74,7 +74,7 @@
 ## 7. 风险与降级
 
 - **WSL 链接慢**：`servo-bridge` 带 debuginfo 链接约 15–20 分钟；后台 op 超时设 7200s，不阻塞等待，期间做其他任务。
-- **C: 盘空间**：Windows 构建 target 在 `C:/tmp/g0-rust/target`，当前 16GB 可用；若低于 5GB 立即停 Windows 构建并清理旧 target。
+- **磁盘空间**：Windows 构建 target 已迁至 `D:/capy-build/{servo-target,g0-g1-target,winit-smoke-target}`（`C:/tmp` 下旧路径为指向 D: 的 junction）；各 `C:\tmp\*.bat` 启动前先跑 `C:\tmp\disk-guard.ps1` 检查 D: 空间（servo ≥15GB、其余 ≥5GB），servo 构建带 `CARGO_PROFILE_DEV_DEBUG=line-tables-only`（或 0）+ `CARGO_INCREMENTAL=0` 控制体积；当前 C: 36.97GB / D: 52.28GB 可用。
 - **网络不稳**：GitHub API/推送可能 TLS 超时，重试 3–5 次；CI 结果用 `gh run view` 重试获取。
 - **无法本机验证项**：macOS 原生拼音（无 macOS 环境）、验证码自动求解（不做，转人工接管）、全量 WPT（仅扩跑 dom 子集）——如实标注，不虚报。
 
