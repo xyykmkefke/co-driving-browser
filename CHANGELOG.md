@@ -6,7 +6,7 @@
 
 ### Tests
 
-- **WPT 覆盖扩展（`servo-core/gate3/wpt-results.md`）**：新增 `html/semantics`（3208 测试，3031 as expected）、`html/canvas`（4099，4078 as expected）、`html/browsers`（841，833 as expected）、`html/` 小目录 10 个（614，358 as expected + 91 skipped）；失败归因集中在媒体栈、WebGL 枚举、Reporting API、Service Worker/Cache Storage、SharedArrayBuffer（均为 Servo 上游未实现），见 `servo-core/gate3/探针清单.md` B16 与 §4。
+- **WPT 覆盖扩展（`servo-core/gate3/wpt-results.md`）**：新增 `html/semantics`（3208 测试，3031 as expected）、`html/canvas`（4099，4078 as expected）、`html/browsers`（841，833 as expected）、`html/` 小目录 10 个（614，358 as expected + 91 skipped）、`js-misc` 12 个 JS API 目录（4995，4647 as expected，失败集中在 WebCryptoAPI `crypto.subtle is undefined`）、`css/` 全量 86 个目录（35148，30925 as expected，88%，其中 49 个目录 `EXIT=0`）；失败归因集中在媒体栈、WebGL 枚举、Reporting API、Service Worker/Cache Storage、SharedArrayBuffer、SubtleCrypto、View Transitions/Typed OM/Highlight API/Anchor Positioning/Container Queries/Layout API 等 Servo 上游未实现规范，见 `servo-core/gate3/探针清单.md` B16 与 §4。
 - 新增 `servo-core/gate3/wpt-run.sh` 参数化 WPT 复现脚本；`servo-core/gate3/REPRO.md` §3 改为脚本用法。
 - `servo-core`：`zenith-arbiter` +5 测试、`mask_secrets_matrix` +10 组用例（34 passed Linux / 33 passed Windows）；`human-shell`：`shell-tiling`/`shell-ime` +6 测试、`shell-hud` +2 测试（34 passed）；`browse-graph`：21 passed。
 - 端到端复跑（fmt/clippy 后代码，WSL2）：`e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py`、`login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` 全部 `EXIT=0`；`tools/winit-smoke/regression.sh`（纯键位 + MCP）与 `tools/shell-servo-smoke` 重编后 `REGRESSION_EXIT=0` / `EXIT=0`。
