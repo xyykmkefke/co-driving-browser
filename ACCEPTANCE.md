@@ -54,8 +54,9 @@
 | B13 | SHM 帧校验与强杀轮换联动 | `gate3.rs::shm_frame_validation_and_kill_rotate` | ☑ 本机已验证 |
 | B14 | `browserd-mcp` 驱动真实 Servo `WebView`（`gate3/servo-bridge`） | WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）；Windows 实跑 | ☑ 本机已验证（Linux/WSL2 + Windows）；macOS 待验 |
 | B15 | `zenith-pool` 管理真实 Servo Content Worker（`RealContentPool` + `pool-ctl`） | WSL2 与 Windows 均实跑 `real_worker_e2e.py`：`rotate` 后 `navigate` 加载目标页、语义树 11 节点、`registered content worker pids after rotate` 含新 PID、`new content worker spawned: True`、`bg-cli ingest events=2 gaps=2` | ☑ 本机已验证（Linux/WSL2 + Windows） |
-| B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未实现）、`html/dom` 391 全过；`dom/collections` + `dom/abort` + `dom/traversal` + `dom/ranges` 118 全过；`dom/lists` + `dom/observable` + 6 个顶层 dom 测试 62 个中 61 通过 + 1 个 `dom/xpath-evaluation-detached-nodes.html` 预期 TIMEOUT 被记为 CRASH | ☑ 本机已验证（非全量 WPT） |
-| B17 | 常访问站点公开页基线 | WSL2 `site_baseline.py`：docs.rs / baidu.com / bing.com / example.com 均 `Complete` | ☑ 本机已验证（公开页） |
+| B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未暴露）、`html/dom` 391 全过；`dom/collections` + `dom/abort` + `dom/traversal` + `dom/ranges` 118 全过；`dom/lists` + `dom/observable` + 6 个顶层 dom 测试 62 个中 61 通过 + 1 个 `dom/xpath-evaluation-detached-nodes.html` 预期 TIMEOUT 被记为 CRASH；扩跑 `dom/events dom/nodes url console hr-time gamepad touch-events storage`（`--timeout-multiplier 4`）868 个测试：825 通过、1 个 TIMEOUT（`dom/nodes/moveBefore/moveBefore-range-iframe-crash.html`）、36 个 unexpected subtest（22 个 `/storage/` Storage Buckets API 未实现 + GamepadEvent 未暴露 + 其余子测试），`url`/`console`/`hr-time`/`gamepad`/`touch-events` 全过；用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测 `dom/events/Event-timestamp-high-resolution.https.html` 通过（`Subtests passed 1/1. Unexpected 0`，exit=0） | ☑ 本机已验证（非全量 WPT） |
+| B17 | 常访问站点公开页基线 | WSL2 `site_baseline.py`：docs.rs / baidu.com / bing.com / example.com 均 `Complete`；`perf_baseline.py` 性能基线：navigate p50 244.1ms / p95 6079.1ms，semantic.get_tree p50 1700.0ms / p95 6471.9ms（每站 3 次） | ☑ 本机已验证（公开页） |
+| B18 | 真实站点登录/登出/负向/第二站点/验证码接管 | WSL2 实跑 `login_flow.py`（practicetestautomation.com 公开凭据 `student`/`Password123`：`Logged In Successfully`、`Congratulations student`、`Log out`，`login_ok: True`）、`login_flow_negative.py`（错误密码 `Your password is invalid!` 且不跳转，`negative_login_ok: True`）、`logout_flow.py`（点击 `Log out` 回到登录页，`logout_ok: True`）、`login_flow_site2.py`（demo.guru99.com 真实 form POST `success.html` → `Successfully Logged in...`，`bg-cli search secret123` 无命中，`password_leaked_in_spool: False`，`site2_login_ok: True`）、`captcha_handoff.py`（Agent 会话遇挑战页 `-32005 Handoff-Suspended` → `handoff.release released=true was_suspended=true` → 人类手动完成 `Verified by human`，`captcha_handoff_ok: True`；不自动求解验证码） | ☑ 本机已验证（WSL2） |
 
 ### 3.2 `human-shell`（D1–D14）
 
@@ -74,7 +75,7 @@
 | D11 | 工作区布局持久化 | `shell-tiling`：`workspace_persistence_roundtrip` | ☑ 本机已验证 |
 | D12 | `ShellSession` ↔ `shell-compositor` 合成面接线 | `shell-app`：`shell_session_compositor_surfaces_and_fences` | ☑ 本机已验证 |
 | D13 | `ShellSession` 工作区保存/恢复 | `shell-app`：`shell_session_workspace_save_and_restore` | ☑ 本机已验证 |
-| D14 | winit 0.30 真实窗口事件循环 smoke | `tools/winit-smoke`：WSL2 Xvfb + xdotool `frames=3113051 fences_ok=3113051`、`dock_observed_poll=5 id=2097155`、`app_exit=0`；Windows 原生 `frames=347168 fences_ok=347168`、`app_exit=0` | ☑ 本机已验证 |
+| D14 | winit 0.30 真实窗口事件循环 smoke | `tools/winit-smoke`：WSL2 Xvfb + xdotool `frames=3113051 fences_ok=3113051`、`dock_observed_poll=5 id=2097155`、`app_exit=0`；Windows 原生 `frames=347168 fences_ok=347168`、`app_exit=0`；Windows 原生 + MCP + servo-bridge 重跑：`navigate title="Winit Shell E2E" load_status=Complete`、`semantic.get_tree nodes=13 redacted=true leaked=false`、Agent 越域 `-32007` → `Handoff Dock` 浮窗（`highlight_pixels=7440 total_pixels=97200`）→ `handoff.release released=true was_suspended=true` → `restored=true`、`frames=402311 fences_ok=402311`、`APP_EXIT=0` | ☑ 本机已验证 |
 
 ### 3.3 `browse-graph`（T1–T8）
 
@@ -94,15 +95,15 @@
 **本机已验证（Windows + WSL2 Ubuntu 24.04）**
 
 - Gate 0a/0b/0c、Gate 1 全部判据；Gate 2 第 2 项 H1–H6；Gate 3 `servo-core` B1–B17、`human-shell` D1–D14、`browse-graph` T1–T8。
-- 测试规模：`servo-core` 27 passed（Windows）/ 28 passed（Linux）；`browse-graph` 20 passed / 20 passed；`human-shell` 24 passed / 24 passed；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`。
+- 测试规模：`servo-core` 27 passed（Windows）/ 29 passed（Linux，新增 `mask_secrets_matrix`）；`browse-graph` 20 passed / 21 passed（Linux，新增 `redacted_disposition_and_search_acl`）；`human-shell` 24 passed / 24 passed；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`；三仓新增 Linux CI workflow（`linux-tests.yml`，`cargo test --workspace --locked`）均通过（servo-core 40s、human-shell 33s、browse-graph 1m8s）。
 - 真实 Servo 联调：`gate3/servo-bridge` 在 WSL2 与 Windows 驱动真实 `WebView`（`navigate` / `step_action` / `semantic.get_tree`）；`RealContentPool` + `pool-ctl` 在 WSL2 与 Windows 强杀内容进程后自动拉起新进程（B15）；`shell-servo-smoke` 在壳层进程内直接接线 `RenderingContext` 并回读真实像素（S9）；`winit-smoke` 的 `Handoff Dock` 用 surfman widget surface + GL 自绘内容并回读校验（D4）。
 
 **外部环境待验（本机无法验证，未虚报通过）**
 
 - `human-shell` Gate 2 S8 剩余：macOS 原生拼音（需 macOS 环境）；Linux `fcitx5` 与 `ibus` 两部分已通过（WSL2 Xvfb + fcitx5 5.1.7 + pinyin / ibus 1.5.29 + ibus-libpinyin 1.15.7 + winit XIM）。
 - `human-shell` S9：真实 GPU 合成已在 Windows 原生 WGL（真实 GPU 驱动）实跑通过（4 窗格 GPU 合成 pass 两次一致：`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161/1221`、`APP_EXIT=0`）；WSL2 Xvfb 为 llvmpipe 软件 GL，亦已跑通真实 GL Fence 与 4 窗格 GPU 合成 pass。
-- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑；macOS CI `b14-macos-servo-bridge` 已触发，结果待记录）。
-- Gate 3 第 2 项剩余：真实站点登录/登出/负向/第二站点/验证码接管流程已通过（B18：practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证；验证码不自动求解）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
+- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑；macOS CI `b14-macos-servo-bridge` 已改用 `macos-13` runner 并拿到 runner 运行中，结果待记录）。
+- Gate 3 第 2 项剩余：真实站点登录/登出/负向/第二站点/验证码接管流程已通过（B18：practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证；验证码不自动求解）；WPT 扩跑 868 个测试：825 通过、1 个 TIMEOUT（`dom/nodes/moveBefore/moveBefore-range-iframe-crash.html`）、36 个 unexpected subtest（22 个 `/storage/` Storage Buckets API 未实现 + GamepadEvent 未暴露 + 其余子测试）；GamepadEvent 用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测通过（`Subtests passed 1/1. Unexpected 0`）；`dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）；非全量 WPT。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
 ## 5. 复现命令（摘要）
