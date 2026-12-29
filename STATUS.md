@@ -29,12 +29,12 @@
 
 - `human-shell` Gate 2 S8 剩余：macOS 原生拼音（无 macOS 环境）；Linux `fcitx5` 与 `ibus` 两部分已通过（WSL2 Xvfb + fcitx5 5.1.7 + pinyin / ibus 1.5.29 + ibus-libpinyin 1.15.7 + winit XIM，候选窗坐标零偏移）。S9：`tools/shell-servo-smoke` 已在 WSL2 Xvfb 与 Windows 原生 WGL（真实 GPU 驱动）跑通直接 `RenderingContext` 接线、真实 GL Fence 与 4 窗格 GPU 合成 pass（Windows 两次一致：`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161/1221`、`APP_EXIT=0`）。
 - `human-shell` Gate 3 D4：WSL2 Xvfb/Windows 原生窗口事件循环、合成面 `present`/`wait_fence`、`handoff.release` 控制面闭环、`Handoff Dock` surfman widget surface + GL 自绘内容与回读校验均已跑通；S9 4 窗格 GPU 合成 pass 已在 Windows 原生 WGL 实跑通过。
-- `servo-core`：macOS 侧 `browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑 B14；未配置 `BROWSERD_SERVO_BRIDGE` 时仍走适配器内占位）。
+- `servo-core`：B14 已在 Linux/WSL2、Windows 与 macOS（GitHub Actions `b14-macos-servo-bridge` run 52451488704 全绿：补丁应用 + `servo-bridge`/`browserd-mcp` 构建 + `e2e_drive.py` 单进程与多进程）三平台通过 `gate3/servo-bridge` 实跑；未配置 `BROWSERD_SERVO_BRIDGE` 时仍走适配器内占位。
 - Gate 3 第 2 项剩余：真实站点登录/登出/负向/第二站点/验证码接管流程已通过（B18：practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证；验证码不自动求解）；WPT 扩跑 868 个测试：825 通过、1 个 TIMEOUT（`dom/nodes/moveBefore/moveBefore-range-iframe-crash.html`）、36 个 unexpected subtest（22 个 `/storage/` Storage Buckets API 未实现 + GamepadEvent 未暴露 + 其余子测试）；GamepadEvent 用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测通过（`Subtests passed 1/1. Unexpected 0`）；`dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）；非全量 WPT。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
 ## 下一步建议顺序
 
 1. 在 macOS / Linux 桌面补 S8 输入法矩阵（Linux `fcitx5` 已在 WSL2 Xvfb 通过；真实 GPU 合成与 4 窗格覆盖层渲染已在 Windows 原生 WGL 实跑通过）。
-2. 在 macOS 侧接线真实 Servo `WebView`（`gate3/servo-bridge` 已提供 Linux/WSL2 与 Windows 参考实现）。
+2. macOS 侧真实 Servo `WebView` 已通过 CI `b14-macos-servo-bridge` 验证（run 52451488704 全绿）；后续可在 macOS 桌面补 S8 原生拼音与 `human-shell` macOS CI。
 3. 补真实站点登录/验证码基线（需账号凭据）；扩大 WPT 覆盖并处理 `dom/events` 的 GamepadEvent 未实现失败。

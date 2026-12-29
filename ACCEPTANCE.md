@@ -52,7 +52,7 @@
 | B11 | 语义树返回脱敏 | `gate3.rs::semantic_tree_is_desensitized` | ☑ 本机已验证 |
 | B12 | MCP 协议兼容 | `gate3.rs::mcp_protocol_compat` | ☑ 本机已验证 |
 | B13 | SHM 帧校验与强杀轮换联动 | `gate3.rs::shm_frame_validation_and_kill_rotate` | ☑ 本机已验证 |
-| B14 | `browserd-mcp` 驱动真实 Servo `WebView`（`gate3/servo-bridge`） | WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）；Windows 实跑 | ☑ 本机已验证（Linux/WSL2 + Windows）；macOS 待验 |
+| B14 | `browserd-mcp` 驱动真实 Servo `WebView`（`gate3/servo-bridge`） | WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）；Windows 实跑；macOS CI `b14-macos-servo-bridge` run 52451488704 全绿（补丁应用 + 构建 + e2e 单进程 19→21 节点 / 多进程 17→19 节点 + `content-process` 拉起）；`key_screenshot_e2e.py`：`step_action key`/`press` 真实键盘事件（`type #q "hello"` + `key Enter` → 表单 GET 提交 `submitted.html?q=hello`，`key a` + `Control` → `keydown:a+ctrl`）与 `session.screenshot`（`take_screenshot` → 800×600 PNG 6725 字节、`non_blank_pixels=479481/480000`） | ☑ 已验证（Linux/WSL2 + Windows 本机实跑；macOS via CI） |
 | B15 | `zenith-pool` 管理真实 Servo Content Worker（`RealContentPool` + `pool-ctl`） | WSL2 与 Windows 均实跑 `real_worker_e2e.py`：`rotate` 后 `navigate` 加载目标页、语义树 11 节点、`registered content worker pids after rotate` 含新 PID、`new content worker spawned: True`、`bg-cli ingest events=2 gaps=2` | ☑ 本机已验证（Linux/WSL2 + Windows） |
 | B16 | WPT 核心子集回归 | WSL2 `./mach test-wpt`：核心子集 19 测试全过；全目录 `dom/nodes` 453（450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全过）、`dom/events` 218（217 通过 + 1 个 GamepadEvent 未暴露）、`html/dom` 391 全过；`dom/collections` + `dom/abort` + `dom/traversal` + `dom/ranges` 118 全过；`dom/lists` + `dom/observable` + 6 个顶层 dom 测试 62 个中 61 通过 + 1 个 `dom/xpath-evaluation-detached-nodes.html` 预期 TIMEOUT 被记为 CRASH；扩跑 `dom/events dom/nodes url console hr-time gamepad touch-events storage`（`--timeout-multiplier 4`）868 个测试：825 通过、1 个 TIMEOUT（`dom/nodes/moveBefore/moveBefore-range-iframe-crash.html`）、36 个 unexpected subtest（22 个 `/storage/` Storage Buckets API 未实现 + GamepadEvent 未暴露 + 其余子测试），`url`/`console`/`hr-time`/`gamepad`/`touch-events` 全过；用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测 `dom/events/Event-timestamp-high-resolution.https.html` 通过（`Subtests passed 1/1. Unexpected 0`，exit=0） | ☑ 本机已验证（非全量 WPT） |
 | B17 | 常访问站点公开页基线 | WSL2 `site_baseline.py`：docs.rs / baidu.com / bing.com / example.com 均 `Complete`；`perf_baseline.py` 性能基线：navigate p50 244.1ms / p95 6079.1ms，semantic.get_tree p50 1700.0ms / p95 6471.9ms（每站 3 次） | ☑ 本机已验证（公开页） |
@@ -102,7 +102,7 @@
 
 - `human-shell` Gate 2 S8 剩余：macOS 原生拼音（需 macOS 环境）；Linux `fcitx5` 与 `ibus` 两部分已通过（WSL2 Xvfb + fcitx5 5.1.7 + pinyin / ibus 1.5.29 + ibus-libpinyin 1.15.7 + winit XIM）。
 - `human-shell` S9：真实 GPU 合成已在 Windows 原生 WGL（真实 GPU 驱动）实跑通过（4 窗格 GPU 合成 pass 两次一致：`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161/1221`、`APP_EXIT=0`）；WSL2 Xvfb 为 llvmpipe 软件 GL，亦已跑通真实 GL Fence 与 4 窗格 GPU 合成 pass。
-- `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑；macOS CI `b14-macos-servo-bridge` 已改用 `macos-13` runner 并拿到 runner 运行中，结果待记录）。
+- `servo-core` B14 的 macOS 侧：已通过 GitHub Actions `b14-macos-servo-bridge`（`macos-latest` arm64 runner，run 52451488704）全绿验证：补丁应用（servo v0.9.0 + gate0c/gate1/gate3）、`servo-bridge` 与 `browserd-mcp` 构建、`e2e_drive.py` 单进程（`navigate` `Complete`/`Servo Bridge E2E`、19→21 节点、`clicked-by-step-action=True`、`spool.status next_seq=2`）与多进程（17→19 节点、`content-process` 拉起、`multiprocess=true`）均通过；`bg-cli` 步骤在 macOS runner 上因未构建 `browse-graph` 而跳过（`BG_CLI_BIN` 可指定）。
 - Gate 3 第 2 项剩余：真实站点登录/登出/负向/第二站点/验证码接管流程已通过（B18：practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证；验证码不自动求解）；WPT 扩跑 868 个测试：825 通过、1 个 TIMEOUT（`dom/nodes/moveBefore/moveBefore-range-iframe-crash.html`）、36 个 unexpected subtest（22 个 `/storage/` Storage Buckets API 未实现 + GamepadEvent 未暴露 + 其余子测试）；GamepadEvent 用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测通过（`Subtests passed 1/1. Unexpected 0`）；`dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）；非全量 WPT。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
@@ -146,6 +146,7 @@ python3 login_flow_negative.py   # 错误密码负向用例
 python3 logout_flow.py           # 登录后 Log out
 python3 login_flow_site2.py      # demo.guru99.com 真实 form POST + Spool 脱敏校验
 python3 captcha_handoff.py       # 本地 mock 挑战页 → Handoff-Suspended → 人类接管
+python3 key_screenshot_e2e.py    # 真实键盘事件（type + Enter 表单提交、Ctrl+a）与 session.screenshot PNG 回读
 
 # WSL2：B16 WPT 扩跑（--timeout-multiplier 4）
 export PATH=/root/.local/bin:$PATH
