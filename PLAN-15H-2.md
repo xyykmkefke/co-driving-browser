@@ -80,6 +80,42 @@
 - **磁盘**：Windows 构建 target 在 `D:/capy-build/`，C: 不写大缓存；WSL 磁盘 891GB 可用。
 - **GitHub 网络**：推送/gh API 间歇失败，用重试循环（最多 20–25 次）。
 
-## 8. 执行结果（收尾时填写）
+## 8. 执行结果（2026-12-30 更新）
 
-（待填）
+### 完成情况
+
+| 任务 | 状态 | 结果摘要 |
+|---|---|---|
+| §1 WPT 覆盖扩展 | 进行中（长跑） | 新增 `html/semantics` 3208（3031 as expected）、`html/canvas` 4099（4078）、`html/browsers` 841（833）、`html/` 小目录 10 个 614（358 as expected + 91 skipped）、`css/css-color` 396 / `css/css-variables` 252 / `css/css-cascade` 162 / `css/selectors` 842 全部 100% as expected（`EXIT=0`）；`fetch/`+`workers/`+`encoding/`+`streams/`+`FileAPI/`+`IndexedDB/`+`WebCryptoAPI/`+`pointerevents/`+`resize-observer/`+`intersection-observer/`+`selection/`+`focus/` 合集 4995 测试运行中（`/root/g3/wpt-js-misc.log`）；`css/css-grid`、`css/css-text`、`css/css-flexbox`、`css/css-overflow`、`css/css-sizing`、`css/css-fonts`、`css/css-backgrounds`、`css/css-writing-modes`、`css/css-ui`、`css/css-transforms`（约 1.65 万测试）已排队（batch3）。`gate3/wpt-run.sh`、`gate3/wpt-results.md` 已落盘，日志镜像到 `D:/capy-build/wpt-logs/` |
+| §2 工程化 | 完成（CI 触发外部受阻） | 三仓 `cargo fmt --all -- --check` 0 差异、`cargo clippy --workspace --all-targets -- -D warnings` 0 警告、CI 加对应步骤；GitHub 标准文件（CONTRIBUTING/SECURITY/ISSUE+PR 模板）+ 四仓 `docs/ARCHITECTURE.md` + 标准 README/CHANGELOG/LICENSE/NOTICE 完成；Windows 原生复跑 `servo-core` 33 / `human-shell` 34 / `browse-graph` 21 passed；GitHub Actions 作业 6 秒失败无步骤，annotation 为账号计费/额度问题（需用户在 Billing & plans 处理），已记入根 `CHANGELOG.md` Known issues |
+| §3 质量与性能 | 完成 | `browse-graph` `rebuild()` 批处理写 watermark/ledger_seq：同负载 2960.5ms → 2399.7ms（约 -19%），空闲复测 1921.1ms；`bg-cli bench` 加 `near_duplicates` 计时（10k 节点 9.4ms，暂不分桶）；`servo-core` `mask_secrets` 扩展 +10 组用例、`zenith-arbiter` +5 测试（34 passed Linux / 33 passed Windows）；`human-shell` `shell-tiling`/`shell-ime` +6、`shell-hud` +2（34 passed）；三仓 fmt/clippy/test 全绿 |
+| §4 端到端复跑 | 完成 | WSL2：`e2e_drive.py`（单进程 19→21 / 多进程 17→19）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py`、`login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` 全部 `EXIT=0`；`winit-smoke` 回归（纯键位 + MCP）`REGRESSION_EXIT=0`；`shell-servo-smoke` 重编后 `frames=5060 gl_fences_ok=5060 composite_red=119377` `EXIT=0`；Windows 原生：4 个 e2e + `winit-smoke.exe`（MCP + Handoff Dock，`frames=523674`）+ `shell-servo-smoke.exe`（WGL 4 窗格，`frames=4700 gl_fences_ok=4701`）全部 `EXIT=0`；站点基线 6/8 站正常（`wikipedia.org`/`news.ycombinator.com` 本机网络不可达），`perf_baseline` `navigate p50=444.0ms / p95=1622.9ms` |
+| §5 收尾 | 进行中 | 文档随结果滚动更新；四仓 `main` 与 `origin/main` 同步；WPT/端到端日志镜像 `D:/capy-build/wpt-logs/` |
+| §6 任务池 | 完成 P1/P2/P3 可做项 | `wpt-results.md` 失败归因（媒体栈/WebGL/Gamepad/Storage Buckets/Reporting API/Service Worker/Cache Storage/SharedArrayBuffer/window.open 等）；`shell-hud` 新增命令面板过滤与多条目 Handoff Dock 快照测试；四仓 README 加「参考与致谢」与 `docs/ARCHITECTURE.md` 链接；`servo-bridge/README.md` 补 `wpt-run.sh`/`wpt-results.md` 链接与 `request_id` 幂等说明 |
+
+### 关键数据
+
+- 单元/集成测试：`servo-core` 34 passed（Linux）/ 33 passed（Windows）、`human-shell` 34 passed、`browse-graph` 21 passed。
+- WPT（真实 `servoshell`，`--processes 4 --timeout-multiplier 4`）：`dom/` 865、`html/` 子集 1821、`html/semantics` 3208、`html/canvas` 4099、`html/browsers` 841、`html/` 小目录 614、`css/css-color` 396、`css/css-variables` 252、`css/css-cascade` 162、`css/selectors` 842 已完成；`js-misc` 4995 与 batch3 10 个 CSS 目录进行中/排队。
+- `browse-graph`：`bg-cli bench` 查询 `p50=8.908ms / p95=10.317ms` PASS；重建 1921.1ms（空闲）；`near_duplicates` 9.4ms。
+- 端到端：WSL2 与 Windows 原生两侧全部通过（见 §4 与 `servo-core/gate3/探针清单.md` §3、`human-shell/docs/gate3-探针清单.md`）。
+
+### 未完成 / 外部阻塞（如实标注）
+
+- **GitHub Actions 无法启动**：账号计费/额度问题（`The job was not started because recent account payments have failed or your spending limit needs to be increased`），需用户在 GitHub Billing & plans 处理；本地（Windows + WSL2）等价的 fmt/clippy/test 全部通过，7 个 workflow YAML 已校验合法。
+- **WPT 未全量**：`js-misc` 合集与 batch3 CSS 目录运行中；`css/` 全量（38,970 文件）与其余顶层目录未跑；`html/` 已覆盖主要目录。
+- **外网不可达站点**：`wikipedia.org`、`news.ycombinator.com` 本机网络 curl 15s 超时（记录为网络原因，非引擎问题）。
+- 长期不做项：macOS 原生拼音（无 macOS 桌面环境）、验证码自动求解（按人机共驾协议转人工接管）、Storage Buckets API（Servo 上游未实现）。
+
+### 复跑命令（摘要）
+
+```bash
+# 三仓单测（WSL2）
+cd /root/g3/servo-core && cargo test --offline --workspace -j 4
+cd /root/g3/human-shell && cargo test --offline --workspace -j 4
+cd /root/g3/browse-graph && cargo test --offline --workspace -j 4 && ./target/debug/bg-cli --root /tmp/bg-bench-root bench
+# WPT
+servo-core/gate3/wpt-run.sh <日志名> <路径...>
+# 端到端（WSL2）
+cd /root/g3/servo-core/gate3/servo-bridge && python3 e2e_drive.py && python3 e2e_drive.py --multiprocess
+```
