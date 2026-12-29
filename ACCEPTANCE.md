@@ -138,10 +138,47 @@ WINIT_SMOKE_SPOOL="C:/tmp/winit-smoke-win-spool" \
 
 # Windows / WSL2：B15 RealContentPool 强杀轮换
 python gate3/servo-bridge/real_worker_e2e.py   # 环境变量见 servo-core/gate3/探针清单.md
+
+# WSL2：B18 真实站点登录/登出/负向/第二站点/验证码接管
+cd /root/g3/servo-core/gate3/servo-bridge
+python3 login_flow.py            # practicetestautomation.com 正向登录
+python3 login_flow_negative.py   # 错误密码负向用例
+python3 logout_flow.py           # 登录后 Log out
+python3 login_flow_site2.py      # demo.guru99.com 真实 form POST + Spool 脱敏校验
+python3 captcha_handoff.py       # 本地 mock 挑战页 → Handoff-Suspended → 人类接管
+
+# WSL2：B16 WPT 扩跑（--timeout-multiplier 4）
+export PATH=/root/.local/bin:$PATH
+cd /root/g0c/servo && ./mach test-wpt --bin /root/g0c/target-linux/debug/servoshell \
+  --no-manifest-update --processes 2 --timeout-multiplier 4 \
+  dom/events dom/nodes url console hr-time gamepad touch-events storage
+
+# WSL2：GamepadEvent 复测（需 gamepad feature 重编 servoshell）
+cd /root/g0c/servo && RUSTUP_TOOLCHAIN=1.99.1-x86_64-unknown-linux-gnu \
+  CARGO_TARGET_DIR=/root/g0c/target-linux cargo build --offline --bin servoshell \
+  --no-default-features --features "bundled,harfrust,js_jit,multiprocess,gamepad"
+./mach test-wpt --bin /root/g0c/target-linux/debug/servoshell --no-manifest-update \
+  --processes 1 dom/events/Event-timestamp-high-resolution.https.html
+
+# WSL2：性能基线
+python3 /root/g3/servo-core/gate3/servo-bridge/perf_baseline.py
+
+# WSL2 Xvfb：S8 ibus + libpinyin
+apt-get install -y ibus ibus-libpinyin
+Xvfb :98 -screen 0 1024x768x24 &
+export DISPLAY=:98; unset WAYLAND_DISPLAY
+export XMODIFIERS=@im=ibus GTK_IM_MODULE=ibus QT_IM_MODULE=ibus IBUS_USE_PORTAL=0
+ibus-daemon -drx; ibus engine libpinyin
+WINIT_SMOKE_IME=1 /root/g3/human-shell/tools/winit-smoke/target/debug/winit-smoke &
+xdotool windowfocus --sync <wid>; xdotool type --delay 200 "nihao"; xdotool key space; xdotool key Return
+
+# Windows：S9 4 窗格 GPU 合成 pass（surfman WGL 真实 GPU 驱动）
+C:\tmp\shell-servo-smoke-win-nodebug.bat   # 构建（CARGO_PROFILE_DEV_DEBUG=0, CARGO_INCREMENTAL=0）
+C:\tmp\g0-rust\target\debug\shell-servo-smoke.exe
 ```
 
 ## 6. 结论
 
 - Gate 0、Gate 1、Gate 2 第 2 项、Gate 3 三个仓库侧的本机可验证判据全部通过，证据见各仓探针清单。
-- Gate 2 第 1 项（`human-shell`）为 ◑ 进行中：S1–S7、S9 本机可验证部分通过（含 WSL2 上的真实 GL Fence 与 4 窗格 GPU 合成 pass），S8 Linux `fcitx5` 部分通过；macOS 原生拼音与真实 GPU 硬件上的合成验证需在对应平台补验。
+- Gate 2 第 1 项（`human-shell`）为 ◑ 进行中：S1–S7、S9 本机可验证部分通过（含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass），S8 Linux `fcitx5` + `ibus` 两部分通过；macOS 原生拼音需在 macOS 平台补验。
 - 所有未验证项已在 §4 明确列出，未计入通过。
