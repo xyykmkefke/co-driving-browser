@@ -102,7 +102,7 @@
 - `human-shell` Gate 2 S8 剩余：macOS 原生拼音（需 macOS 环境）；Linux `fcitx5` 部分已通过（WSL2 Xvfb + fcitx5 5.1.7 + pinyin + winit XIM）。
 - `human-shell` S9：真实 GPU 合成已在 Windows 原生 WGL（真实 GPU 驱动）实跑通过（4 窗格 GPU 合成 pass 两次一致：`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161/1221`、`APP_EXIT=0`）；WSL2 Xvfb 为 llvmpipe 软件 GL，亦已跑通真实 GL Fence 与 4 窗格 GPU 合成 pass。
 - `servo-core` B14 的 macOS 侧：`browserd-mcp` 驱动真实 Servo `WebView`（Linux/WSL2 与 Windows 已通过 `gate3/servo-bridge` 实跑；macOS CI `b14-macos-servo-bridge` 已触发，结果待记录）。
-- Gate 3 第 2 项剩余：真实站点登录/验证码流程（公开演示站登录流程验证中；验证码不自动求解，按人机共驾协议转人工接管）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
+- Gate 3 第 2 项剩余：真实站点登录/登出/负向/第二站点/验证码接管流程已通过（B18：practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证；验证码不自动求解）；WPT 全目录 `dom/nodes` 3 个 `NodeList-static-length-getter-tampered-indexOf` 在 debug 构建下 77s 超时（`--timeout-multiplier 4` 重跑全部通过）、`dom/events` 1 个 `Event-timestamp-high-resolution.https.html` 因 GamepadEvent 未实现失败（非全量 WPT）。
 - `browse-graph`：`rebuild` 在 10k 节点 debug 构建约 97s（仅记录未优化）；`near_duplicates` 为全表扫描（10k 内可接受）。
 
 ## 5. 复现命令（摘要）
