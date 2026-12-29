@@ -131,6 +131,12 @@ WINIT_SMOKE_BRIDGE=/root/g0c/target-linux/debug/servo-bridge \
 WINIT_SMOKE_SPOOL=/tmp/winit-smoke-spool \
 /root/g3/human-shell/tools/winit-smoke/target/debug/winit-smoke
 
+# WSL2 Xvfb：键位/命令面板/Handoff Dock 回归脚本（纯键位与 MCP 两种模式）
+cd /root/g3/human-shell/tools/winit-smoke && ./regression.sh
+WINIT_SMOKE_MCP=/root/g3/servo-core/target/debug/browserd-mcp \
+WINIT_SMOKE_BRIDGE=/root/g0c/target-linux/debug/servo-bridge \
+WINIT_SMOKE_SPOOL=/tmp/winit-smoke-spool ./regression.sh
+
 # Windows：D4 Handoff Dock + Dock 自绘
 WINIT_SMOKE_MCP="C:/tmp/g0-g1-target/debug/browserd-mcp.exe" \
 WINIT_SMOKE_BRIDGE="C:/tmp/g0-rust/target/debug/servo-bridge.exe" \
