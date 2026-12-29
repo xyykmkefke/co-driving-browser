@@ -80,7 +80,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 | Gate 3（`human-shell` 侧） | ☑ 通过（D1–D14，本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8） | `browse-graph/docs/gate3-探针清单.md` |
 
-测试规模（2026-12-29）：`servo-core` 33 passed（Windows）/ 34 passed（Linux）、`browse-graph` 21 passed、`human-shell` 32 passed；三仓 Linux CI 与 macOS CI（`human-shell`、`browse-graph`）均通过；`servo-core` macOS CI `b14-macos-servo-bridge` 全绿（补丁 + 构建 + `e2e_drive` / `key_screenshot` / `interaction` / `form_controls`）。完整明细见 [STATUS.md](STATUS.md) 与 [ACCEPTANCE.md](ACCEPTANCE.md)。
+测试规模（2026-12-29）：`servo-core` 33 passed（Windows）/ 34 passed（Linux）、`browse-graph` 21 passed、`human-shell` 34 passed；三仓 Linux CI 与 macOS CI（`human-shell`、`browse-graph`）均通过；`servo-core` macOS CI `b14-macos-servo-bridge` 全绿（补丁 + 构建 + `e2e_drive` / `key_screenshot` / `interaction` / `form_controls`）。完整明细见 [STATUS.md](STATUS.md) 与 [ACCEPTANCE.md](ACCEPTANCE.md)。
 
 ## 未做与边界
 
@@ -93,6 +93,11 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 ## 更新日志
 
 见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 参考与致谢
+
+- 架构总图与数据流：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)；子仓架构：[`servo-core/docs/ARCHITECTURE.md`](servo-core/docs/ARCHITECTURE.md)、[`human-shell/docs/ARCHITECTURE.md`](human-shell/docs/ARCHITECTURE.md)、[`browse-graph/docs/ARCHITECTURE.md`](browse-graph/docs/ARCHITECTURE.md)。
+- 致谢：[Servo](https://servo.org/)（浏览器引擎，`servo-core` 派生补丁按 MPL-2.0）、[Web Platform Tests](https://github.com/web-platform-tests/wpt)（兼容性测试集）、[winit](https://github.com/rust-windowing/winit)、[surfman](https://github.com/servo/surfman)、[SQLite FTS5](https://www.sqlite.org/fts5.html)、[jieba-rs](https://github.com/messense/jieba-rs)。
 
 ## 许可证
 
