@@ -21,5 +21,5 @@
 
 ### Tests
 
-- 三仓单元/集成测试：`servo-core` 27 passed（Windows）/ 29 passed（Linux）、`browse-graph` 21 passed、`human-shell` 26 passed。
+- 三仓单元/集成测试：`servo-core` 33 passed（Windows）/ 34 passed（Linux）、`browse-graph` 21 passed、`human-shell` 32 passed。
 - 端到端：`e2e_drive.py` / `key_screenshot_e2e.py` / `interaction_e2e.py` / `form_controls_e2e.py` 在 WSL2、Windows 原生与 macOS CI 均通过。

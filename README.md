@@ -80,7 +80,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 | Gate 3（`human-shell` 侧） | ☑ 通过（D1–D14，本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8） | `browse-graph/docs/gate3-探针清单.md` |
 
-测试规模（2026-12-29）：`servo-core` 27 passed（Windows）/ 29 passed（Linux）、`browse-graph` 21 passed、`human-shell` 26 passed；三仓 Linux CI 与 macOS CI（`human-shell`、`browse-graph`）均通过；`servo-core` macOS CI `b14-macos-servo-bridge` 全绿（补丁 + 构建 + `e2e_drive` / `key_screenshot` / `interaction` / `form_controls`）。完整明细见 [STATUS.md](STATUS.md) 与 [ACCEPTANCE.md](ACCEPTANCE.md)。
+测试规模（2026-12-29）：`servo-core` 33 passed（Windows）/ 34 passed（Linux）、`browse-graph` 21 passed、`human-shell` 32 passed；三仓 Linux CI 与 macOS CI（`human-shell`、`browse-graph`）均通过；`servo-core` macOS CI `b14-macos-servo-bridge` 全绿（补丁 + 构建 + `e2e_drive` / `key_screenshot` / `interaction` / `form_controls`）。完整明细见 [STATUS.md](STATUS.md) 与 [ACCEPTANCE.md](ACCEPTANCE.md)。
 
 ## 未做与边界
 
