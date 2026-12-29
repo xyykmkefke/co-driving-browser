@@ -86,7 +86,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 
 - macOS 原生拼音（无 macOS 环境；Linux `fcitx5` / `ibus` 已在 WSL2 Xvfb 通过）。
 - 验证码自动求解（不做；按人机共驾协议转人工接管 `Handoff-Suspended` → `handoff.release`）。
-- 全量 WPT：已跑全量 `dom/`（865 测试）、`html/` 子集（1821 测试）、`html/semantics`（3208）、`html/canvas`（4099）、`html/browsers`（841）与 `html/` 小目录（614）；`css/` 代表目录与 `fetch/`、`workers/` 等未全量。
+- 全量 WPT：已跑全量 `dom/`（865 测试）、`html/` 子集（1821 测试）、`html/semantics`（3208）、`html/canvas`（4099）、`html/browsers`（841）与 `html/` 小目录（614）；`js-misc` 合集（`fetch`/`workers`/`encoding`/`streams`/`FileAPI`/`IndexedDB`/`WebCryptoAPI`/`pointerevents`/`resize-observer`/`intersection-observer`/`selection`/`focus`）4995 测试（4647 as expected）；`css/` 14 个代表目录全过/近全过（`css-color`/`css-variables`/`css-cascade`/`selectors`/`css-grid`/`css-backgrounds`/`css-writing-modes`/`css-ui`/`css-transforms` `EXIT=0`），`css/` 其余目录运行中。
 - Storage Buckets API：Servo 上游未实现（`navigator.storageBuckets is undefined`），非本项目回归。
 - `cargo fmt --check` / `cargo clippy`：三仓已全部 0 差异 / 0 警告，CI 已加 `cargo fmt --check` 门禁。
 
