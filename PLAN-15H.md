@@ -77,3 +77,16 @@
 - **C: 盘空间**：Windows 构建 target 在 `C:/tmp/g0-rust/target`，当前 16GB 可用；若低于 5GB 立即停 Windows 构建并清理旧 target。
 - **网络不稳**：GitHub API/推送可能 TLS 超时，重试 3–5 次；CI 结果用 `gh run view` 重试获取。
 - **无法本机验证项**：macOS 原生拼音（无 macOS 环境）、验证码自动求解（不做，转人工接管）、全量 WPT（仅扩跑 dom 子集）——如实标注，不虚报。
+
+## 8. 执行结果（2026-12-29 收尾）
+
+| 项 | 结果 |
+| --- | --- |
+| 0.1–0.5 收尾 | ✔ `servo-bridge`（`wait`/`key`/`screenshot`）与 `browserd-mcp`（`step_action wait/key/press`、`session.screenshot`）WSL 重编通过；真实站点 5 个流程（登录/负向/登出/第二站点/验证码接管）全过；Windows 4 窗格 GPU 合成 pass 两次一致；macOS CI `b14-macos-servo-bridge` run 52451488704 与 52452351086 全绿（含 `key_screenshot_e2e.py`）；文档全部更新并推送 |
+| 1 Gate 3 真实站点流程 | ✔ 1.1–1.5 全部完成（B18） |
+| 2 WPT 与内核验证 | ✔ 2.1 扩跑 868 测试（825 通过、1 TIMEOUT、36 unexpected subtest，失败集中在 `/storage/` Storage Buckets 未实现）；2.2 GamepadEvent 根因定位（`gamepad` feature 未启用）并重编复测通过；2.3 `xpath-evaluation-detached-nodes` 为 runner 归类差异；2.4 性能基线完成 |
+| 3 human-shell Gate 2/3 | ✔ 3.1 `ibus` + `libpinyin` 通过；3.2 Windows IME 探测如实记录（无头自动化不可行）；3.3 Windows `winit-smoke` + MCP + servo-bridge 重跑通过；3.4 Windows 4 窗格 GPU 合成 pass 通过；3.5 新增 2 个状态快照测试（human-shell 26 passed） |
+| 4 browse-graph 与混沌/安全 | ✔ 4.1–4.4 全过（browse-graph 21 passed；`chaos-suite` 5/5 PASS；`mask_secrets_matrix` 新增；三仓测试复跑通过） |
+| 5 CI 与工程化 | ✔ 5.1 三仓 Linux CI 通过 + `human-shell`/`browse-graph` macOS CI 通过；5.2 clippy 清理（servo-core 2 个 `too_many_arguments` 保留、human-shell 1 个命名提示保留、browse-graph 0 警告；fmt 既有差异未整体重排）；5.3 磁盘 C: 25.22GB / D: 55.49GB 可用；5.4 `ACCEPTANCE.md` 更新 |
+| 6 任务池 | ✔ P1 `key`/`press` 与 `session.screenshot` 完成并三平台验证；✔ P2 8 站点基线（6 站正常 + wikipedia/HN 渲染 Servo 错误页，如实记录）、`bg-cli bench` WSL2 复跑（p50 10.813ms / p95 13.281ms PASS）、2 个状态快照测试；✔ P3 `gate3/REPRO.md` 证据索引、`human-shell`/`browse-graph` macOS CI；☐ P1 `winit-smoke` 完整 Handoff Dock + 命令面板 + 平铺键位回归（已有 D4 实跑，未新增回归脚本） |
+| 未做/未验证 | macOS 原生拼音（无 macOS 环境）、验证码自动求解（不做，转人工接管）、全量 WPT（仅扩跑子集）、`cargo fmt --check` 既有差异未整体重排 |

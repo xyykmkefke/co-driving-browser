@@ -94,9 +94,10 @@
 
 **本机已验证（Windows + WSL2 Ubuntu 24.04）**
 
-- Gate 0a/0b/0c、Gate 1 全部判据；Gate 2 第 2 项 H1–H6；Gate 3 `servo-core` B1–B17、`human-shell` D1–D14、`browse-graph` T1–T8。
+- Gate 0a/0b/0c、Gate 1 全部判据；Gate 2 第 2 项 H1–H6；Gate 3 `servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8。
 - 测试规模：`servo-core` 27 passed（Windows）/ 29 passed（Linux，新增 `mask_secrets_matrix`）；`browse-graph` 21 passed / 21 passed（Linux，新增 `redacted_disposition_and_search_acl`）；`human-shell` 26 passed / 26 passed（新增 `hud_state_snapshot`、`widgets_state_snapshot` 两个确定性状态快照测试）；独立 workspace `tools/winit-smoke`、`tools/shell-servo-smoke` 在 WSL2 Xvfb 与 Windows 原生实跑 `APP_EXIT=0`；三仓新增 Linux CI workflow（`linux-tests.yml`，`cargo test --workspace --locked`）均通过（servo-core 40s、human-shell 33s、browse-graph 1m8s）；`human-shell` 与 `browse-graph` 新增 macOS CI `macos-tests.yml`（run 52452756487 / 52452762282 均 success）；`servo-core` macOS CI `b14-macos-servo-bridge` run 52451488704 全绿。
 - 真实 Servo 联调：`gate3/servo-bridge` 在 WSL2 与 Windows 驱动真实 `WebView`（`navigate` / `step_action` / `semantic.get_tree`）；`RealContentPool` + `pool-ctl` 在 WSL2 与 Windows 强杀内容进程后自动拉起新进程（B15）；`shell-servo-smoke` 在壳层进程内直接接线 `RenderingContext` 并回读真实像素（S9）；`winit-smoke` 的 `Handoff Dock` 用 surfman widget surface + GL 自绘内容并回读校验（D4）。
+- 工程化检查（WSL2，2026-12-29）：`cargo clippy --offline --workspace --all-targets` —— `servo-core` 仅剩 2 个 `too_many_arguments` 提示（已修 4 个 trivial 警告）、`human-shell` 仅剩 1 个 `FindState::next` 命名提示（已修 4 个 unit let-binding）、`browse-graph` 0 警告（已修 4 个）；`cargo fmt --check` 三仓均有既有格式差异（servo-core 162 / human-shell 71 / browse-graph 92 处 `Diff in`，未整体重排以避免大 diff）。磁盘：C: 可用 25.22GB（`C:/tmp/g0-rust/target` 10.23GB 为 Windows Servo 构建缓存，保留以便重建），D: 可用 55.49GB。
 
 **外部环境待验（本机无法验证，未虚报通过）**
 
