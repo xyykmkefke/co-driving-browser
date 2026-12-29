@@ -36,5 +36,5 @@
 ## 下一步建议顺序
 
 1. 在 macOS / Linux 桌面补 S8 输入法矩阵（Linux `fcitx5` 已在 WSL2 Xvfb 通过；真实 GPU 合成与 4 窗格覆盖层渲染已在 Windows 原生 WGL 实跑通过）。
-2. macOS 侧真实 Servo `WebView` 已通过 CI `b14-macos-servo-bridge` 验证（run 52451488704 全绿）；`human-shell` 与 `browse-graph` 已加 macOS CI `macos-tests`（run 52452756487 / 52452762282 均 success）；后续可在 macOS 桌面补 S8 原生拼音。
+2. macOS 侧真实 Servo `WebView` 已通过 CI `b14-macos-servo-bridge` 验证（run 52451488704 全绿）；`human-shell` 与 `browse-graph` 已加 macOS CI `macos-tests`（run 52454213582 / 52454014863 均 success，含快照测试与 clippy 清理后的最新提交）；后续可在 macOS 桌面补 S8 原生拼音。
 3. 补真实站点登录/验证码基线（需账号凭据）；扩大 WPT 覆盖并处理 `dom/events` 的 GamepadEvent 未实现失败。
