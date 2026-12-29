@@ -2,6 +2,25 @@
 
 个人人机共驾浏览器集群 · 立项总书 v3.4 与 Gate 0–3 交付记录
 
+## Unreleased
+
+### Tests
+
+- **WPT 覆盖扩展（`servo-core/gate3/wpt-results.md`）**：新增 `html/semantics`（3208 测试，3031 as expected）、`html/canvas`（4099，4078 as expected）、`html/browsers`（841，833 as expected）、`html/` 小目录 10 个（614，358 as expected + 91 skipped）；失败归因集中在媒体栈、WebGL 枚举、Reporting API、Service Worker/Cache Storage、SharedArrayBuffer（均为 Servo 上游未实现），见 `servo-core/gate3/探针清单.md` B16 与 §4。
+- 新增 `servo-core/gate3/wpt-run.sh` 参数化 WPT 复现脚本；`servo-core/gate3/REPRO.md` §3 改为脚本用法。
+- `servo-core`：`zenith-arbiter` +5 测试、`mask_secrets_matrix` +10 组用例（34 passed Linux / 33 passed Windows）；`human-shell`：`shell-tiling`/`shell-ime` +6 测试（32 passed）；`browse-graph`：21 passed。
+- 端到端复跑（fmt/clippy 后代码，WSL2）：`e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py`、`login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` 全部 `EXIT=0`；`tools/winit-smoke/regression.sh`（纯键位 + MCP）与 `tools/shell-servo-smoke` 重编后 `REGRESSION_EXIT=0` / `EXIT=0`。
+- `login_flow.py` / `login_flow_negative.py` / `logout_flow.py` 修复：等待 `document.readyState === 'complete'` 且 `#username`/`#password`/`#submit` 就绪后再输入（站点慢加载时避免在 `DOMContentLoaded` 处理器挂载前点击），`logout_flow.py` 的 `request_id` 改为全局唯一计数（避免 browserd-mcp 幂等缓存返回旧响应）。
+
+### Changed
+
+- `browse-graph`：`rebuild()` 批处理 `set_ledger_seq`/`set_stream_watermark`（10k 节点 2960.5ms → 2399.7ms，空闲复测 1921.1ms），`bg-cli bench` 新增 `near_duplicates` 计时行（9.4ms）。
+- 三仓 `cargo fmt --all` 0 差异 + `cargo clippy --workspace --all-targets -- -D warnings` 0 警告，CI 加入对应步骤。
+
+### Known issues
+
+- GitHub Actions 作业当前因账号计费/额度问题无法启动（annotation: "recent account payments have failed or your spending limit needs to be increased"），CI 新步骤需在 Billing & plans 处理后在 GitHub 上验证；本地（Windows + WSL2）等价步骤已全绿。
+
 ## v3.4 — 2026-12-29
 
 ### Highlights

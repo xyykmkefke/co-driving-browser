@@ -28,7 +28,7 @@
 | # | 任务 | 产出 / 验收 |
 |---|------|-------------|
 | 2.1 | 三仓 CI 加 `cargo clippy --workspace --all-targets -- -D warnings` 步骤（WSL 已验证 0 警告） | workflow 更新 + CI 绿 |
-| 2.2 | 手动触发三仓 `linux-tests.yml`（及 `human-shell`/`browse-graph` `macos-tests.yml`），确认 `cargo fmt --check` 与新 clippy 步骤通过 | run 全绿记录 |
+| 2.2 | 手动触发三仓 `linux-tests.yml`（及 `human-shell`/`browse-graph` `macos-tests.yml`），确认 `cargo fmt --check` 与新 clippy 步骤通过 | **受阻（外部）**：GitHub Actions 作业 6 秒即失败且无步骤，check-run annotation 为「The job was not started because recent account payments have failed or your spending limit needs to be increased」——账号计费/额度问题，需用户在 Billing & plans 处理。已本地校验 7 个 workflow YAML 全部合法，等价步骤（fmt/clippy/test）在 Windows + WSL2 全部通过 |
 | 2.3 | GitHub 标准文件：四仓 `CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`SECURITY.md` | 文件 + 推送 |
 | 2.4 | 四仓 `docs/ARCHITECTURE.md`（mermaid：servo-core 控制面/SHM/内容进程、human-shell 壳层、browse-graph 数据流、集群总图） | 文档 |
 | 2.5 | Windows 原生复跑三仓 `cargo test`（fmt 后代码） | 27 / 21 / 26 passed 记录 |
@@ -38,8 +38,8 @@
 
 | # | 任务 | 产出 / 验收 |
 |---|------|-------------|
-| 3.1 | `browse-graph` `rebuild` 性能：批处理事务 / 预编译语句，10k 节点 debug 97s → 目标 <40s；`bg-cli bench` 记录前后对比 | 改动 + 基准 |
-| 3.2 | `browse-graph` `near_duplicates` 优化（候选分桶/前缀过滤）或给出结论 | 改动 + 测试 |
+| 3.1 | `browse-graph` `rebuild` 性能：10k 节点 `bg-cli bench` 重建计时 | 已完成（`c55f222`）：逐条 `set_ledger_seq`/`set_stream_watermark` 改内存归并循环外各写一次；同负载 2960.5ms → 2399.7ms（约 -19%），空闲复测 1921.1ms；查询 `p50=8.908ms / p95=10.317ms` PASS |
+| 3.2 | `browse-graph` `near_duplicates` 优化（候选分桶/前缀过滤）或给出结论 | 已完成（`c55f222`）：`bg-cli bench` 加计时行，10k 节点 `max_distance=24` 9.4ms（命中 3359）→ 全表扫描已满足，暂不分桶 |
 | 3.3 | `servo-core` `zenith-arbiter` 补充测试（冷驱逐边界、背压、租约抢占） | 新增测试通过 |
 | 3.4 | `human-shell` `shell-ime` 候选窗坐标 + `shell-tiling` 多窗格布局补充测试 | 新增测试通过 |
 | 3.5 | `servo-core` `mask_secrets` 追加矩阵用例（token/JWT/邮箱/手机号/URL query） | 测试通过 |
