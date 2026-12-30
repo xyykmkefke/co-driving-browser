@@ -71,3 +71,11 @@
 - macOS 原生拼音输入法无 macOS 桌面，仍不可本机验证；验证码不自动求解（按设计转人工接管）。
 - WPT 失败主体为 Servo `v0.9.0` 上游未实现 API（媒体栈、Navigation API、Service Worker、WebRTC、WebXR、WebGPU/WebGL、Worklets、Scheduler 等），本项目 fork 补丁范围不含这些。
 - 若设备离线 / WSL 进程被杀：重连后先查 `/root/g3/wpt-batch8.done` 与最新日志，从当前目录续跑（`C:/tmp/wpt-batch8b.sh` 方式，只跑剩余目录）。
+
+## 7. 执行记录（滚动，UTC）
+
+- 2026-12-30 18:07 — §3.1/3.2/3.3/3.4/3.5/3.6 完成：`servo-core` `mask_secrets` 新增 Cookie 头脱敏 + 8 组矩阵用例、`zenith-arbiter` +4 边界测试、`zenith-pool` +3 测试；`human-shell` `shell-hud`/`shell-tiling`/`shell-ime`/`shell-widgets` +5 测试；`browse-graph` `graph-index` +2、`bg-cli` `percentile` +1 测试。三仓 fmt 0 差异 / clippy 0 警告 / 测试通过：`servo-core` 41（Linux）/40（Windows）、`human-shell` 39、`browse-graph` 24（WSL2 与 Windows 原生各跑一遍，日志 `C:/tmp/tests3.log`、`C:/tmp/tests-hs-bg.log`、`C:/tmp/win-check3-*.log`）。
+- 2026-12-30 18:08 — §1.2/1.4/1.5 完成：`wpt-results.md` 失败归因表 +31 行 batch8 归因；issue #1 追加 batch8 归因表；issue #3 已含 batch8 完成与未跑清单；根 CHANGELOG、根 README、三子仓 CHANGELOG 同步 batch8 与测试增量。
+- 2026-12-30 18:10 — §2.1 完成：harness 单用例复现写入 `gate3/wpt-crash-triage.md`（`window-open-nourl` 间歇 EXIT=139、`document-write/contentType.window` 挂起、其余 EXIT=0），issue #2 同步。
+- 2026-12-30 18:15 — §2.4/2.5 完成：上游 servo/servo#43998 为 CLOSED（2026-04-08，`ShadowRoot::bind_to_tree` 重复遍历根因）；写 fork 补丁 `fork/0004-gate3-shadow-root-bind-to-tree-deep-nesting.patch`（`shadowroot.rs` `is_shadow_tree` 守卫 + `ShadowIncluding::Yes`，`element.rs` `attachShadow` `IsShadowTree::No`），`fork/README.md` 补第 9 行；5 个挂起用例补 `<video>`/`<audio>` 源码行号证据。补丁重编译与单用例验证待 batch9 结束。
+- 2026-12-30 18:12 — §1.3 启动：batch9（100 个顶层目录：传感器类、WebRTC 剩余、mediacapture 剩余、支付类、`touch-events`/`resize-observer`/`intersection-observer`/`streams`/`encoding`/`FileAPI`/`IndexedDB`/`workers`/`pointerevents`/`selection` 等），脚本 `C:/tmp/wpt-batch9.sh`，日志 `/root/g3/wpt-top5-*.log`，完成标记 `/root/g3/wpt-batch9.done`，进度 `/root/g3/wpt-batch9.progress`。
