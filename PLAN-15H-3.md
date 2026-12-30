@@ -1,0 +1,73 @@
+# 接下来 15 小时自主工作计划（2026-12-30 15:50 UTC → 2026-12-31 06:50 UTC）
+
+> 原则：只记录**已实测**结果；每项都有明确产出与验收命令；不阻塞等待后台任务（每 ~10–15 分钟短检查并汇报）；Windows 构建 target 在 `D:/capy-build/`（C: 不写大缓存）；每完成一项即提交并推送对应仓库。
+> 任务量按「尽可能多」排，未完成不影响已交付部分。
+> 起点状态：四仓公开且 `origin/main` 同步；Release 根 `v3.5` / 三仓 `v1.1.0`；WPT 累计 **66821 测试 / 58372 as expected（87.4%）**；batch8（61 个剩余顶层目录）正在运行；3 个追踪 issue（servo-core #1/#2/#3）；历史提交身份已改写为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
+> 网络注意：本机 DNS 对 `github.com` 间歇性解析异常，git 推送统一用 `C:/tmp/push-all.sh`（`git -c http.curloptResolve=github.com:443:<ip>` 重试）；`api.github.com`（gh）通常可达。
+
+## 0. 正在进行（T+0 → T+3h）
+
+| # | 任务 | 产出 / 验收 | 状态 |
+|---|------|-------------|------|
+| 0.1 | batch8 剩余顶层目录 WPT（`webgl`、`webgpu`、`webcodecs`、`webauthn`、`mediacapture-streams`、`webtransport`、`webusb`、`webhid`、`webmidi`、`webnn`、`payment-request`、`contenteditable`、`uievents`、`permissions`、`xml` 等 61 个目录，脚本 `C:/tmp/wpt-batch8.sh`，日志 `/root/g3/wpt-top4-*.log`，完成标记 `/root/g3/wpt-batch8.done`） | 逐目录 `Ran N tests` 汇总行 | 进行中（`webgl` 7/29） |
+| 0.2 | batch8 结果滚动写入 `servo-core/gate3/wpt-results.md`、`探针清单.md` B16/§4、`STATUS.md`、`ACCEPTANCE.md`、`PLAN-15H-3.md`、README、`REPRO.md`、`CHANGELOG.md` 并推送 | 根仓 + servo-core `origin/main` 同步 | 滚动 |
+| 0.3 | batch8 低分目录归因写入 `wpt-results.md` 失败归因表与 issue #1 | issue #1 更新 | 待 0.1 |
+
+## 1. WPT 覆盖扩展（T+0 → T+7h）
+
+| # | 任务 | 产出 / 验收 |
+|---|------|-------------|
+| 1.1 | batch8 跑完后镜像日志到 `D:/capy-build/wpt-logs/` | `files: N`、`du` 记录 |
+| 1.2 | 更新 issue #3（覆盖清单）：batch8 全部勾选、剩余未跑目录列表 | issue #3 更新 |
+| 1.3 | 盘点仍未跑过的顶层目录（排除 `resources`/`common`/`tools`/`third_party`/`old-tests`、`webvtt/rendering` 暂缓），能跑的起 batch9（如 `webrtc-ice` 等 batch8 未包含项、`orientation-sensor`、`ambient-light`、`proximity`、`generic-sensor`、`gyroscope`、`magnetometer`、`accelerometer`、`device-posture`、`device-memory`、`network-error-logging` 等） | 逐目录日志 + 汇总 |
+| 1.4 | 汇总最终总数（测试数 / as expected / 百分比）并全文档同步 | `wpt-results.md` 总计行与各文档一致 |
+| 1.5 | 把 WPT 高失败目录（batch8 中新出现的）整理为 issue #1 的新条目 | issue #1 更新 |
+
+## 2. 崩溃 / 挂起单用例复现与归因（T+3 → T+7h，batch8 结束后）
+
+| # | 任务 | 产出 / 验收 |
+|---|------|-------------|
+| 2.1 | 用 `./mach test-wpt --bin ... --no-manifest-update --timeout-multiplier 4 --log-raw /tmp/one.log <单用例>` 复现「独立运行未复现」类 CRASH：`window-open-aboutblank`、`window-open-nourl`、`indexed-browsing-contexts-02`、`navigate-sameorigin-chain`、`document-write/contentType.window`、`sandbox-inherit-to-blank-document-unsandboxed` | 每个用例的 harness 输出 / panic 栈写入 `gate3/wpt-crash-triage.md` |
+| 2.2 | 复现 `.sub` / `.https.` 类：`fetch/orb/tentative/{known-mime-type,nosniff,status}.sub.any.html`、`fetch/metadata/track.https.sub.html`、`content-security-policy/gen/top.http-rp/script-src-self/sharedworker-import-data.http.html` | 同上 |
+| 2.3 | 更新 `gate3/wpt-crash-triage.md` 与 issue #2（新增复现结论与建议） | 文档 + issue 更新 |
+| 2.4 | 查 `shadow-dom/build-deep-detached-shadow-then-append-text.html` 对应上游 issue #43998 状态（只读查询）；记录是否已在 Servo 上游修复/计划修复 | 结论写入 triage 文档 |
+| 2.5 | 对 hang 类（`aspect-ratio/replaced-element-003`、`contain-size-replaced-003a/b/c`、`VTTRegion/non-visible-cue-with-region`、`header-regions`、`fetch/range/non-matching-range-response`）确认是否与 `<video>`/`<audio>` 媒体栈相关并记录证据（页面源码引用行号） | triage 文档更新 |
+
+## 3. 代码与测试增强（T+5 → T+10h）
+
+| # | 任务 | 产出 / 验收 |
+|---|------|-------------|
+| 3.1 | `servo-core` `zenith-ipc`：`mask_secrets` 追加矩阵（URL query token、多行值、Unicode/全角字符、`Bearer` 边界、`cookie` 头）；新增测试 | `cargo test --workspace` 通过（Linux 测试数增加） |
+| 3.2 | `servo-core` `zenith-arbiter` / `zenith-pool` / `zenith-shm`：边界与错误路径测试（预算为 0、重复释放、超大配额、空会话列表等） | 同上 |
+| 3.3 | `human-shell` `shell-hud` / `shell-widgets` / `shell-tiling` / `shell-ime`：确定性快照与边界测试各 +1~2 | `cargo test --workspace` 通过 |
+| 3.4 | `browse-graph` `graph-index` / `bg-cli`：查询边界、重建幂等、近重复阈值测试 | `cargo test --workspace` 通过 |
+| 3.5 | 三仓 `cargo fmt --all -- --check` + `cargo clippy --workspace --all-targets -- -D warnings` + `cargo test --workspace`（WSL 副本）复跑 | 0 差异 / 0 警告 / 测试数记录 |
+| 3.6 | Windows 原生复跑三仓 `cargo test --workspace`（`D:/capy-build/` target，`PYTHONUTF8=1` 如需） | 测试数记录 |
+| 3.7 | 四仓 README / crate 文档：把 batch8 结果、issue 链接、release 说明同步到根 README 与 servo-core README 的「已知限制」段落 | 文档提交 |
+
+## 4. 端到端与基线复跑（T+9 → T+13h）
+
+| # | 任务 | 产出 / 验收 |
+|---|------|-------------|
+| 4.1 | WSL 端到端：`e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py` | 全 `EXIT=0`，日志 `/root/g3/*.log` |
+| 4.2 | 真实站点流程（外网依赖，成功或记录原因）：`login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` | 结果记录 |
+| 4.3 | 基线：`perf_baseline.py`（`navigate` / `semantic.get_tree` p50/p95）、`site_baseline.py`（8 站；如 wikipedia/HN 仍 DNS 异常则记录） | 数据表更新 `探针清单.md` §3 / `REPRO.md` |
+| 4.4 | `human-shell`：`tools/winit-smoke/regression.sh`（纯键位 + MCP）、`tools/shell-servo-smoke`（WSL Xvfb） | `REGRESSION_EXIT=0`、`EXIT=0`、`gl_fences_ok` 记录 |
+| 4.5 | Windows 原生：4 个 e2e + `winit-smoke.exe` + `shell-servo-smoke.exe`（`PYTHONUTF8=1`） | 全 `EXIT=0` |
+| 4.6 | 日志镜像到 `D:/capy-build/wpt-logs/` | 文件数 / 大小记录 |
+
+## 5. 发布与收尾（T+13 → T+15h）
+
+| # | 任务 | 产出 / 验收 |
+|---|------|-------------|
+| 5.1 | `CHANGELOG.md`（根 + servo-core + human-shell + browse-graph）写入本轮增量 | 文档提交 |
+| 5.2 | 打新 Release（根 `v3.6`、三仓 `v1.2.0`，如测试/文档增量足够）；tag + release 推送并验证 | `gh release list` 出现新版本 |
+| 5.3 | `STATUS.md` / `ACCEPTANCE.md` / `PLAN-15H-3.md` 完成情况表更新（已完成 / 未完成 / 原因） | 文档提交 |
+| 5.4 | 最终校验：四仓 `git status -sb` 同步、`gh run list` 最近手动触发 CI 为 success、`gh release list`、issue #1/#2/#3 状态 | 汇总报告 |
+| 5.5 | 清理：`C:/tmp/backup-*.bundle` 已删；检查 D 盘 `wpt-logs` 大小；不触碰 `~/.capy/worktrees` 旧 worktree | 记录 |
+
+## 6. 约束与边界（不虚报）
+
+- macOS 原生拼音输入法无 macOS 桌面，仍不可本机验证；验证码不自动求解（按设计转人工接管）。
+- WPT 失败主体为 Servo `v0.9.0` 上游未实现 API（媒体栈、Navigation API、Service Worker、WebRTC、WebXR、WebGPU/WebGL、Worklets、Scheduler 等），本项目 fork 补丁范围不含这些。
+- 若设备离线 / WSL 进程被杀：重连后先查 `/root/g3/wpt-batch8.done` 与最新日志，从当前目录续跑（`C:/tmp/wpt-batch8b.sh` 方式，只跑剩余目录）。
