@@ -13,6 +13,10 @@
 - 端到端复跑（fmt/clippy 后代码，WSL2）：`e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py`、`login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` 全部 `EXIT=0`；`tools/winit-smoke/regression.sh`（纯键位 + MCP）与 `tools/shell-servo-smoke` 重编后 `REGRESSION_EXIT=0` / `EXIT=0`。
 - `login_flow.py` / `login_flow_negative.py` / `logout_flow.py` 修复：等待 `document.readyState === 'complete'` 且 `#username`/`#password`/`#submit` 就绪后再输入（站点慢加载时避免在 `DOMContentLoaded` 处理器挂载前点击），`logout_flow.py` 的 `request_id` 改为全局唯一计数（避免 browserd-mcp 幂等缓存返回旧响应）。
 
+### Fixed
+
+- **WPT 非媒体 CRASH 中唯一确定性崩溃已修复**：`shadow-dom/build-deep-detached-shadow-then-append-text.html`（999 层嵌套 shadow root）原在 debug 构建 `Script#1` 栈溢出（exit 139）。按上游 servo/servo#43998 根因写出 fork 补丁 `0004`（`ShadowRoot::bind_to_tree` 只在 `is_shadow_tree == No` 时做 `ShadowIncluding::Yes` 遍历、`attachShadow` 用 `IsShadowTree::No`）与 `0005`（`SERVO_STYLE_THREAD_STACK_SIZE_KB` 8192 → 32768，只打 0004 时崩溃点移到 `StyleThread#1`）。重编译 `servoshell` 后单用例 `EXIT=0`（0 unexpected）、`shadow-dom/` **390/390 as expected**（原 389/390）。
+
 ### Changed
 
 - `browse-graph`：`rebuild()` 批处理 `set_ledger_seq`/`set_stream_watermark`（10k 节点 2960.5ms → 2399.7ms，空闲复测 1921.1ms），`bg-cli bench` 新增 `near_duplicates` 计时行（9.4ms）。
