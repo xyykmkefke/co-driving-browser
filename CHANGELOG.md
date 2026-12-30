@@ -19,7 +19,7 @@
 
 ### Known issues
 
-- GitHub Actions 作业当前因账号计费/额度问题无法启动（annotation: "recent account payments have failed or your spending limit needs to be increased"），CI 新步骤需在 Billing & plans 处理后在 GitHub 上验证；本地（Windows + WSL2）等价步骤已全绿。
+- GitHub Actions 计费阻塞已解决（2026-12-30）：四仓转为公开仓库（公开仓库标准 Runner 免费，且此前扫描确认工作区与历史无真实密钥/凭据，仅清理了 `servo-core/fork/*.patch` 头部与 `gate0a` 文档里的个人邮箱/本机路径），随后手动触发 CI 全部 success：`servo-core` linux-tests + b14-macos-servo-bridge、`human-shell` linux-tests + macos-tests、`browse-graph` linux-tests + macos-tests（含新增的 `cargo fmt --check` 与 `cargo clippy -D warnings` 步骤）。
 
 ## v3.4 — 2026-12-29
 
