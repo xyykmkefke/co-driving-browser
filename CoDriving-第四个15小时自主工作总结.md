@@ -103,7 +103,7 @@
 - WSL2 回归 `tools/shell-launch/regression.sh`（`--seconds 62`）：普通 + MCP（含图谱）两模式 `LAUNCH_REGRESSION_EXIT=0`；图谱 `PASS: graph stats (nodes=17 edges=16 gaps=0 provenance=0 purged=0 ledger_seq=33)`、`PASS: graph search json`。
 - WSL2 手动 E2E：`/tmp/manual-controls-test.log`（select/color/file/alert/confirm/prompt/tooltip）、`/tmp/manual-history-tabs-test.log`（书签/历史/标签页 + 退出保存 history 8 / bookmarks 2）、`/tmp/manual-graph-test.log`（Spool visit → ingest `crc_fail=0` → search hit → select → `REOPEN_FROM_GRAPH` → 退出 ingest `ledger_seq=5`，`bg-cli stats` `nodes=3 edges=2`）。
 - `cargo test --offline --bin shell-launch`：**5 passed**（新增 `select_options_flatten_and_color_hex`、`history_and_bookmark_filtering`、`spool_writer_envelope_and_crc`）；`cargo fmt -- --check` 0 差异；无 shell-launch 编译警告。
-- Windows 原生重建 `shell-launch.exe`（188575232 B，SHA256 `C12C5B72960E67FED243356570AC3E97655A6C7559CBEEEB87B1C3F3E26ACAB4`）：`win-input-test.ps1` 扩展全流程 `exit=0`（`Select:beta`/`Probe:#00ff00`/`File:win-upload.txt`/`AlertDone`/`Confirm:false`/`Confirm:true`/`Prompt:dz`/`tooltip show/hide`/`bookmarks open entries=2`/`history open entries=5`/`tab new`→`Blue Page`→`tab switch`→`tab close`）；`example.com` `frames=6900 … title="Example Domain" complete=true exit=0`；红/蓝两窗格工作区恢复 `panes=2 views=2 … red=229200 blue=229200 exit=0`；交互空闲 8s CPU 0.33s（`frames=8 … exit=0`）。
+- Windows 原生重建 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72960E67FED243356570AC3E97655A6C7559CBEEEB87B1C3F3E26ACAB4`）：`win-input-test.ps1` 扩展全流程 `exit=0`（`Select:beta`/`Probe:#00ff00`/`File:win-upload.txt`/`AlertDone`/`Confirm:false`/`Confirm:true`/`Prompt:dz`/`tooltip show/hide`/`bookmarks open entries=2`/`history open entries=5`/`tab new`→`Blue Page`→`tab switch`→`tab close`）；`example.com` `frames=6900 … title="Example Domain" complete=true exit=0`；红/蓝两窗格工作区恢复 `panes=2 views=2 … red=229200 blue=229200 exit=0`；交互空闲 8s CPU 0.33s（`frames=8 … exit=0`）。
 - 提交：`human-shell` `3eab9ca`（tag `v1.3.2`）、`servo-core` `ac59fd1`；均 `main...origin/main`。
 
 ### 6.4 未完成与风险
@@ -114,3 +114,5 @@
 ### 6.5 结论
 
 本轮把「日常入口补全 + 图谱联动 + 发布工程收尾」按计划一次推进完成并实测：`human-shell` `3eab9ca`（tag `v1.3.2`）、`servo-core` `ac59fd1`；WSL2 回归普通 + MCP（含图谱）`LAUNCH_REGRESSION_EXIT=0`、单测 5 passed、`cargo fmt` 0 差异；Windows 原生 `shell-launch.exe` 重建后 `win-input-test.ps1` 全流程 `exit=0`、`example.com`/红蓝两窗格/空闲 CPU 复测通过。
+
+发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
