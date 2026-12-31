@@ -3,6 +3,16 @@
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
+## 2026-12-31 第五轮增量（自主推进，完成）
+
+- **日常入口 embedder controls**：7 种 `EmbedderControl`（`<select>` 单选/多选、`<input type=color>`、`<input type=file>`、`alert`/`confirm`/`prompt`、`<img alt>` tooltip）经 `App::overlay` 自绘叠加层 + `shell-widgets` 状态机接管（日志 `select open/submit`、`color picker open/submit`、`file picker open/submit`、`dialog open/confirm/dismiss`、`tooltip show/hide`）；IME 预编辑 `[preedit]` 浮层；overlay 激活时 `set_ime_allowed(false)` + `Ime::Commit` 兜底（修 Windows 拼音输入法吞 Enter / 组合字母）；Servo fork `0006` 修 `<select>` focus 即隐藏（`!= "blur"` → `== "blur"`，已加入 `servo-core` CI 补丁链与 `fork/README.md`）。
+- **历史 / 书签 / 标签页**：`--history`/`--bookmarks`（缺省由 `--workspace` 派生）；`Ctrl+H` 历史面板、`Ctrl+B` 书签面板、`Ctrl+D` 切换书签、`Ctrl+T`/`Ctrl+Tab`/`Ctrl+Shift+Tab`/`Ctrl+W` 标签页；`pending_nav` 900ms 守卫；命令面板 17 命令；退出保存文件（`history saved path=… count=N`、`bookmarks saved path=… count=N`）。
+- **`shell-launch` × `browse-graph` 联动**：`--graph-spool/--graph-stream/--graph-root/--bg-cli`；`SpoolWriter`（epoch+1、seq 跨运行递增、`n-{epoch}-{seq}`、规范 JSON CRC32、sha256 `semantic_hash`）；每次访问上报 → `bg-cli ingest`（`Ctrl+G` 打开前与退出时）→ `Ctrl+G` 图谱搜索面板（`search --json --limit 8`、↑↓、Enter 打开命中 + `REOPEN_FROM_GRAPH` 边）；实跑 `bg-cli stats: nodes=17 edges=16 gaps=0 ledger_seq=33`（回归）/ `nodes=3 edges=2 ledger_seq=5`（手动 E2E）。
+- **发布工程收尾**：`human-shell/release.yml` 新增 `build-linux-shell-launch` job（ubuntu-24.04，servo v0.9.0 + `servo-core` 补丁链 → `human-shell-x86_64-unknown-linux-gnu.tar.gz`）+ `SHA256SUMS.txt`；新增 `tools/shell-launch/README.md` 与 `tools/shell-launch/build-windows.ps1`；`docs/DAILY_DRIVER.md` §4.9。
+- **验证**：WSL2 回归普通 + MCP（含图谱）`LAUNCH_REGRESSION_EXIT=0`；`cargo test --offline --bin shell-launch` 5 passed；`cargo fmt -- --check` 0 差异；Windows `shell-launch.exe` 重建（188575232 B，SHA256 `C12C5B72…ACAB4`）后 `win-input-test.ps1` 扩展全流程 `exit=0`、`example.com` `frames=6900 exit=0`、红/蓝两窗格 `red=229200 blue=229200 exit=0`、交互空闲 8s CPU 0.33s。
+- 提交：`human-shell` `3eab9ca`（tag `v1.3.2`）、`servo-core` `ac59fd1`；根仓 tag `v3.7.2` 与本轮文档同步见根仓 CHANGELOG。
+- 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6。
+
 ## 2026-12-31 本轮增量（第四个 15 小时，完成）
 
 - **CI 补链**：`b14-macos-servo-bridge.yml` 与新增的 `wpt-smoke.yml` 都把 fork `0004`/`0005` 加入补丁链（本地 `git apply --check` 干净；b14 的 clone+patches 步骤已在 GitHub Actions 通过）；新增三仓 `windows-tests.yml`（`cargo test --workspace --locked` on windows-latest）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 cron）；`servo-core`/`human-shell`/`browse-graph` 的 `windows-tests` 与 `audit` 首次运行均 success。dependabot 试开 6 个 bump PR 后关闭并移除配置（由 `audit.yml` 覆盖依赖风险）。

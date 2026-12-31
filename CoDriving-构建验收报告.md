@@ -195,3 +195,10 @@ bash C:/tmp/push-all.sh
 - 日常入口续做（多窗格 GPU 合成）：`SharedGl` + `GpuPaneContext` + `GpuPresenter`（`glBlitFramebuffer` + 透明 UI 着色器混合）；WSL2 普通/MCP 回归 `LAUNCH_REGRESSION_EXIT=0`（`composite views=2 panes=2 composited=2 pixels=700000 red=337970 blue=339886`）；Windows `example.com` `frames=4210 … exit=0`、红/蓝两窗格 `red=229200 blue=229200 exit=0`、`MoveWindow` 1478×994 `red=714613 blue=714613 exit=0`、`win-input-test.ps1` `exit=0`、交互空闲 8s CPU 0.5s；`cargo test --offline --bin shell-launch` 2 passed；`cargo fmt` 0 差异、无 shell-launch 编译警告。
 - 发布收口（`v1.3.1` / `v3.7.1`）：`human-shell` `release.yml run 52947979038 success，自动创建 Release 并上传 `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）；随后经 API 上传 `shell-launch.exe`（188207616 B，Windows x86_64 单文件，仅依赖系统 DLL + VC++ 运行库 `MSVCP140`/`VCRUNTIME140`）并验证资产下载（HTTP 206，`MZ` 头）；Release notes 替换为策划文案（`C:/tmp/rel-hs-131.md`）；根仓 `v3.7.1`（`8ca53c7`）tag 与 Release 已创建（`C:/tmp/rel-root-371.md`）。
 - 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。
+
+### 第五轮增量验收（2026-12-31，用户「自主一次性推进 遇到问题上网查」）
+
+- **日常入口**：embedder controls 自绘叠加层（select/color/file/alert·confirm·prompt/tooltip）+ IME `[preedit]` 浮层 + overlay IME 处理；历史/书签/标签页面板与快捷键；`shell-launch` × `browse-graph` 联动；fork `0006`。
+- **自动化**：WSL2 `tools/shell-launch/regression.sh` 普通 + MCP（含图谱）`LAUNCH_REGRESSION_EXIT=0`（`PASS: graph stats (nodes=17 edges=16 gaps=0 provenance=0 purged=0 ledger_seq=33)`、`PASS: graph search json`）；`cargo test --offline --bin shell-launch` 5 passed；`cargo fmt -- --check` 0 差异；Windows `win-input-test.ps1` 全流程 `exit=0`。
+- **发布工程**：`release.yml` 新增 Linux `shell-launch` job（servo v0.9.0 + `servo-core` 补丁链）+ `SHA256SUMS.txt`；`tools/shell-launch/README.md`、`tools/shell-launch/build-windows.ps1` 入库；`servo-core/fork/README.md` 11 个补丁。
+- **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6。

@@ -137,3 +137,9 @@
 - 追加（「都做」续）：多窗格 GPU 合成（单一共享 GL 上下文 + 每窗格 FBO 纹理 `glBlitFramebuffer` + 透明 UI 叠加层着色器混合），WSL2 普通/MCP 回归 `LAUNCH_REGRESSION_EXIT=0`，Windows `example.com`/红蓝两窗格/1478×994 缩放/`win-input-test.ps1` 全部 `exit=0`，交互空闲 8s CPU 0.5s。
 - 备注：仍保留的限制：无标签页/书签/历史 UI（只有键盘/命令面板后退前进）、WebGL external image 不可用（`connection()/adapter()` 返回 `None`）、窗口缩放后首帧统计可能为过渡帧、`<select>`/`<input type=file|color>`/`alert()`/权限条/tooltip 等其它 embedder control 未接、IME 候选窗未自绘（仅 `set_ime_cursor_area`，真实中文 IME 需人工验证）；RSS 增长已归因到 Servo `WebView::load()` 重载路径（上游，约 250–305KB/次）未做上游修复（观察项保持）；dependabot 试开 6 个 PR 后关闭并移除配置；已重打 tag：`human-shell` `v1.3.1`（`f70edca`）与根仓 `v3.7.1`（`8ca53c7`），Release 资产含 `shell-launch.exe`。
 - 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。
+
+### 6.5 第五轮复查（2026-12-31，`human-shell` `v1.3.2`（`3eab9ca`）/ `servo-core` `ac59fd1`）
+
+- 通过项：embedder controls（7 种）自绘叠加层 + Windows 输入法修正 + fork `0006`（`<select>` 只在 `blur` 时隐藏，CI 补丁链与 `fork/README.md` 同步）；历史/书签/标签页面板与快捷键 + `pending_nav` 守卫；`shell-launch` × `browse-graph` Spool→ingest→search 闭环（回归 `nodes=17 edges=16 ledger_seq=33`）；Linux `shell-launch` CI 构建 job + `SHA256SUMS.txt` + `tools/shell-launch/README.md`/`build-windows.ps1`；Windows `shell-launch.exe` 重建后 `win-input-test.ps1` 全流程 `exit=0`、`example.com`/红蓝两窗格/空闲 CPU 0.33s 复测通过。
+- 备注：`WebView::load()` RSS 增长仍为上游观察项（未修）；`servo-core` #2 非媒体 CRASH 与 WPT 剩余子目录未继续；macOS 搁置口径不变。
+- 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6、`human-shell/docs/DAILY_DRIVER.md` §4.9、`human-shell/tools/shell-launch/README.md`。
