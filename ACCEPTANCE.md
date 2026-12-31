@@ -192,3 +192,10 @@ D:\capy-build\servo-target\debug\shell-servo-smoke.exe
 - Gate 0、Gate 1、Gate 2 第 2 项、Gate 3 三个仓库侧的本机可验证判据全部通过，证据见各仓探针清单。
 - Gate 2 第 1 项（`human-shell`）为 ◑ 进行中：S1–S7、S9 本机可验证部分通过（含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass），S8 Linux `fcitx5` + `ibus` 两部分通过；macOS 原生拼音需在 macOS 平台补验。
 - 所有未验证项已在 §4 明确列出，未计入通过。
+
+## 2026-12-30/31 复跑记录（PLAN-15H-3）
+
+- WPT：batch8（61 目录）+ batch9（94 目录，含 80 个新目录与 14 个合集目录单独复跑）完成，累计 **71113 测试 / 59910 as expected（84.2%）**；逐目录与归因见 `servo-core/gate3/wpt-results.md`。
+- 崩溃：`shadow-dom/build-deep-detached-shadow-then-append-text.html` 经 fork 0004+0005 修复后单用例 `EXIT=0`、`shadow-dom/` 390/390；其余 30 条非媒体 CRASH 为挂起 / 并行偶发 / 归类差异（`servo-core/gate3/wpt-crash-triage.md`）。
+- 三仓测试：`servo-core` 41（Linux）/ 40（Windows）、`human-shell` 39、`browse-graph` 24，全部通过；`cargo fmt --check` 0 差异、`cargo clippy --all-targets -- -D warnings` 0 警告（WSL2 与 Windows 原生）。
+- 端到端：WSL2 6 个 e2e 脚本 + 5 个真实站点流程 + `perf_baseline.py` + `site_baseline.py` + `winit-smoke/regression.sh`（键位 + MCP）+ `shell-servo-smoke` 全部 `EXIT=0`；Windows 原生 4 个 e2e + `winit-smoke.exe` + `shell-servo-smoke.exe` 全部 `EXIT=0`。基线：`navigate` p50 475.4ms / p95 1615.2ms、`semantic.get_tree` p50 6042.4ms / p95 8855.1ms；站点 6/8 真实内容（wikipedia/HN 本机 DNS 污染）。

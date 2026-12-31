@@ -3,6 +3,13 @@
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
+## 2026-12-30/31 本轮增量（PLAN-15H-3）
+
+- **WPT 覆盖**：batch8（61 个顶层目录）+ batch9（94 个顶层目录，其中 80 个新目录 + 14 个 js-misc/dom 合集目录单独复跑）全部跑完；累计 **71113 测试 / 59910 as expected（84.2%）**，逐目录见 [`servo-core/gate3/wpt-results.md`](servo-core/gate3/wpt-results.md)（`top4-*` / `top5-*` 行与 batch8/batch9 失败归因表）。日志镜像 `D:/capy-build/wpt-logs/`（359 文件 / 165MB）。
+- **WPT 崩溃归因**：212 条 CRASH 去重分类（181 条媒体栈 + 31 条其余），单用例 harness 复现写入 [`servo-core/gate3/wpt-crash-triage.md`](servo-core/gate3/wpt-crash-triage.md)；上游 servo/servo#43998 已 `CLOSED`（2026-04-08）。**唯一确定性真实崩溃已修复**：`shadow-dom/build-deep-detached-shadow-then-append-text.html`（999 层嵌套 shadow root）经 fork 补丁 `0004`（`ShadowRoot::bind_to_tree` `is_shadow_tree` 守卫 + `ShadowIncluding::Yes`，`attachShadow` `IsShadowTree::No`）与 `0005`（`SERVO_STYLE_THREAD_STACK_SIZE_KB` 8192 → 32768）后单用例 `EXIT=0`、`shadow-dom/` **390/390 as expected**（原 389/390 + 1 CRASH）。
+- **测试增强（WSL2 + Windows 原生各跑一遍，fmt 0 差异 / clippy 0 警告）**：`servo-core` **41 passed（Linux）/ 40 passed（Windows）**（`mask_secrets` Cookie 头脱敏 + 8 组矩阵用例、`zenith-arbiter` +4 边界、`zenith-pool` +3）、`human-shell` **39 passed**（`shell-hud`/`shell-tiling`/`shell-ime`/`shell-widgets` +5）、`browse-graph` **24 passed**（`graph-index` +2、`bg-cli` `percentile` +1）。
+- **端到端与基线复跑（最终代码 + fork 0004/0005 重编译的 `servoshell`/`servo-bridge`）**：WSL2 `e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py` 全 `EXIT=0`；真实站点 `login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` 全 `EXIT=0`；`perf_baseline.py` `navigate` p50 **475.4ms** / p95 **1615.2ms**、`semantic.get_tree` p50 **6042.4ms** / p95 **8855.1ms**（5 站 × 3 次）；`site_baseline.py` 8 站 `EXIT=0`（docs.rs/baidu/bing/example/MDN/demo.guru99 真实内容；wikipedia/HN 因本机 DNS 污染 `Error loading page`）；`winit-smoke/regression.sh` 纯键位与 MCP 均 `REGRESSION_EXIT=0`、`shell-servo-smoke` `gl_fences_ok=6300 composite_red=119377 EXIT=0`；Windows 原生 `e2e_drive.py`（单/多进程）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`winit-smoke.exe`、`shell-servo-smoke.exe` 全 `EXIT=0`。
+
 ## 门禁状态
 
 | 门禁 | 状态 | 证据 |
@@ -21,9 +28,9 @@
 
 | 仓库 | 测试 | Windows | Linux（WSL2 Ubuntu 24.04） |
 | --- | --- | --- | --- |
-| `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 7、`zenith-ipc` gate1 6（含 `mask_secrets_matrix`）、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 33 passed / 0 failed | 34 passed / 0 failed |
-| `browse-graph` | graph-cas 3、graph-dag 3、graph-index 6、graph-ingest chaos 5（含 `redacted_disposition_and_search_acl`）、graph-ledger 1、graph-mcp 2 + gate2 1 | 21 passed / 0 failed | 21 passed / 0 failed |
-| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 8（含 `hud_state_snapshot`、`command_palette_filtering_order_and_wrap`、`handoff_dock_multi_entry_state_snapshot`）、shell-ime 5、shell-tiling 8、shell-widgets 4（含 `widgets_state_snapshot`）；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence 与 4 窗格 GPU 合成 pass `gl_fences_ok=3540`、`composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`；Windows 原生 WGL 重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`APP_EXIT=0`） | 34 passed / 0 failed | 34 passed / 0 failed |
+| `servo-core` | `browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 11、`zenith-ipc` gate1 6（含 `mask_secrets_matrix`）、`zenith-pool` 3（含 `RealContentPool`）、`zenith-shm` 6（Linux 7，含真实 `memfd` 双映射） | 40 passed / 0 failed | 41 passed / 0 failed |
+| `browse-graph` | graph-cas 3、graph-dag 3、graph-index 8、graph-ingest chaos 5（含 `redacted_disposition_and_search_acl`）、graph-ledger 1、graph-mcp 2 + gate2 1、bg-cli 1 | 24 passed / 0 failed | 24 passed / 0 failed |
+| `human-shell` | shell-app 6、shell-compositor 3、shell-hud 9（含 `hud_state_snapshot`、`command_palette_filtering_order_and_wrap`、`handoff_dock_multi_entry_state_snapshot`、`palette_empty_query_state_and_style_overrides`）、shell-ime 6、shell-tiling 9、shell-widgets 6（含 `widgets_state_snapshot`）；另有独立 workspace `tools/winit-smoke`（X11 真实窗口事件循环 smoke，WSL2 Xvfb + xdotool 实跑 exit 0）与 `tools/shell-servo-smoke`（S9 直接 `RenderingContext` 接线，WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700`、回读 `red=477474`、`APP_EXIT=0`；Windows 原生 WGL 实跑 `frames=7300 fences_ok=7301`、回读 `red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence 与 4 窗格 GPU 合成 pass `gl_fences_ok=3540`、`composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`；Windows 原生 WGL 重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`APP_EXIT=0`） | 39 passed / 0 failed | 39 passed / 0 failed |
 
 ## 仍未做（需对应平台 / 真实 Servo / 网络环境）
 
