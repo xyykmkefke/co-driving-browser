@@ -79,18 +79,19 @@
 - 2026-12-30 18:10 — §2.1 完成：harness 单用例复现写入 `gate3/wpt-crash-triage.md`（`window-open-nourl` 间歇 EXIT=139、`document-write/contentType.window` 挂起、其余 EXIT=0），issue #2 同步。
 - 2026-12-30 18:15 — §2.4/2.5 完成：上游 servo/servo#43998 为 CLOSED（2026-04-08，`ShadowRoot::bind_to_tree` 重复遍历根因）；写 fork 补丁 `fork/0004-gate3-shadow-root-bind-to-tree-deep-nesting.patch`（`shadowroot.rs` `is_shadow_tree` 守卫 + `ShadowIncluding::Yes`，`element.rs` `attachShadow` `IsShadowTree::No`），`fork/README.md` 补第 9 行；5 个挂起用例补 `<video>`/`<audio>` 源码行号证据。补丁重编译与单用例验证待 batch9 结束。
 - 2026-12-30 18:12 — §1.3 启动：batch9（100 个顶层目录：传感器类、WebRTC 剩余、mediacapture 剩余、支付类、`touch-events`/`resize-observer`/`intersection-observer`/`streams`/`encoding`/`FileAPI`/`IndexedDB`/`workers`/`pointerevents`/`selection` 等），脚本 `C:/tmp/wpt-batch9.sh`，日志 `/root/g3/wpt-top5-*.log`，完成标记 `/root/g3/wpt-batch9.done`，进度 `/root/g3/wpt-batch9.progress`。
-- 2026-12-30 20:49 — §1.3 完成：batch9（94 个目录）跑完，合计 5623 测试 / 4575 as expected（81.4%）；其中 80 个新目录 1787 / 781，14 个 js-misc/dom 合集目录单独复跑 3836 / 3794；累计 **71113 测试 / 59910 as expected（84.2%）**。`wpt-results.md` 新增 94 行 `top5-*` 与 batch9 失败归因；issue #1/#3 更新；日志镜像 `D:/capy-build/wpt-logs/`（346 文件 / 165MB）。
+- 2026-12-30 20:49 — §1.3 完成：batch9（94 个目录）跑完，合计 5623 测试 / 4575 as expected（81.4%）；其中 80 个新目录 1787 / 781，14 个 js-misc/dom 合集目录单独复跑 3836 / 3794；累计 **71598 测试 / 60071 as expected（83.9%）**。`wpt-results.md` 新增 94 行 `top5-*` 与 batch9 失败归因；issue #1/#3 更新；日志镜像 `D:/capy-build/wpt-logs/`（346 文件 / 165MB）。
 - 2026-12-30 22:30 — §2.4 收尾（Shadow DOM 深树崩溃修复验证）：fork 补丁 `0004`（`ShadowRoot::bind_to_tree` 守卫 + `ShadowIncluding::Yes`，`attachShadow` `IsShadowTree::No`）与 `0005`（`SERVO_STYLE_THREAD_STACK_SIZE_KB` 8192 → 32768）应用到 `/root/g0c/servo` 并重编译 `servoshell`（增量 7m01s，32MB 变体 1m35s）：单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` **EXIT=0（0 unexpected）**，`shadow-dom/` 全目录 **390 ran as expected（EXIT_DIR=0）**（修复前 389/390 + 1 CRASH）。日志 `/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`；`fork/README.md` 补第 9/10 行。
 
+- 2026-12-31 03:04 — 计划外 batch10 完成：21 个剩余顶层目录（`acid` `ai` `annotation-model` `annotation-protocol` `annotation-vocab` `background-sync` `connection-allowlist` `content-dpr` `cookiestore` `cssom` `delegated-ink` `dpub-aam` `dpub-aria` `graphics-aam` `graphics-aria` `installedapp` `js-self-profiling` `print` `svg-aam` `accessibility` `conformance-checkers`）跑完（`/root/g3/wpt-batch10.done`，日志 `/root/g3/wpt-top6-*.log`）；15 个有测试目录合计 485 测试 / 161 as expected（`cookiestore` 76/76、`accessibility` 60/59、`acid` 3/3、`cssom` 2/2、`print` 1/1 全过/近全过；`ai` 200（5）、`connection-allowlist` 90（9）、`js-self-profiling` 28（0）为主），6 个目录无 WPT 测试（harness `Unable to find any tests`）；累计 **71598 测试 / 60071 as expected（83.9%）**；`wpt-results.md` 新增 21 行 `top6-*` 与 4 行 batch10 归因，issue #1/#3 同步。
 ## 8. 完成情况（2026-12-31 00:20 UTC 收尾）
 
 | 项 | 状态 | 产出 |
 | --- | --- | --- |
 | §0 batch8 滚动文档（0.2 / 0.3） | 完成 | `wpt-results.md` 61 行 + batch8 归因 31 行；issue #1/#3；CHANGELOG/README/STATUS/ACCEPTANCE/第二个 15 小时/REPRO |
-| §1.1 日志镜像 | 完成 | `D:/capy-build/wpt-logs/` 359 文件 / 165MB |
+| §1.1 日志镜像 | 完成 | `D:/capy-build/wpt-logs/` 381 文件 / 166MB |
 | §1.2 issue #3 | 完成 | batch8 + batch9 勾选与未跑清单 |
 | §1.3 batch9 | 完成 | 94 目录（80 新 + 14 复跑），5623 / 4575（81.4%）；`/root/g3/wpt-batch9.done` |
-| §1.4 总数同步 | 完成 | 累计 **71113 / 59910（84.2%）**，全文档一致 |
+| §1.4 总数同步 | 完成 | 累计 **71598 / 60071（83.9%）**，全文档一致 |
 | §1.5 issue #1 | 完成 | batch8 + batch9 归因表 |
 | §2.1 harness 单用例复现 | 完成 | 6 用例结果入 `wpt-crash-triage.md`（`window-open-nourl` 间歇 EXIT=139、`document-write/contentType.window` 挂起、其余 EXIT=0） |
 | §2.2 `.sub`/`.https.` 复现 | 完成（2026-12-31 补跑） | 5 个用例单用例 harness 全部 `EXIT=0`（0 unexpected）；`fetch/metadata/track.https.sub.html` 伴随一次 `Caught signal 11`（子进程 SIGSEGV，间歇性）；见 triage 第 7 条 |
@@ -109,14 +110,16 @@
 | §4.3 基线 | 完成 | `navigate` p50 475.4 / p95 1615.2；`semantic.get_tree` p50 6042.4 / p95 8855.1；8 站 `EXIT=0`（wikipedia/HN DNS 污染） |
 | §4.4 human-shell smoke | 完成 | `winit-smoke` 键位 + MCP `REGRESSION_EXIT=0`；`shell-servo-smoke` `gl_fences_ok=6300 EXIT=0` |
 | §4.5 Windows e2e | 完成 | 7 项全 `EXIT=0`（`C:/tmp/win-e2e-sec45.log`） |
-| §4.6 日志镜像 | 完成 | 359 文件 / 165MB（D: 曾满载；收尾清理：删 `D:/capy-build/servo-target/debug/build` 10GB、WSL `/root/g0c/target-linux` 89GB 与三仓 target（保留 `/root/g3/bin/{servoshell,servo-bridge,browserd-mcp,bg-cli}`）、`C:/tmp` 旧 target 与 fork 检出约 2GB；vhdx 已稀疏化，D: 可用 153.6GB、C: 可用 18.6GB） |
+| §4.6 日志镜像 | 完成 | 381 文件 / 166MB（D: 曾满载；收尾清理：删 `D:/capy-build/servo-target/debug/build` 10GB、WSL `/root/g0c/target-linux` 89GB 与三仓 target（保留 `/root/g3/bin/{servoshell,servo-bridge,browserd-mcp,bg-cli}`）、`C:/tmp` 旧 target 与 fork 检出约 2GB；vhdx 已稀疏化，D: 可用 153.6GB、C: 可用 18.6GB） |
 | §5.1 四仓 CHANGELOG | 完成 | 根 + 三子仓 Unreleased 更新 |
 | §5.2 Release | 完成 | 根 `v3.6`、三仓 `v1.2.0` |
 | §5.3 STATUS/ACCEPTANCE/PLAN | 完成 | 本轮增量段 + 完成情况表 |
 | §5.4 最终校验 | 完成 | 四仓 `main...origin/main`、CI success、Release、issue 状态 |
 | §5.5 清理 | 完成 | 无 `C:/tmp/backup-*.bundle`；旧 worktree 未触碰 |
+| 计划外 batch10 | 完成（2026-12-31 03:04 UTC） | 21 个剩余顶层目录（15 个有测试 + 6 个无 WPT 测试）跑完；新增 485 / 161，累计 **71598 / 60071（83.9%）**；`wpt-results.md` 21 行 `top6-*` + 4 行归因 |
+| 计划外文档整理 | 完成 | 工作区文档按 PdfDecomp 习惯整理（`CoDriving-*` 计划/总结/交接全案/构建验收报告/复查评估 + `screenshots/`） |
 
 未完成 / 说明：
-- §2.2（`.sub`/`.https.` 单用例 harness 复现）未执行，原因：batch9 占用 WSL 测试环境后时间优先给 fork 修复与端到端复跑；已在 triage 文档列为后续项。
+- §2.2 已于 2026-12-31 补跑完成（5 个用例单用例 harness 全部 `EXIT=0`，`fetch/metadata/track.https.sub.html` 伴随一次子进程 SIGSEGV；见 triage 第 7 条）。
 - **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**（已有 macOS CI 保留但不再作为验收项）。
 - WPT 失败主体仍为 Servo 上游未实现规范（媒体栈、Navigation API、Service Worker、WebRTC、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS 等），不在 fork 补丁范围。

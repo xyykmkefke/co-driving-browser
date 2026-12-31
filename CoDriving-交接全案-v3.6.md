@@ -52,12 +52,11 @@ servo-core + human-shell + browse-graph，均以 main 为唯一分支并同步 o
 
 当前状态（2026-12-31）：根 v3.6 / 三子仓 v1.2.0；Gate 0/1/2 第 2 项/Gate 3 三侧通过，
 Gate 2 第 1 项为本机可验证部分通过；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）**；
-WPT 累计 71113 测试 / 59910 as expected（84.2%）；三仓测试 41/39/24 passed；
+WPT 累计 71598 测试 / 60071 as expected（83.9%）；三仓测试 41/39/24 passed；
 servo-core 三个追踪 issue：#1 未实现 API、#2 CRASH/挂起、#3 覆盖扩展。
 
-下一步候选（按优先级）：WPT batch10 收尾（/root/g3/wpt-batch10.done）并汇总进
-servo-core/gate3/wpt-results.md 与 issue #3；继续 WPT 剩余顶层目录；三仓测试继续加边界用例；
-如需重编 servoshell 见 §5。
+下一步候选（按优先级）：继续 WPT 剩余顶层目录（batch10 已跑完，21 个目录中 15 个有测试、6 个无 WPT 测试，累计 71598 / 60071 = 83.9%）；
+三仓测试继续加边界用例；如需重编 servoshell 见 §5。
 ```
 
 ---
@@ -221,7 +220,7 @@ cd /root/g0c/servo
 # 或：servo-core/gate3/wpt-run.sh <日志名> <路径...>
 ```
 
-当前累计：**71113 测试 / 59910 as expected（84.2%）**，逐目录见 `servo-core/gate3/wpt-results.md`；崩溃归因见 `servo-core/gate3/wpt-crash-triage.md`；日志镜像 `D:/capy-build/wpt-logs/`（359 文件 / 165MB）。batch10（21 个剩余顶层目录）运行中，完成标记 `/root/g3/wpt-batch10.done`。
+当前累计：**71598 测试 / 60071 as expected（83.9%）**，逐目录见 `servo-core/gate3/wpt-results.md`（含 batch10 的 21 行 `top6-*`）；崩溃归因见 `servo-core/gate3/wpt-crash-triage.md`；日志镜像 `D:/capy-build/wpt-logs/`（381 文件 / 166MB）。batch10（21 个剩余顶层目录：15 个有测试 + 6 个无 WPT 测试）已完成（`/root/g3/wpt-batch10.done`），新增 485 / 161。
 
 ### 5.4 重编 `servoshell`（贵，约 1 小时）
 
@@ -306,12 +305,12 @@ cp /root/g0c/target-linux/debug/servoshell /root/g3/bin/servoshell
 - Storage Buckets API：Servo 上游未实现（`navigator.storageBuckets is undefined`），非本项目回归。
 - WPT 失败主体：媒体栈、Navigation API、Service Worker/Cache Storage、WebRTC、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS、WebCryptoAPI `crypto.subtle`、View Transitions/Typed OM/Highlight API/Anchor Positioning/Container Queries/Layout API 等 Servo 上游未实现规范。
 - `wikipedia.org`、`news.ycombinator.com`：本机 DNS 污染/网络不可达，渲染 Servo `Error loading page`（记录为网络原因）。
-- 未跑 WPT 目录：`resources`/`common`/`tools`/`third_party`/`old-tests` 排除；`webvtt/rendering` 视频用例过慢暂缓；batch10 的 21 个目录在跑。
+- 未跑 WPT 目录：`resources`/`common`/`tools`/`third_party`/`old-tests` 排除；`webvtt/rendering` 视频用例过慢暂缓；batch10 的 21 个目录已跑完（6 个无 WPT 测试：`annotation-*`、`dpub-aria`、`graphics-aam`、`conformance-checkers`）。
 
 ### 附录 D · 环境与磁盘
 
 - 本机：Windows x86_64（LAPTOP-VRFR4Q81）+ WSL2 Ubuntu 24.04（`Ubuntu2Test`，Xvfb + llvmpipe 软件 GL）。
-- Windows 构建 target：`D:/capy-build/{servo-target,g0-g1-target,winit-smoke-target,human-shell-target,browse-graph-target}`；日志镜像 `D:/capy-build/wpt-logs/`（359 文件 / 165MB，总计约 3.46GB）。
+- Windows 构建 target：`D:/capy-build/{servo-target,g0-g1-target,winit-smoke-target,human-shell-target,browse-graph-target}`；日志镜像 `D:/capy-build/wpt-logs/`（381 文件 / 166MB，总计约 3.46GB）。
 - WSL 保留：`/root/g3/bin/{servoshell,servo-bridge,browserd-mcp,bg-cli}`（servoshell 2.1GB、servo-bridge 1.6GB）、`/root/g3/{servo-core,human-shell,browse-graph}` 源码副本、`/root/g0c/servo` 检出（含 fork 0004/0005）。
 - 清理后可用空间：D: 153.6GB、C: 18.6GB（vhdx 已稀疏化）。
 - 常用脚本：`C:/tmp/push-all.sh`、`wpt-batch10.sh`、`b9stat.sh`/`b10stat.sh`、`e2e-sec41.sh`、`sec42.sh`、`sec4b.sh`、`win-e2e-sec45.py`、`run-tests3.sh`、`run-tests-hs-bg.sh`、`rebuild-servoshell.sh`、`rebuild-bridge.sh`、`dusage*.ps1`、`junk-scan*.ps1`。
@@ -335,5 +334,5 @@ cp /root/g0c/target-linux/debug/servoshell /root/g3/bin/servoshell
 ## 11. 增量章 · 第三个 15 小时
 
 - **时间**：2026-12-30 15:50 UTC → 2026-12-31 06:50 UTC；**版本**：根 `v3.6`（`f1bd595`）/ 三子仓 `v1.2.0`（`6adffca`、`fafe8f7`、`fd18fec`）。
-- **做了什么**：WPT batch8（61 目录）+ batch9（94 目录：80 新 + 14 复跑）→ 累计 **71113 测试 / 59910 as expected（84.2%）**；212 条 CRASH 去重分类 + 11 个单用例 harness 复现入 `wpt-crash-triage.md`；**修复唯一确定性真实崩溃**（Shadow DOM 999 层深树栈溢出）：fork `0004` + `0005`，单用例 `EXIT=0`、`shadow-dom/` 390/390；三仓测试 41/39/24 passed（`mask_secrets` Cookie 头脱敏 + 8 组矩阵、`zenith-arbiter` +4、`zenith-pool` +3、`shell-*` +5、`graph-index` +2、`bg-cli` +1）；端到端/基线/Windows 原生全复跑通过；磁盘清理（删 WSL target 89GB、vhdx 稀疏化）；**macOS 搁置**写入全部文档；工作区文档按 PdfDecomp 习惯整理（本轮）。
+- **做了什么**：WPT batch8（61 目录）+ batch9（94 目录：80 新 + 14 复跑）+ batch10（21 目录：15 有测试 + 6 无 WPT 测试，新增 485 / 161）→ 累计 **71598 测试 / 60071 as expected（83.9%）**；212 条 CRASH 去重分类 + 11 个单用例 harness 复现入 `wpt-crash-triage.md`；**修复唯一确定性真实崩溃**（Shadow DOM 999 层深树栈溢出）：fork `0004` + `0005`，单用例 `EXIT=0`、`shadow-dom/` 390/390；三仓测试 41/39/24 passed（`mask_secrets` Cookie 头脱敏 + 8 组矩阵、`zenith-arbiter` +4、`zenith-pool` +3、`shell-*` +5、`graph-index` +2、`bg-cli` +1）；端到端/基线/Windows 原生全复跑通过；磁盘清理（删 WSL target 89GB、vhdx 稀疏化）；**macOS 搁置**写入全部文档；工作区文档按 PdfDecomp 习惯整理（本轮）。
 - **详情**：[`CoDriving-第三个15小时自主工作计划.md`](CoDriving-第三个15小时自主工作计划.md) §7/§8、[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。

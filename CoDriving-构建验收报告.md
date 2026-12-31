@@ -59,12 +59,12 @@
 
 ### 3.2 WPT（真实 `servoshell`，`--processes 4 --timeout-multiplier 4`）
 
-- **累计 71113 测试 / 59910 as expected（84.2%）**，逐目录表 + 失败归因：`servo-core/gate3/wpt-results.md`。
-- batch8（61 个顶层目录）+ batch9（94 个目录：80 新 + 14 个 js-misc/dom 合集复跑，5623 / 4575，81.4%）全部跑完；batch6（23 目录）、batch7（43 目录）此前完成；`css/` 全量 86 目录 35148 / 30925（88%）。
+- **累计 71598 测试 / 60071 as expected（83.9%）**，逐目录表 + 失败归因：`servo-core/gate3/wpt-results.md`。
+- batch8（61 个顶层目录）+ batch9（94 个目录：80 新 + 14 个 js-misc/dom 合集复跑，5623 / 4575，81.4%）+ batch10（21 个剩余顶层目录：15 个有测试 + 6 个无 WPT 测试，新增 485 / 161）全部跑完；batch6（23 目录）、batch7（43 目录）此前完成；`css/` 全量 86 目录 35148 / 30925（88%）。
 - **Shadow DOM 深树崩溃修复**：fork `0004` + `0005` 后 `shadow-dom/` **390/390 as expected**（原 389/390 + 1 CRASH），单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` `EXIT=0`（日志 `/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`）。
 - 崩溃归因：212 条 CRASH 去重分类（媒体栈 181 + 其余 31），11 个单用例 harness 复现（§2.1 6 个 + §2.2 5 个）写入 `servo-core/gate3/wpt-crash-triage.md`；上游 servo/servo#43998 已 `CLOSED`（2026-04-08）。
-- 日志镜像：`D:/capy-build/wpt-logs/`（359 文件 / 165MB）。
-- 进行中：batch10（21 个剩余顶层目录，`acid` 已完成、`ai` 运行中；完成标记 `/root/g3/wpt-batch10.done`）。
+- 日志镜像：`D:/capy-build/wpt-logs/`（381 文件 / 166MB）。
+- batch10 结果：`cookiestore` 76/76、`accessibility` 60/59、`acid` 3/3、`cssom` 2/2、`print` 1/1 全过/近全过；`ai` 200（5，内置 AI API 未定义）、`connection-allowlist` 90（9，Service Worker/WebRTC 未实现）、`js-self-profiling` 28（0，`Profiler` 未定义）、`svg-aam` 7（2）、`content-dpr` 6（1）、`delegated-ink` 5（3）、`background-sync` 3（0）、`installedapp` 2（0）、`dpub-aam` 1（0）、`graphics-aria` 1（0）；6 个目录无 WPT 测试（`annotation-model`/`annotation-protocol`/`annotation-vocab`/`dpub-aria`/`graphics-aam`/`conformance-checkers`）。
 
 ### 3.3 端到端（2026-12-31 复跑，最终代码 + fork 0004/0005 重编译的 `servoshell`/`servo-bridge`）
 
@@ -102,7 +102,7 @@
 | Gate 3 `human-shell` | D1–D14（Handoff Dock、Split & Delegate、租约感知冷驱逐、命令面板、平铺键位、工作区持久化、合成面预算与 GPU Fence、真实窗口联调） | ☑ 通过（本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3 `browse-graph` | T1–T8（simhash 近重复、`browse-graphd`、Spool 混沌回归、`GAP_MARKER`、幂等重放、开放格式导出、完整性校验、只读聚合工具） | ✔ 通过 | `browse-graph/docs/gate3-探针清单.md` |
 
-**未验证 / 不在范围**：macOS 原生拼音（macOS 已搁置）；验证码自动求解（不做，转人工接管）；Storage Buckets API（Servo 上游未实现）；全量 WPT（已跑 71113 测试，batch10 运行中）。
+**未验证 / 不在范围**：macOS 原生拼音（macOS 已搁置）；验证码自动求解（不做，转人工接管）；Storage Buckets API（Servo 上游未实现）；全量 WPT（已跑 71598 测试，含 batch10；`webvtt/rendering` 暂缓）。
 
 ## 5. 截图证据
 
@@ -175,5 +175,5 @@ bash C:/tmp/push-all.sh
 
 ### 8.3 第三个 15 小时（2026-12-31，根 `v3.6` / 三子仓 `v1.2.0`）
 
-- 验收项：WPT batch8 + batch9 → 累计 71113 / 59910（84.2%）；212 条 CRASH 分类 + 11 个单用例 harness 复现；fork `0004` + `0005` 修复 Shadow DOM 深树崩溃（`shadow-dom/` 390/390）；三仓测试 41/39/24 passed；端到端 WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项全 `EXIT=0`；`perf_baseline` / `site_baseline` 复跑；磁盘清理；macOS 搁置写入文档；工作区文档整理（PdfDecomp 习惯）。
+- 验收项：WPT batch8 + batch9 → 累计 71598 / 60071（83.9%）；212 条 CRASH 分类 + 11 个单用例 harness 复现；fork `0004` + `0005` 修复 Shadow DOM 深树崩溃（`shadow-dom/` 390/390）；三仓测试 41/39/24 passed；端到端 WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项全 `EXIT=0`；`perf_baseline` / `site_baseline` 复跑；磁盘清理；macOS 搁置写入文档；工作区文档整理（PdfDecomp 习惯）。
 - 详情：[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。
