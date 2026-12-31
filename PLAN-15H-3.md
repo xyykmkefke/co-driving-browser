@@ -93,7 +93,7 @@
 | §1.4 总数同步 | 完成 | 累计 **71113 / 59910（84.2%）**，全文档一致 |
 | §1.5 issue #1 | 完成 | batch8 + batch9 归因表 |
 | §2.1 harness 单用例复现 | 完成 | 6 用例结果入 `wpt-crash-triage.md`（`window-open-nourl` 间歇 EXIT=139、`document-write/contentType.window` 挂起、其余 EXIT=0） |
-| §2.2 `.sub`/`.https.` 复现 | 未做（时间） | 保留为后续项（依赖 WPT 服务器替换，`batch9` 完成后未再跑单用例） |
+| §2.2 `.sub`/`.https.` 复现 | 完成（2026-12-31 补跑） | 5 个用例单用例 harness 全部 `EXIT=0`（0 unexpected）；`fetch/metadata/track.https.sub.html` 伴随一次 `Caught signal 11`（子进程 SIGSEGV，间歇性）；见 triage 第 7 条 |
 | §2.3 triage + issue #2 | 完成 | triage 文档更新 3 次，issue #2 更新 3 次 |
 | §2.4 上游 #43998 + fork 规避 | 完成并超出 | 上游 `CLOSED`（2026-04-08）；写出并验证 fork 0004 + 0005：单用例 `EXIT=0`、`shadow-dom/` **390/390** |
 | §2.5 挂起类媒体证据 | 完成 | 5 个用例 `<video>`/`<audio>` 源码行号入 triage |
