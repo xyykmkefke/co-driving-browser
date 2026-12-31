@@ -180,7 +180,10 @@ bash C:/tmp/push-all.sh
 - 验收项：WPT batch8 + batch9 → 累计 71598 / 60071（83.9%）；212 条 CRASH 分类 + 11 个单用例 harness 复现；fork `0004` + `0005` 修复 Shadow DOM 深树崩溃（`shadow-dom/` 390/390）；三仓测试 41/39/24 passed；端到端 WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项全 `EXIT=0`；`perf_baseline` / `site_baseline` 复跑；磁盘清理；macOS 搁置写入文档；工作区文档整理（PdfDecomp 习惯）。
 - 详情：[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。
 
-### 8.4 第四个 15 小时（2026-12-31，进行中）
+### 8.4 第四个 15 小时（2026-12-31，完成）
 
 - 验收项：CI 补链（`windows-tests`/`audit` 首次 success；`wpt-smoke` 434/434 as expected；`b14` success）；Agent 接入文档 + `agent_quickstart.py`（`AGENT_QUICKSTART_OK`）；真实 11 站 → `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms）；`human-shell/docs/DAILY_DRIVER.md` 设计稿。
-- 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)。
+- 日常入口 M1：`human-shell/tools/shell-launch` WSL2 Xvfb 实跑 `https://example.com/` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 non_blank=479931 complete=true title="Example Domain" exit=0`；红色 data 页 `red=477555 exit=0`；`cargo fmt -- --check` 0 差异。
+- `navigate` 等待策略：`servo-bridge` 等 `Complete` 或 25s 超时返回 `complete=false/timed_out=true`；`nav_gen` 语义树过滤；`browserd-mcp` 透传 `complete`/`timed_out`；`navigate_wait_e2e.py` `NAVWAIT_OK`、真实站点 `REALNAV_OK`、`AGENT_QUICKSTART_OK`、`cargo test --workspace --locked` 41 passed、fmt/clippy 0。
+- 发布/覆盖率/长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线 121.0s / 74 轮 0 错误（`mcp` RSS max 7544KB、`bridge` RSS 303436→328144KB）。
+- 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。

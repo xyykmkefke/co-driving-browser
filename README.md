@@ -35,8 +35,8 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 ├── CoDriving-验收对照.md                    # Gate 0–3 验收对照报告（判据 → 证据映射）
 ├── CoDriving-构建验收报告.md                # 交付概览 / 自动化验收 / 逐条清单 / 截图 / 复现命令
 ├── CoDriving-复查评估.md                    # 复查结论 / 复查清单 / 实测证据 / 就绪度 / 后续建议
-├── CoDriving-第N个15小时自主工作计划.md      # 三个 15 小时轮次的计划（N = 一 / 二 / 三）
-├── CoDriving-第N个15小时自主工作总结.md      # 三个 15 小时轮次的总结
+├── CoDriving-第N个15小时自主工作计划.md      # 四个 15 小时轮次的计划（N = 一 / 二 / 三 / 四）
+├── CoDriving-第N个15小时自主工作总结.md      # 四个 15 小时轮次的总结
 ├── screenshots/                            # 编号截图证据
 ├── co-driving-browser/                     ← 本仓（根仓：git）
 │   ├── 00-总书/                            #   立项总书 v3.4 全文 + v3.2→v3.3 审校报告
@@ -103,7 +103,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 | Gate 3（`human-shell` 侧） | ☑ 通过（D1–D14，本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8） | `browse-graph/docs/gate3-探针清单.md` |
 
-测试规模（2026-12-31）：`servo-core` 41 passed（Linux）/ 40 passed（Windows，`zenith-shm` 1 项 `cfg(target_os = "linux")`）、`human-shell` 39 passed、`browse-graph` 24 passed；三仓 `cargo fmt --check` 0 差异 / `cargo clippy -D warnings` 0 警告（WSL2 与 Windows 原生各复跑一遍）；CI 最近一次全 success（`servo-core` `linux-tests`、`human-shell` `linux-tests`/`macos-tests`、`browse-graph` `linux-tests`/`macos-tests`）。端到端（WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项）全 `EXIT=0`。完整明细见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md) 与 [`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)。
+测试规模（2026-12-31）：`servo-core` 41 passed（Linux）/ 40 passed（Windows，`zenith-shm` 1 项 `cfg(target_os = "linux")`）、`human-shell` 39 passed、`browse-graph` 24 passed；三仓 `cargo fmt --check` 0 差异 / `cargo clippy -D warnings` 0 警告（WSL2 与 Windows 原生各复跑一遍）；CI 最近一次全 success（三仓 `linux-tests`/`windows-tests`/`audit`/`coverage`；`servo-core` `wpt-smoke`/`b14-macos-servo-bridge`；`coverage` 行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70；三仓 `release.yml` 已接入 tag `v*` 与 dispatch）。端到端（WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项）全 `EXIT=0`；第四轮新增：`human-shell/tools/shell-launch` M1（WSL2 Xvfb `example.com` → `frames=15620 non_blank=479931 complete=true title="Example Domain" exit=0`）、`servo-bridge` `navigate` 等待策略修复（`NAVWAIT_OK` / `REALNAV_OK` / `AGENT_QUICKSTART_OK`）、`soak.py` 长时基线（121s / 74 轮 0 错误）。完整明细见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md) 与 [`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)。
 
 ## 未做与边界
 

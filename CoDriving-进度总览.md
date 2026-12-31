@@ -3,13 +3,15 @@
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
-## 2026-12-31 本轮增量（第四个 15 小时，进行中）
+## 2026-12-31 本轮增量（第四个 15 小时，完成）
 
 - **CI 补链**：`b14-macos-servo-bridge.yml` 与新增的 `wpt-smoke.yml` 都把 fork `0004`/`0005` 加入补丁链（本地 `git apply --check` 干净；b14 的 clone+patches 步骤已在 GitHub Actions 通过）；新增三仓 `windows-tests.yml`（`cargo test --workspace --locked` on windows-latest）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 cron）；`servo-core`/`human-shell`/`browse-graph` 的 `windows-tests` 与 `audit` 首次运行均 success。dependabot 试开 6 个 bump PR 后关闭并移除配置（由 `audit.yml` 覆盖依赖风险）。
 - **WPT 夜间 smoke**：`servo-core/.github/workflows/wpt-smoke.yml`（`workflow_dispatch` + 每日 18:00 UTC）：克隆 servo v0.9.0 + fork 补丁 → 构建 `servoshell`（`CARGO_PROFILE_DEV_DEBUG=0`）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`（首次运行 **success**：`Ran 434 tests finished in 207.7 seconds. • 434 ran as expected.`，run 52893756222，整 run 17m13s）。`b14-macos-servo-bridge`（补丁链含 `0004`/`0005`）run 52893703794 **success**（11m29s，4 个 e2e 脚本 + `key_screenshot`）。
 - **Agent 接入**：`servo-core/docs/AGENT_INTEGRATION.md`（环境变量 / stdio JSON-RPC 2.0 + MCP / 方法域 / 错误码 / 人机共驾约定 / 实跑输出）与可运行示例 `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
 - **真实数据 browse-graph**：真实 Servo 抓 11 个站点 → 脱敏 Spool（15 事件 / 29739 字节）→ `bg-cli ingest events=15 visits=15`（623ms）、`verify OK`（2ms）、`rebuild 512ms`、`export 19 files`（3ms）、真实语料 `search` **p50 1.6ms / p95 1.7ms**；真实语义树最大 2381 节点（MDN）、1507（crates.io）、817（servo.org）；暴露 `navigate` 在慢站提前返回 `HeadParsed` 与随后一页标题滞后现象（记录在 `servo-core/gate3/探针清单.md` §5）。
-- **human-shell 日常入口**：设计稿 `human-shell/docs/DAILY_DRIVER.md`（`tools/shell-launch`：真实窗口 + 地址栏 + `ShellSession` + `browserd-mcp` 接线，M1–M5 里程碑；实现待做）。
+- **human-shell 日常入口**：`tools/shell-launch` M1 落地（`shell-launch [url] [--frames N] [--seconds S] [--title TEXT]`：真实 winit 窗口 + `ShellSession` 单窗格 + 进程内 Servo `RenderingContext`，窗口标题跟随页面标题、GL Fence 与像素回读）；WSL2 Xvfb 实跑 `https://example.com/` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 panes=2 active_surfaces=1 pixels=480000 non_blank=479931 complete=true title="Example Domain" load_status="Complete" exit=0`，红色 data 页 → `red=477555 complete=true exit=0`；设计/里程碑见 `human-shell/docs/DAILY_DRIVER.md`（M2–M5 待做）。
+- **`servo-bridge` `navigate` 等待策略修复**：等待条件改为「本次导航出现进度事件 + `webview.load_status()==Complete` + 新增 ≥2 帧 + URL 变化/匹配」；25s 超时返回 `complete=false, timed_out=true`（可重试状态）；无障碍树更新按 `nav_gen` 过滤、未 `Complete` 返回空节点；`browserd-mcp` 透传 `complete`/`timed_out`。回归 `gate3/servo-bridge/navigate_wait_e2e.py` `NAVWAIT_OK`（慢页 3.1s 标题/正文正确、下一页不回填）；真实站点 `MDN → servo.org → practicetestautomation → example.com → iana` `REALNAV_OK`（4 站 Complete，servo.org 超时可重试且下一站正确）；`agent_quickstart.py` `AGENT_QUICKSTART_OK`；fmt 0 差异 / clippy 0 警告 / 41 passed。
+- **发布与长时稳定性（§6.1 首版）**：三仓新增 `release.yml`（tag `v*`/dispatch：Linux/Windows/macOS release 二进制打包并挂 GitHub Release；`human-shell` 构建 `winit-smoke.exe`）与 `coverage.yml`（`cargo llvm-cov --workspace --locked --lcov`，上传 `lcov.info`）；`servo-core/gate3/servo-bridge/soak.py` 长时基线：新桥 121.0s / 74 轮 0 错误（`browserd-mcp` RSS max 7544KB、`servo-bridge` RSS 303436→328144KB），旧桥 120.2s / 69 轮 0 错误（`bridge` 308760→329620KB）；`servo-bridge` RSS 约 +20–25MB/2min 记录为后续观察项。
 
 ## 2026-12-30/31 本轮增量（第三个 15 小时）
 

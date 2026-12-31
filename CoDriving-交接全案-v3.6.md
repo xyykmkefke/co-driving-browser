@@ -369,7 +369,7 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 - **做了什么**：WPT batch8（61 目录）+ batch9（94 目录：80 新 + 14 复跑）+ batch10（21 目录：15 有测试 + 6 无 WPT 测试，新增 485 / 161）→ 累计 **71598 测试 / 60071 as expected（83.9%）**；212 条 CRASH 去重分类 + 11 个单用例 harness 复现入 `wpt-crash-triage.md`；**修复唯一确定性真实崩溃**（Shadow DOM 999 层深树栈溢出）：fork `0004` + `0005`，单用例 `EXIT=0`、`shadow-dom/` 390/390；三仓测试 41/39/24 passed（`mask_secrets` Cookie 头脱敏 + 8 组矩阵、`zenith-arbiter` +4、`zenith-pool` +3、`shell-*` +5、`graph-index` +2、`bg-cli` +1）；端到端/基线/Windows 原生全复跑通过；磁盘清理（删 WSL target 89GB、vhdx 稀疏化）；**macOS 搁置**写入全部文档；工作区文档按 PdfDecomp 习惯整理（本轮）。
 - **详情**：[`CoDriving-第三个15小时自主工作计划.md`](CoDriving-第三个15小时自主工作计划.md) §7/§8、[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。
 
-## 12. 增量章 · 第四个 15 小时（2026-12-31，进行中）
+## 12. 增量章 · 第四个 15 小时（2026-12-31，完成）
 
 - **时间**：2026-12-31 03:10 UTC 起；**版本**：待收尾（当前仍为根 `v3.6` / 三子仓 `v1.2.0`）。
 - **做了什么**：
@@ -377,4 +377,7 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
   - Agent 接入：`docs/AGENT_INTEGRATION.md` + `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
   - 真实数据：真实 11 站 → Spool 15 事件 → `bg-cli ingest/verify/rebuild/export/search`（p50 1.6ms / p95 1.7ms），写入 `gate3/探针清单.md` §5 与 `browse-graph/docs/gate3-探针清单.md`；记录 `navigate` 慢站提前返回 `HeadParsed` / 标题滞后现象。
   - `fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888）；`human-shell/docs/DAILY_DRIVER.md` 日常入口设计稿。
-- **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)。
+  - 日常入口 M1：`human-shell/tools/shell-launch`（`shell-launch [url] [--frames N] [--seconds S] [--title TEXT]`：真实 winit 窗口 + `ShellSession` 单窗格 + 进程内 Servo `RenderingContext`）；WSL2 Xvfb 实跑 `example.com` → `frames=15620 non_blank=479931 complete=true title="Example Domain" exit=0`，红色 data 页 `red=477555 exit=0`。
+  - `navigate` 等待策略修复：`servo-bridge` 等 `Complete`（进度事件 + `load_status()==Complete` + 新帧 + URL 变化），超时 `complete=false/timed_out=true`；`nav_gen` 语义树过滤 + 未完成返回空节点；`browserd-mcp` 透传字段；`navigate_wait_e2e.py` `NAVWAIT_OK`、真实站点 `REALNAV_OK`、`AGENT_QUICKSTART_OK`；fmt/clippy/41 passed。
+  - 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线（新桥 121s / 74 轮 0 错误，`bridge` RSS 303436→328144KB，约 +25MB/2min 记录为观察项）。
+- **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。

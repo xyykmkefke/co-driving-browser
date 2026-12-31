@@ -39,7 +39,7 @@
 | R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
 | R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
 | R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
-| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`5014e89`、`human-shell`@`5760a6a`、`browse-graph`@`044424a`）；tag 与 Release 三对一致；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`6f9191a`、`human-shell`@`ea0a512`、`browse-graph`@`a1439a8`）；tag 与 Release 三对一致；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓新增 `coverage.yml`（`cargo llvm-cov`）与 `release.yml`（`v*` 构建二进制挂 Release） |
 | R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 381 文件/166MB）；Windows target 均在 D: |
 | R12 | 工作区结构与文档链接 | ✔ 通过 | `Human-AI Co-Driving Browser 工作区/`：`CoDriving-*.md` + `screenshots/` 平铺在工作区根（编辑位置），根仓内保留跟踪副本（GitHub 可见、有历史，`sync-docs.sh` 同步）；`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个仓同级（PdfDecomp 式布局）；两份文档链接校验 0 失效（§3.6） |
 | R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |
@@ -120,8 +120,11 @@
 - 备注：batch10 已完成；`0004`/`0005` 未推上游；`target-linux` 已删需重编才能再跑 WPT。
 - 证据：`CoDriving-第三个15小时自主工作计划.md` §7/§8、`CoDriving-第三个15小时自主工作总结.md` §3、`servo-core/gate3/wpt-results.md`。
 
-### 6.4 第四轮复查（2026-12-31，进行中）
+### 6.4 第四轮复查（2026-12-31，完成）
 
 - 通过项：三仓 `windows-tests` + `audit` 首次 success；`b14-macos-servo-bridge`（run 52893703794，11m29s）与 `wpt-smoke`（run 52893756222，17m13s，`Ran 434 tests … 434 ran as expected`）均 **success**，补丁链含 `0004`/`0005`；`docs/AGENT_INTEGRATION.md` + `agent_quickstart.py` 实跑 `AGENT_QUICKSTART_OK`；真实 11 站数据进 `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、search p50 1.6ms / p95 1.7ms）。
-- 备注：`human-shell` 日常入口只有设计稿；`navigate` 慢站提前返回 `HeadParsed` 与随后一页标题滞后已记录未修；dependabot 试开 6 个 PR 后关闭并移除配置。
-- 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5。
+- 日常入口 M1：`human-shell/tools/shell-launch` WSL2 Xvfb 实跑 `example.com` → `frames=15620 non_blank=479931 complete=true title="Example Domain" exit=0`；红色 data 页 `red=477555 exit=0`。
+- `navigate` 修复：`navigate_wait_e2e.py` `NAVWAIT_OK`；真实站点 `REALNAV_OK`（4 站 Complete + servo.org 可重试超时且下一站不回填）；`AGENT_QUICKSTART_OK`；fmt 0 差异 / clippy 0 警告 / 41 passed。
+- 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线 121.0s / 74 轮 0 错误（`mcp` RSS max 7544KB、`bridge` RSS 303436→328144KB）。
+- 备注：`shell-launch` 仅 M1（M2–M5 待做）；`servo-bridge` RSS 约 +20–25MB/2min 未做泄漏归因；dependabot 试开 6 个 PR 后关闭并移除配置。
+- 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。
