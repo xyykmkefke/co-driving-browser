@@ -58,6 +58,18 @@
 - 2026-12-31 03:43 — §1.2 CI 全部通过：`wpt-smoke`（run 52893756222）与 `b14-macos-servo-bridge`（run 52893703794）均 **success**：`wpt-smoke` 在 ubuntu-24.04 上克隆 v0.9.0 + fork 补丁（含 `0004`/`0005`）→ 构建 `servoshell`（debuginfo off）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`：`Ran 434 tests finished in 207.7 seconds. • 434 ran as expected.`（整 run 17m13s）；`b14`（macOS，补丁链含 `0004`/`0005`）11m29s 全绿（4 个 e2e 脚本 + `key_screenshot`）。
 - 2026-12-31 03:47 — 根文档（进度总览 / 验收对照 / 交接全案 / 构建验收报告 / 复查评估 / README / CHANGELOG）与三子仓 CHANGELOG 同步；`sync-docs.sh` 把工作区文档同步进根仓跟踪副本并推送。
 
-## 6. 完成情况（收尾时填写）
+## 6. 完成情况（截至 2026-12-31 03:50 UTC，本轮进行中）
 
-（待本轮收尾填写）
+| 项 | 状态 | 产出 |
+| --- | --- | --- |
+| §1.1 `0004`/`0005` 本地 `git apply --check` | 完成 | `OK0004` / `OK0005`（3 文件 +18/−9） |
+| §1.2 CI 补链 | 完成 | `b14`（含 `0004`/`0005`）run 52893703794 success 11m29s；`wpt-smoke` run 52893756222 success 17m13s（`Ran 434 tests … 434 ran as expected`）；三仓 `windows-tests`/`audit` 首次 success；dependabot 6 个 PR 关闭并移除 |
+| §1.3 `build-servoshell-linux.sh` | 完成 | `servo-core/fork/build-servoshell-linux.sh` |
+| §1.4 `fork/README.md` 上游参考 | 完成 | servo/servo#44016、#44052、#43888 |
+| §2.1/2.2 Agent 接入 | 完成 | `docs/AGENT_INTEGRATION.md` + `agent_quickstart.py`（`AGENT_QUICKSTART_OK`） |
+| §3.1/3.2 真实数据 browse-graph | 完成 | 11 站 / 15 事件 / 29739 字节；ingest 623ms、verify 2ms OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms；`navigate` 慢站提前返回 `HeadParsed` + 标题滞后已记录 |
+| §4.1 `tools/shell-launch` | 设计完成，实现待做 | `human-shell/docs/DAILY_DRIVER.md`（M1–M5） |
+| §5.1 `navigate` 等待策略修复 | 待做 | 需重编 `servoshell`/`servo-bridge`（`target-linux` 已删，约 1 小时） |
+| §6.1 预编译二进制 / 覆盖率 / 长时稳定性 | 待做 | — |
+
+未完成 / 说明：`human-shell` 日常入口只有设计稿；`servo-bridge` `navigate` 在慢站提前返回与随后一页标题滞后只记录未修；预编译二进制、覆盖率门槛、长时稳定性基线未开始；`servoshell` 重编成本（约 1 小时）仍是迭代瓶颈。
