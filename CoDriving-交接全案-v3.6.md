@@ -428,3 +428,5 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
   - 发布：Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）并上传 `human-shell` `v1.3.3` Release；根仓 `v3.7.3`。
 - **后续可选**：`0007` 只在管线退出时主动 GC（单页长跑仍按 SpiderMonkey 自身阈值）；macOS 仍搁置；WPT 未实现 API 属 Servo 上游范围。
 - **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §8、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7、`servo-core/gate3/探针清单.md`、`servo-core/gate3/wpt-results.md`、`servo-core/gate3/wpt-crash-triage.md`、`servo-core/fork/README.md`。
+
+发布：`human-shell` tag `v1.3.3`（`d2ffbaa`）`release.yml` run `53027711815` **success**（`build-linux-shell-launch` 16m52s → `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50760786 B / SHA256 `4ad0f95a…7d25`；`build` → `human-shell-x86_64-pc-windows-msvc.zip` 489886 B；`release` job 生成并上传 `SHA256SUMS.txt` 215 B）；经 API 上传 `shell-launch.exe`（188569600 B，SHA256 `16ab906a…9546`，asset id `979976545`，Release id `505785186`，notes `C:/tmp/rel-hs-133.md`）；根仓 `v3.7.3`（`9034fcf`）tag 与 Release 已创建（Release id `505771913`，notes `C:/tmp/rel-root-373.md`）。

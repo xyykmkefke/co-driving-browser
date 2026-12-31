@@ -141,3 +141,5 @@
 - `0007` 只覆盖「管线退出时」的主动 GC：单页长时间跑 JS 分配仍按 SpiderMonkey 自身阈值回收；GC 阈值 8 MiB 是按本机工作量（简单页面 ~250 KB/次导航）选的，重页面会更频繁触发（每次 GC 开销与堆大小成正比，1500 次导航总耗时未变）。
 - `session_history_max_length` 默认仍为 20（约 10 MB bfcache 保留），需要更低内存可用 `SERVO_BRIDGE_HISTORY_MAX`。
 - macOS 仍搁置；WPT 未实现 API（batch11 的 Background Fetch / Content Index / Payment Request 等）属 Servo 上游范围。
+
+发布：`human-shell` tag `v1.3.3`（`d2ffbaa`）`release.yml` run `53027711815` **success**（`build-linux-shell-launch` 16m52s → `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50760786 B / SHA256 `4ad0f95a…7d25`；`build` → `human-shell-x86_64-pc-windows-msvc.zip` 489886 B；`release` job 生成并上传 `SHA256SUMS.txt` 215 B）；经 API 上传 `shell-launch.exe`（188569600 B，SHA256 `16ab906a…9546`，asset id `979976545`，Release id `505785186`，notes `C:/tmp/rel-hs-133.md`）；根仓 `v3.7.3`（`9034fcf`）tag 与 Release 已创建（Release id `505771913`，notes `C:/tmp/rel-root-373.md`）。

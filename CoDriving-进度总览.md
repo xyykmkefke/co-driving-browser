@@ -10,6 +10,7 @@
 - **⑤ `servo-core` #2 复核**：`wpt-run.sh triage2`（7 用例）6 as expected，仅 `dom/xpath-evaluation-detached-nodes.html` 为 `CRASH [expected TIMEOUT]`（runner 归类差异）；`contentType.window.js` 不再挂起、`window-open-nourl.html` 单独复跑 3/3 `EXIT=0`、`select-appearance-button-after-option`/`interestfor-plain-inline-element.tentative`/`NodeList-…indexOf-{1,2,3}` 均通过。
 - **⑤ WPT batch11**：剩余 16 个顶层目录 57 测试 / 7 as expected / 2 ERROR（serviceworker idlharness）/ 48 unexpected subtest / 无 CRASH·TIMEOUT；累计 **71655 测试、60078 as expected（83.8%）**。
 - 发布：`servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）。
+- 发布：`human-shell` tag `v1.3.3`（`d2ffbaa`）`release.yml` run `53027711815` **success**（`build-linux-shell-launch` 16m52s → `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50760786 B / SHA256 `4ad0f95a…7d25`；`build` → `human-shell-x86_64-pc-windows-msvc.zip` 489886 B；`release` job 生成并上传 `SHA256SUMS.txt` 215 B）；经 API 上传 `shell-launch.exe`（188569600 B，SHA256 `16ab906a…9546`，asset id `979976545`，Release id `505785186`，notes `C:/tmp/rel-hs-133.md`）；根仓 `v3.7.3`（`9034fcf`）tag 与 Release 已创建（Release id `505771913`，notes `C:/tmp/rel-root-373.md`）。
 - 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §8、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7、`servo-core/gate3/探针清单.md`、`servo-core/gate3/wpt-results.md`、`servo-core/gate3/wpt-crash-triage.md`。
 
 ## 2026-12-31 第五轮增量（自主推进，完成）
