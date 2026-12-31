@@ -30,6 +30,7 @@
 ### CI
 
 - 三仓新增 `windows-tests.yml`（Windows `cargo test --workspace --locked`）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 20:00 UTC cron）；首次运行均 success。
+- `servo-core` `wpt-smoke.yml` 首次运行 **success**（run 52893756222，17m13s：ubuntu-24.04 构建带 `0004`/`0005` 的 `servoshell` → `Ran 434 tests finished in 207.7 seconds. • 434 ran as expected.`，`shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；`b14-macos-servo-bridge`（run 52893703794，11m29s）success。
 - `servo-core`：`b14-macos-servo-bridge.yml` 补丁链加入 `fork/0004`/`0005`；新增 `wpt-smoke.yml`（`workflow_dispatch` + 每日 18:00 UTC：v0.9.0 + fork 补丁 → 构建 `servoshell` → 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；新增 `fork/build-servoshell-linux.sh`。dependabot 试开 6 个 bump PR 后关闭并移除配置。
 
 ### Docs

@@ -39,7 +39,7 @@
 | R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
 | R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
 | R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
-| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`5014e89`、`human-shell`@`5760a6a`、`browse-graph`@`044424a`）；tag 与 Release 三对一致；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14` 补丁链含 `0004`/`0005`，`wpt-smoke` 首次运行中 |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`5014e89`、`human-shell`@`5760a6a`、`browse-graph`@`044424a`）；tag 与 Release 三对一致；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success |
 | R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 381 文件/166MB）；Windows target 均在 D: |
 | R12 | 工作区结构与文档链接 | ✔ 通过 | `Human-AI Co-Driving Browser 工作区/`：`CoDriving-*.md` + `screenshots/` 平铺在工作区根（编辑位置），根仓内保留跟踪副本（GitHub 可见、有历史，`sync-docs.sh` 同步）；`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个仓同级（PdfDecomp 式布局）；两份文档链接校验 0 失效（§3.6） |
 | R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |
@@ -122,6 +122,6 @@
 
 ### 6.4 第四轮复查（2026-12-31，进行中）
 
-- 通过项：三仓 `windows-tests` + `audit` 首次 success；`b14-macos-servo-bridge` clone+patches 步骤通过（含 `0004`/`0005`）；`docs/AGENT_INTEGRATION.md` + `agent_quickstart.py` 实跑 `AGENT_QUICKSTART_OK`；真实 11 站数据进 `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、search p50 1.6ms / p95 1.7ms）。
-- 备注：`wpt-smoke`（构建 `servoshell`）与 `b14` 完整 run 仍在跑，结果未定；`human-shell` 日常入口只有设计稿；`navigate` 慢站提前返回 `HeadParsed` 与随后一页标题滞后已记录未修；dependabot 试开 6 个 PR 后关闭并移除配置。
+- 通过项：三仓 `windows-tests` + `audit` 首次 success；`b14-macos-servo-bridge`（run 52893703794，11m29s）与 `wpt-smoke`（run 52893756222，17m13s，`Ran 434 tests … 434 ran as expected`）均 **success**，补丁链含 `0004`/`0005`；`docs/AGENT_INTEGRATION.md` + `agent_quickstart.py` 实跑 `AGENT_QUICKSTART_OK`；真实 11 站数据进 `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、search p50 1.6ms / p95 1.7ms）。
+- 备注：`human-shell` 日常入口只有设计稿；`navigate` 慢站提前返回 `HeadParsed` 与随后一页标题滞后已记录未修；dependabot 试开 6 个 PR 后关闭并移除配置。
 - 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5。

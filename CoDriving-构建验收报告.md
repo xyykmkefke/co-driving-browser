@@ -88,7 +88,7 @@
 
 最近一次全 success：`servo-core` `linux-tests`@`5014e89`、`human-shell` `macos-tests`/`linux-tests`@`5760a6a`、`browse-graph` `macos-tests`/`linux-tests`@`044424a`；三仓 Linux CI 含 `cargo fmt --check` 与 `cargo clippy -- -D warnings`。
 
-2026-12-31 补齐：三仓 `windows-tests.yml`（Windows `cargo test --workspace --locked`）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 cron）首次运行均 success；`servo-core` 新增 `wpt-smoke.yml`（每日 18:00 UTC：克隆 v0.9.0 + fork 补丁 → 构建 `servoshell`（debuginfo off）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；`b14-macos-servo-bridge.yml` 补丁链加入 fork `0004`/`0005`。
+2026-12-31 补齐：三仓 `windows-tests.yml`（Windows `cargo test --workspace --locked`）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 cron）首次运行均 success；`servo-core` 新增 `wpt-smoke.yml`（每日 18:00 UTC：克隆 v0.9.0 + fork 补丁 → 构建 `servoshell`（debuginfo off）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）首次运行 **success**（run 52893756222，17m13s，`Ran 434 tests … 434 ran as expected`）；`b14-macos-servo-bridge.yml` 补丁链加入 fork `0004`/`0005` 后 run 52893703794 **success**（11m29s）。
 
 ## 4. 逐条验收清单
 
@@ -182,5 +182,5 @@ bash C:/tmp/push-all.sh
 
 ### 8.4 第四个 15 小时（2026-12-31，进行中）
 
-- 验收项：CI 补链（`windows-tests`/`audit` 首次 success；`b14`/`wpt-smoke` 进行中）；Agent 接入文档 + `agent_quickstart.py`（`AGENT_QUICKSTART_OK`）；真实 11 站 → `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms）；`human-shell/docs/DAILY_DRIVER.md` 设计稿。
+- 验收项：CI 补链（`windows-tests`/`audit` 首次 success；`wpt-smoke` 434/434 as expected；`b14` success）；Agent 接入文档 + `agent_quickstart.py`（`AGENT_QUICKSTART_OK`）；真实 11 站 → `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms）；`human-shell/docs/DAILY_DRIVER.md` 设计稿。
 - 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)。

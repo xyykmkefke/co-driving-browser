@@ -20,7 +20,7 @@
 | # | 任务 | 产出 / 验收 | 状态 |
 | --- | --- | --- | --- |
 | 1.1 | 本地验证 `fork/0004` + `0005` 能在 v0.9.0 + 前序补丁上 `git apply --check` 干净（WSL `git worktree add --detach 21bcc1547`） | `OK0004` / `OK0005`，`git diff --stat` 3 文件 18+ 9- | 完成 |
-| 1.2 | `b14-macos-servo-bridge.yml` 补丁链加 `0004`/`0005`；新增 `windows-tests.yml`（三仓）、`audit.yml`（三仓 `cargo audit`）、`wpt-smoke.yml`（每日构建 `servoshell` + 跑 `shadow-dom/` 与 `dom/collections`/`dom/abort`/`dom/traversal`） | workflow 文件 + 一次成功 run | 进行中（b14 / wpt-smoke 在跑） |
+| 1.2 | `b14-macos-servo-bridge.yml` 补丁链加 `0004`/`0005`；新增 `windows-tests.yml`（三仓）、`audit.yml`（三仓 `cargo audit`）、`wpt-smoke.yml`（每日构建 `servoshell` + 跑 `shadow-dom/` 与 `dom/collections`/`dom/abort`/`dom/traversal`） | workflow 文件 + 一次成功 run | 完成（`wpt-smoke` 434/434 as expected；`b14` success；三仓 `windows-tests`/`audit` success） |
 | 1.3 | 新增 `fork/build-servoshell-linux.sh`（v0.9.0 + 补丁一键构建） | 脚本落盘 | 完成 |
 | 1.4 | `fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888） | 文档 | 完成 |
 | 2.1 | `docs/AGENT_INTEGRATION.md`：环境变量、stdio JSON-RPC 2.0 / MCP 方法、方法域与错误码、人机共驾约定、实跑输出 | 文档 + 链接进 README | 完成 |
@@ -55,6 +55,8 @@
 - 2026-12-31 03:26 — dependabot 自动开的 6 个 PR 已关闭、`dependabot.yml` 移除（`cbdf66e`、`2600fdf`、`033f7df`、`b2d9548`）。
 - 2026-12-31 03:34 — §3.1/3.2 完成：真实 11 站 crawl（`/root/g3/real-graph2-run.log`）→ Spool 15 事件 / 29739 字节 → `ingest events=15 visits=15`（623ms）、`verify OK`（2ms）、`rebuild 512ms`、`export 19 files`（3ms）、真实语料 search **p50=1.6ms / p95=1.7ms**；真实语义树最大 2381 节点（MDN）、1507（crates.io）、817（servo.org）；`navigate` 在 slow 站提前返回 `HeadParsed` 与随后一页标题滞后的现象已记录。
 - 2026-12-31 03:36 — `gate3/探针清单.md` §5、`browse-graph/docs/gate3-探针清单.md`、`fork/README.md` 上游参考、`servo-core/README.md` 与 `CHANGELOG.md` 更新。
+- 2026-12-31 03:43 — §1.2 CI 全部通过：`wpt-smoke`（run 52893756222）与 `b14-macos-servo-bridge`（run 52893703794）均 **success**：`wpt-smoke` 在 ubuntu-24.04 上克隆 v0.9.0 + fork 补丁（含 `0004`/`0005`）→ 构建 `servoshell`（debuginfo off）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`：`Ran 434 tests finished in 207.7 seconds. • 434 ran as expected.`（整 run 17m13s）；`b14`（macOS，补丁链含 `0004`/`0005`）11m29s 全绿（4 个 e2e 脚本 + `key_screenshot`）。
+- 2026-12-31 03:47 — 根文档（进度总览 / 验收对照 / 交接全案 / 构建验收报告 / 复查评估 / README / CHANGELOG）与三子仓 CHANGELOG 同步；`sync-docs.sh` 把工作区文档同步进根仓跟踪副本并推送。
 
 ## 6. 完成情况（收尾时填写）
 

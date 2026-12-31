@@ -373,7 +373,7 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 
 - **时间**：2026-12-31 03:10 UTC 起；**版本**：待收尾（当前仍为根 `v3.6` / 三子仓 `v1.2.0`）。
 - **做了什么**：
-  - CI：`b14-macos-servo-bridge.yml` 与 `wpt-smoke.yml` 补丁链加入 fork `0004`/`0005`（本地 `git apply --check` 干净，b14 clone+patches 步骤 CI 通过）；新增三仓 `windows-tests.yml` + `audit.yml`（首次运行均 success）；新增 `wpt-smoke.yml`（每日构建带补丁 `servoshell` 跑 `shadow-dom/` + 小 dom 目录）；`fork/build-servoshell-linux.sh`；dependabot 试开 6 个 PR 后关闭并移除。
+  - CI：`b14-macos-servo-bridge.yml` 与 `wpt-smoke.yml` 补丁链加入 fork `0004`/`0005`；新增三仓 `windows-tests.yml` + `audit.yml`（首次运行均 success）；`wpt-smoke.yml`（run 52893756222，17m13s）**success**——ubuntu-24.04 构建带补丁 `servoshell` 后 `Ran 434 tests … 434 ran as expected`（`shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；`b14`（run 52893703794，11m29s）**success**；`fork/build-servoshell-linux.sh`；dependabot 试开 6 个 PR 后关闭并移除。
   - Agent 接入：`docs/AGENT_INTEGRATION.md` + `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
   - 真实数据：真实 11 站 → Spool 15 事件 → `bg-cli ingest/verify/rebuild/export/search`（p50 1.6ms / p95 1.7ms），写入 `gate3/探针清单.md` §5 与 `browse-graph/docs/gate3-探针清单.md`；记录 `navigate` 慢站提前返回 `HeadParsed` / 标题滞后现象。
   - `fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888）；`human-shell/docs/DAILY_DRIVER.md` 日常入口设计稿。
