@@ -68,7 +68,7 @@
 
 ## 6. 约束与边界（不虚报）
 
-- macOS 原生拼音输入法无 macOS 桌面，仍不可本机验证；验证码不自动求解（按设计转人工接管）。
+- **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**；验证码不自动求解（按设计转人工接管）。
 - WPT 失败主体为 Servo `v0.9.0` 上游未实现 API（媒体栈、Navigation API、Service Worker、WebRTC、WebXR、WebGPU/WebGL、Worklets、Scheduler 等），本项目 fork 补丁范围不含这些。
 - 若设备离线 / WSL 进程被杀：重连后先查 `/root/g3/wpt-batch8.done` 与最新日志，从当前目录续跑（`C:/tmp/wpt-batch8b.sh` 方式，只跑剩余目录）。
 
@@ -118,5 +118,5 @@
 
 未完成 / 说明：
 - §2.2（`.sub`/`.https.` 单用例 harness 复现）未执行，原因：batch9 占用 WSL 测试环境后时间优先给 fork 修复与端到端复跑；已在 triage 文档列为后续项。
-- macOS 原生拼音与 macOS 桌面实跑仍需对应平台（CI 已覆盖构建与 `b14-macos-servo-bridge`）。
+- **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**（已有 macOS CI 保留但不再作为验收项）。
 - WPT 失败主体仍为 Servo 上游未实现规范（媒体栈、Navigation API、Service Worker、WebRTC、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS 等），不在 fork 补丁范围。

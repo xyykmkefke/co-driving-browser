@@ -21,7 +21,7 @@
 | 项目名 | 个人人机共驾浏览器集群 |
 | 版本 | v3.5（2026-12-30；立项总书 v3.4，个人非商业） |
 | 仓库位置 | 工作区根目录（本文件所在目录即 `co-driving-browser` 仓库根）；`servo-core/`、`human-shell/`、`browse-graph/` 为独立仓库 |
-| 状态 | Gate 0（0a/0b/0c）、Gate 1、Gate 2 第 2 项、Gate 3（三仓）通过；Gate 2 第 1 项本机可验证部分通过（macOS 原生拼音待对应平台） |
+| 状态 | Gate 0（0a/0b/0c）、Gate 1、Gate 2 第 2 项、Gate 3（三仓）通过；Gate 2 第 1 项本机可验证部分通过（**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**） |
 | 交付形态 | 四个公开 GitHub 仓库 + 总书 / 审校报告 / 验收对照 / 复现命令 |
 | 原则 | 不设预算、不设工期、不设人力；只回答三件事：值不值得做、能不能证伪、失败怎么退（总书 6.1） |
 
@@ -75,7 +75,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 | Gate 0a / 0b / 0c | ✔ 通过（含 macOS C2 via CI） | `servo-core/gate0a/探针清单.md`、`gate0b/探针清单.md`、`gate0c/探针清单.md` |
 | Gate 1 | ✔ 通过（G1–G5，含 fork 原生 `SetTrustedInputValue`） | `servo-core/gate1/探针清单.md` |
 | Gate 2 第 2 项（`browse-graph`） | ✔ 通过（双模检索 p50 9.18ms / p95 10.55ms、域 ACL + 防注入 MCP、删库重建 `missing_cas=0`） | `browse-graph/docs/gate2-探针清单.md` |
-| Gate 2 第 1 项（`human-shell`） | ◑ 本机可验证部分通过（S1–S7、S9、S8 Linux fcitx5/ibus；macOS 原生拼音待对应平台） | `human-shell/docs/gate2-探针清单.md` |
+| Gate 2 第 1 项（`human-shell`） | ◑ 本机可验证部分通过（S1–S7、S9、S8 Linux fcitx5/ibus；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**） | `human-shell/docs/gate2-探针清单.md` |
 | Gate 3（`servo-core` 侧） | ✔ 通过（B1–B18） | `servo-core/gate3/探针清单.md` |
 | Gate 3（`human-shell` 侧） | ☑ 通过（D1–D14，本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8） | `browse-graph/docs/gate3-探针清单.md` |
@@ -84,7 +84,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 
 ## 未做与边界
 
-- macOS 原生拼音（无 macOS 环境；Linux `fcitx5` / `ibus` 已在 WSL2 Xvfb 通过）。
+- **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**：原生拼音、Seatbelt 沙箱等 macOS 项不再跟进（Linux `fcitx5` / `ibus` 已在 WSL2 Xvfb 通过，Windows 原生已通过）。
 - 验证码自动求解（不做；按人机共驾协议转人工接管 `Handoff-Suspended` → `handoff.release`）。
 - 全量 WPT：已跑全量 `dom/`（865 测试）、`html/` 子集（1821 测试）、`html/semantics`（3208）、`html/canvas`（4099）、`html/browsers`（841）与 `html/` 小目录（614）；`js-misc` 合集（`fetch`/`workers`/`encoding`/`streams`/`FileAPI`/`IndexedDB`/`WebCryptoAPI`/`pointerevents`/`resize-observer`/`intersection-observer`/`selection`/`focus`）4995 测试（4647 as expected）；`css/` 14 个代表目录全过/近全过（`css-color`/`css-variables`/`css-cascade`/`selectors`/`css-grid`/`css-backgrounds`/`css-writing-modes`/`css-ui`/`css-transforms` `EXIT=0`）；`css/` 其余 72 个目录（batch4）20910 测试（16765 as expected，40 个目录 `EXIT=0`），`css/` 全量 86 目录合计 35148 测试、30925 as expected（88%）；另跑 `referrer-policy` 1483（全过）、`svg` 1594、`content-security-policy` 958、`mathml` 630、`navigation-api` 534、`service-workers` 336、`shadow-dom` 390（fork 0004+0005 后 390/390，见 `servo-core/gate3/wpt-crash-triage.md`）、`mixed-content` 388（366）、`scroll-animations` 288（25）、`speculation-rules` 551（30）、`wasm` 626（全过）、`webaudio` 358（350）等；batch5–8 再跑完其余顶层目录（`wpt-results.md` 逐目录表，含 `webgl` 29（2）、`webcodecs` 364（5）、`webnn` 610（93）、`webtransport` 151（0）、`encrypted-media` 100（0）、`media-source` 99（1）、`webauthn` 56（47）、`fedcm` 82（79）、`contenteditable`/`geolocation`/`import-maps`/`inert`/`permissions`/`uievents`/`urlpattern`/`visual-viewport` 等 10 个目录 `EXIT=0`），**累计 71113 测试、59910 as expected（84.2%）**；失败归因见 `servo-core/gate3/wpt-results.md` 与追踪 issue [servo-core#1](https://github.com/xyykmkefke/servo-core/issues/1)（未实现 API）、[#2](https://github.com/xyykmkefke/servo-core/issues/2)（CRASH/挂起，含上游 servo/servo#43998 根因与 fork 补丁 `0004`）、[#3](https://github.com/xyykmkefke/servo-core/issues/3)（覆盖扩展）。
 - Storage Buckets API：Servo 上游未实现（`navigator.storageBuckets is undefined`），非本项目回归。

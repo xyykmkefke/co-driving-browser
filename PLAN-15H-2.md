@@ -105,7 +105,7 @@
 - **GitHub Actions 计费阻塞已解除**：四仓转公开（2026-12-30）后 CI 全部 success（`servo-core` linux-tests 52681125910 + b14-macos-servo-bridge 52681259183、`human-shell` linux-tests 52681130786 + macos-tests 52681134725、`browse-graph` linux-tests 52681139016 + macos-tests 52681143241）。公开前扫描确认工作区与历史无真实密钥/凭据（仅合成测试夹具），清理了 `fork/*.patch` 头部邮箱与 `gate0a` 文档里的本机路径/机型名；提交历史里的个人邮箱元数据保留（同一邮箱已存在于其他公开仓库），如需改写历史可再做。
 - **WPT 未全量**：已跑 `dom/`（全量 865）、`html/` 主要目录（`rendering`/`syntax`/`webappapis`/`interaction`/`editing`/`semantics`/`canvas`/`browsers` + 10 个小目录，约 1.06 万测试）、`css/` 全量 86 目录（35148 测试、30925 as expected，88%）与 `js-misc` 12 个 JS API 目录（4995 测试、4647 as expected）；`html/` 少数未跑目录、`/storage/`、`infrastructure/` 以外其余顶层目录（如 `WebGL`、`WebGPU`、`svg`、`mathml`、`websockets`、`webrtc`、`service-workers` 等）未跑；`css/` 低通过率目录（`css-view-transitions`、`css-typed-om`、`css-highlight-api`、`css-anchor-position`、`css-contain`、`css-layout-api`、`motion`、`css-multicol` 等）为 Servo 未实现对应规范。
 - **外网不可达站点**：`wikipedia.org`、`news.ycombinator.com` 本机网络 curl 15s 超时（记录为网络原因，非引擎问题）。
-- 长期不做项：macOS 原生拼音（无 macOS 桌面环境）、验证码自动求解（按人机共驾协议转人工接管）、Storage Buckets API（Servo 上游未实现）。
+- 长期不做项：macOS 适配（2026-12-31 决定暂不适配）、验证码自动求解（按人机共驾协议转人工接管）、Storage Buckets API（Servo 上游未实现）。
 
 ### 复跑命令（摘要）
 
