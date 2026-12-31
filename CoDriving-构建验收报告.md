@@ -3,7 +3,7 @@
 > 视角：交付验收——交付了什么、怎么构建、怎么验、证据在哪、哪些没验。
 > 详细判据映射见 [`CoDriving-验收对照.md`](CoDriving-验收对照.md)；状态总览见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)；总入口见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)。
 > 规则：只记录**已实测**结果；未验证项明确标注「未验证 / 待对应平台」。
-> 最近更新：2026-12-31（根 `v3.6` / 三子仓 `v1.2.0`）。
+> 最近更新：2026-12-31（根 `v3.7` / 三子仓 `v1.3.0`）。
 
 ## 目录
 
@@ -23,7 +23,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 项目 | 个人人机共驾浏览器集群（Human-AI Co-Driving Browser） |
-| 版本 | 根 `v3.6`；`servo-core` `v1.2.0`；`human-shell` `v1.2.0`；`browse-graph` `v1.2.0`（2026-12-31） |
+| 版本 | 根 `v3.7`；`servo-core` `v1.3.0`；`human-shell` `v1.3.0`；`browse-graph` `v1.3.0`（2026-12-31） |
 | 依据 | 立项总书 v3.4（个人非商业），[`00-总书/`](00-总书/) |
 | 交付形态 | 四个公开 GitHub 仓库（根 + 三子仓）+ 总书 + 审校报告 + 验收对照 + 探针清单 + 复现命令 + Release |
 | 验收结论 | Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧（`servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8）**通过**；Gate 2 第 1 项（`human-shell`）**本机可验证部分通过**（S1–S7、S9、S8 Linux `fcitx5`/`ibus`）；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）** |
@@ -34,10 +34,10 @@
 
 | 仓库 | 角色 | 版本 / tag | 最近 CI |
 | --- | --- | --- | --- |
-| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6`（`f1bd595`） | 文档仓（无 CI） |
-| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 10 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0`（`6adffca`） | `linux-tests`@`5014e89` success；`b14-macos-servo-bridge` / `c2-macos-servo` 既有 workflow 保留 |
-| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0`（`fafe8f7`） | `linux-tests` / `macos-tests`@`5760a6a` success |
-| [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三：本地因果浏览图谱与记忆引擎 | `v1.0.0` / `v1.1.0` / `v1.2.0`（`fd18fec`） | `linux-tests` / `macos-tests`@`044424a` success |
+| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6` / `v3.7` | 文档仓（无 CI） |
+| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 10 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`18a9d8b`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建并上传 Release 资产；`wpt-smoke` / `b14-macos-servo-bridge` success |
+| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`ca3de0c`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）Windows 构建 `winit-smoke.exe` 并上传 Release 资产 |
+| [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三：本地因果浏览图谱与记忆引擎 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`196b268`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建 `bg-cli`/`browse-graphd` 并上传 Release 资产 |
 
 - 四仓均 **PUBLIC**、`main` 唯一分支、`main...origin/main` 同步；历史提交身份为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
 - 标准文件（根仓 `co-driving-browser/`）：`README.md`、`CHANGELOG.md`、`LICENSE`（MIT；Servo 派生按 MPL-2.0）、`NOTICE`、`CONTRIBUTING.md`、`SECURITY.md`、`.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md`、`docs/ARCHITECTURE.md`；工作区级文档 `CoDriving-*.md` 与 `screenshots/` 位于工作区根（见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md) 附录 A）。

@@ -62,7 +62,7 @@
 - 2026-12-31 05:10 — 追加完成（用户「都做」）：
   - `shell-launch` M2–M4：输入模式 `Normal/Address/Find/Palette`（`Ctrl+L` 地址栏、`Ctrl+F` JS 查找计数、`Ctrl+Shift+P` 8 命令面板）、4px 模式色条顶栏、平铺键位、`--workspace` 工作区往返、`--mcp/--bridge/--spool` Handoff Dock 接管闭环；新增 `tools/shell-launch/regression.sh`，M2+M3+M4 全 PASS `LAUNCH_REGRESSION_EXIT=0`（`find query="find-target" matches=1`、`palette exec cmd:split-h`、`workspace roundtrip (panes=3 focused=3)`、`dock window created`、`handoff.release released=true was_suspended=true`、`restored=true`）；`cargo fmt -- --check` 0 差异。
   - RSS 增长归因：E2 仅 `semantic.get_tree`（`SOAK_NAVIGATE=0`，120.7s / 79 轮）`bridge` RSS 恒 301204KB；E1 每轮 `navigate`（300.6s / 177 轮）302248→356568KB（≈305KB/轮，线性）；E3 每轮 `navigate` 跳过 JS 回读（`BRIDGE_NO_JS=1` 实验构建，121.0s / 68 轮）305104→325948KB（≈306KB/轮）→ 定位 Servo `WebView::load()` 重载路径（上游），与 semantic/JS/`updates` 无关。
-  - M5（Windows 原生）：把 WSL 的 servo 源码（v0.9.0 + gate 补丁）复制到 `D:/capy-build/g0-fork/servo`，用 `D:/capy-build/servo-target` 尝试构建 `shell-launch.exe`（见 §6 说明）。
+  - M5（Windows 原生）：尝试把 WSL 的 servo 源码（v0.9.0 + gate 补丁）复制到 `D:/capy-build/g0-fork/servo` 后用 `D:/capy-build/servo-target` 构建 `shell-launch.exe`；WSL↔NTFS 9p 复制 1.7G（含 `tests/wpt` 1.3G）过慢（30 分钟 ~0.9G）已中止，M5 未完成（需在 Windows 侧重新 clone servo 源码）。
 - 2026-12-31 04:18 — §6.1：三仓新增 `release.yml`（tag `v*`/dispatch：Linux/Windows/macOS release 二进制打包并挂 GitHub Release；`human-shell` 构建 `winit-smoke.exe`）与 `coverage.yml`（`cargo llvm-cov --workspace --locked --lcov` 上传 `lcov.info`）；新增 `servo-core/gate3/servo-bridge/soak.py` 长时稳定性基线：旧桥 120.2s / 69 轮 0 错误（`mcp` RSS max 7416KB、`bridge` RSS 308760→329620KB），新桥 121.0s / 74 轮 0 错误（`mcp` RSS max 7544KB、`bridge` RSS 303436→328144KB）；`bridge` RSS 约 +20–25MB/2min 记录为后续观察项。
 
 ## 6. 完成情况（截至 2026-12-31 04:25 UTC，本轮完成）

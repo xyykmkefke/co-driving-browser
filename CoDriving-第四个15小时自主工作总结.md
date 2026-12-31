@@ -2,7 +2,7 @@
 
 > 对应计划：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)
 > 起点：根 `v3.6` / 三子仓 `v1.2.0`；WPT 累计 71598 测试 / 60071 as expected（83.9%）；`servo-core` 41（Linux）/40（Win）passed、`human-shell` 39 passed、`browse-graph` 24 passed。
-> 版本：仍为根 `v3.6` / 三子仓 `v1.2.0`（本轮为增量修复与首版发布/覆盖率/稳定性落地，未打新 tag）。
+> 版本：根 `v3.7` / 三子仓 `v1.3.0`（2026-12-31；三仓 `v1.3.0` Release 由 `release.yml` 上传预编译二进制）。
 
 ## 1. 完成情况
 
@@ -63,7 +63,7 @@
 
 ## 4. 未完成与风险
 
-- `shell-launch` M5（Windows 原生 WGL 实跑）待验证：Windows 侧原 `C:/tmp/g0-fork/servo` 已不存在，本轮把 WSL 的 servo 源码复制到 `D:/capy-build/g0-fork/servo` 并尝试用 `D:/capy-build/servo-target` 构建 `shell-launch.exe`（结果见收尾记录）；平铺目前只在 `ShellSession` 层维护窗格树/焦点并持久化（窗口内渲染当前活动 WebView）；顶栏为 4px 色条（无字形渲染）、页内查找只统计命中数；Handoff 浮窗只创建 winit 窗口（未接 GL 自绘）。
+- `shell-launch` M5（Windows 原生 WGL 实跑）未完成：Windows 侧原 `C:/tmp/g0-fork/servo` 已不存在，本轮尝试从 WSL 复制 servo 源码到 `D:/capy-build/g0-fork/servo`（1.7G，其中 `tests/wpt` 1.3G），WSL↔NTFS 9p 复制过慢（30 分钟约 0.9G、删除 `tests/wpt` 亦超时）已中止；需在 Windows 侧直接 clone servo v0.9.0 + gate 补丁后再用 `D:/capy-build/servo-target` 构建；平铺目前只在 `ShellSession` 层维护窗格树/焦点并持久化（窗口内渲染当前活动 WebView）；顶栏为 4px 色条（无字形渲染）、页内查找只统计命中数；Handoff 浮窗只创建 winit 窗口（未接 GL 自绘）。
 - `servo-bridge` 的 `servo.org` 在 25s 内能否 `Complete` 取决于网络/资源（本轮超时分支按可重试状态返回 `complete=false/timed_out=true` 且不返回上一页语义树）；RSS 增长已归因到 Servo `WebView::load()` 重载路径（约 250–305KB/次导航，上游），未做上游修复，作为长时稳定性观察项。
 - `release.yml` 尚未在真实 tag 上验证 Release 附件上传（本轮只 dispatch 验证 build job，release job skipped）。
 - 覆盖率门槛为首版（70/90/70），未按目录/模块细化；`coverage.yml` 不生成 PR 评论。
@@ -71,4 +71,4 @@
 
 ## 5. 结论
 
-本轮把计划里所有项落地并实测：`shell-launch` M1–M4（真实窗口 + 地址栏/查找/命令面板 + 平铺/工作区往返 + Handoff Dock 接管闭环，`regression.sh` `LAUNCH_REGRESSION_EXIT=0`）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线 + RSS 归因（仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径）。剩余：`shell-launch` M5 Windows 原生验证（正在尝试从 `D:/capy-build/g0-fork/servo` 构建 `shell-launch.exe`）、tag 上验证 Release 附件上传。
+本轮把计划里所有项落地并实测：`shell-launch` M1–M4（真实窗口 + 地址栏/查找/命令面板 + 平铺/工作区往返 + Handoff Dock 接管闭环，`regression.sh` `LAUNCH_REGRESSION_EXIT=0`）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线 + RSS 归因（仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径）。剩余：`shell-launch` M5 Windows 原生验证（需 Windows 侧重新准备 servo 源码；本轮因 WSL↔NTFS 复制过慢未完成）、tag 上验证 Release 附件上传（本轮随后完成，见 §3）。

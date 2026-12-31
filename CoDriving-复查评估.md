@@ -2,7 +2,7 @@
 
 > 视角：独立复查——文档数字与实测是否一致、门禁证据是否站得住、还有哪些没验、能不能继续往下做。
 > 相关文档：[`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)、[`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md)、[`CoDriving-进度总览.md`](CoDriving-进度总览.md)。
-> 最近复查：2026-12-31（根 `v3.6` / 三子仓 `v1.2.0`）。
+> 最近复查：2026-12-31（根 `v3.7` / 三子仓 `v1.3.0`）。
 
 ## 目录
 
@@ -17,7 +17,7 @@
 
 ## 1. 结论
 
-**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71598 / 60071 = 83.9%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（`webvtt/rendering` 暂缓、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。
+**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6/v3.7` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0/v1.3.0`），`v1.3.0` 三仓 Release 带预编译二进制资产（`servo-core` Linux/Windows/macOS tar.gz/zip、`browse-graph` 三平台、`human-shell` Windows `winit-smoke.exe`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71598 / 60071 = 83.9%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（`webvtt/rendering` 暂缓、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。
 
 **主要备注（不影响交付）**：
 
@@ -66,6 +66,7 @@
 ### 3.4 版本与 CI
 
 - 根 `v3.6`（`f1bd595`）↔ `servo-core` `v1.2.0`（`6adffca`）、`human-shell` `v1.2.0`（`fafe8f7`）、`browse-graph` `v1.2.0`（`fd18fec`）；Release notes 存档 `C:/tmp/rel-*.md`。
+- 根 `v3.7` ↔ `servo-core` `v1.3.0`（`18a9d8b`）、`human-shell` `v1.3.0`（`ca3de0c`）、`browse-graph` `v1.3.0`（`196b268`）；`v1.3.0` 三仓 Release 已由 `release.yml` 上传预编译二进制资产；Release notes 存档 `C:/tmp/rel-root-37.md`、`rel-servo-130.md`、`rel-hs-130.md`、`rel-bg-130.md`。
 - 四仓 `main...origin/main` 同步干净；`gh run list` 最近一次 CI 全 success。
 
 ### 3.5 文档整理复查（2026-12-31）

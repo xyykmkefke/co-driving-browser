@@ -1,7 +1,7 @@
 # 个人人机共驾浏览器集群 · 交接全案 v3.6
 
 > **这是什么**：把「个人人机共驾浏览器集群（Human-AI Co-Driving Browser）」从零到当前状态的全部事实压在一份文档里——定位、铁律、架构、契约、验证、发布、验收清单、附录，外加三个 15 小时轮次的增量章。新接手的人或 Agent 只读这一份就能接管。
-> **对应版本**：根仓 `v3.6`、`servo-core` / `human-shell` / `browse-graph` `v1.2.0`（2026-12-31）。
+> **对应版本**：根仓 `v3.7`、`servo-core` / `human-shell` / `browse-graph` `v1.3.0`（2026-12-31）。
 > **规则**：只写**已实测**的结果；未验证项明确标注；细节证据以各仓 `gate*/探针清单.md`、`gate3/wpt-results.md`、`gate3/REPRO.md` 为准。
 > **维护**：每完成一轮 15 小时自主工作，追加一章「增量」并同步版本号与验收清单。
 
@@ -52,7 +52,7 @@
     不要 amend 已推送提交；不要 kill 用户自己的 pdfdecomp / lineagefs cargo 进程。
   - 不要动 `C:/Users/ASUS/.capy/work`（多线程共享 scratch）。
 
-当前状态（2026-12-31）：根 v3.6 / 三子仓 v1.2.0；Gate 0/1/2 第 2 项/Gate 3 三侧通过，
+当前状态（2026-12-31）：根 v3.7 / 三子仓 v1.3.0；Gate 0/1/2 第 2 项/Gate 3 三侧通过，
 Gate 2 第 1 项为本机可验证部分通过；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）**；
 WPT 累计 71598 测试 / 60071 as expected（83.9%）；三仓测试 41/39/24 passed；
 servo-core 三个追踪 issue：#1 未实现 API、#2 CRASH/挂起、#3 覆盖扩展。
@@ -245,6 +245,7 @@ cp /root/g0c/target-linux/debug/servoshell /root/g3/bin/servoshell
 | 第一个 15 小时 | 2026-12-29 | `v3.4`（`d9e5a51`） | `v1.0.0`（`3a8e2fe`） | `v1.0.0`（`79ad637`） | `v1.0.0`（`c05d8b3`） |
 | 第二个 15 小时 | 2026-12-30 | `v3.5`（`4d4cb16`） | `v1.1.0`（`77d2035`） | `v1.1.0`（`5547a6f`） | `v1.1.0`（`24107d2`） |
 | 第三个 15 小时 | 2026-12-31 | `v3.6`（`f1bd595`） | `v1.2.0`（`6adffca`） | `v1.2.0`（`fafe8f7`） | `v1.2.0`（`fd18fec`） |
+| 第四个 15 小时 | 2026-12-31 | `v3.7`（`待打 tag`） | `v1.3.0`（`18a9d8b`） | `v1.3.0`（`ca3de0c`） | `v1.3.0`（`196b268`） |
 
 - Release notes 存档：`C:/tmp/rel-root-36.md`、`rel-servo-120.md`、`rel-hs-120.md`、`rel-bg-120.md`；查看 `gh release list -R xyykmkefke/<repo>`。
 - 四仓 **PUBLIC**（2026-12-30 转公开，公开前已扫描确认工作区与历史无真实密钥/凭据）；历史提交身份改写为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
@@ -371,7 +372,7 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 
 ## 12. 增量章 · 第四个 15 小时（2026-12-31，完成）
 
-- **时间**：2026-12-31 03:10 UTC 起；**版本**：待收尾（当前仍为根 `v3.6` / 三子仓 `v1.2.0`）。
+- **时间**：2026-12-31 03:10 UTC 起；**版本**：根 `v3.7` / 三子仓 `v1.3.0`（2026-12-31）。
 - **做了什么**：
   - CI：`b14-macos-servo-bridge.yml` 与 `wpt-smoke.yml` 补丁链加入 fork `0004`/`0005`；新增三仓 `windows-tests.yml` + `audit.yml`（首次运行均 success）；`wpt-smoke.yml`（run 52893756222，17m13s）**success**——ubuntu-24.04 构建带补丁 `servoshell` 后 `Ran 434 tests … 434 ran as expected`（`shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；`b14`（run 52893703794，11m29s）**success**；`fork/build-servoshell-linux.sh`；dependabot 试开 6 个 PR 后关闭并移除。
   - Agent 接入：`docs/AGENT_INTEGRATION.md` + `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
