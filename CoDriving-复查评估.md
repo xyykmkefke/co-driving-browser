@@ -125,6 +125,7 @@
 - 通过项：三仓 `windows-tests` + `audit` 首次 success；`b14-macos-servo-bridge`（run 52893703794，11m29s）与 `wpt-smoke`（run 52893756222，17m13s，`Ran 434 tests … 434 ran as expected`）均 **success**，补丁链含 `0004`/`0005`；`docs/AGENT_INTEGRATION.md` + `agent_quickstart.py` 实跑 `AGENT_QUICKSTART_OK`；真实 11 站数据进 `browse-graph`（ingest 15/15、verify OK、rebuild 512ms、export 19 files、search p50 1.6ms / p95 1.7ms）。
 - 日常入口 M1：`human-shell/tools/shell-launch` WSL2 Xvfb 实跑 `example.com` → `frames=15620 non_blank=479931 complete=true title="Example Domain" exit=0`；红色 data 页 `red=477555 exit=0`。
 - `navigate` 修复：`navigate_wait_e2e.py` `NAVWAIT_OK`；真实站点 `REALNAV_OK`（4 站 Complete + servo.org 可重试超时且下一站不回填）；`AGENT_QUICKSTART_OK`；fmt 0 差异 / clippy 0 警告 / 41 passed。
-- 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线 121.0s / 74 轮 0 错误（`mcp` RSS max 7544KB、`bridge` RSS 303436→328144KB）。
-- 备注：`shell-launch` 仅 M1（M2–M5 待做）；`servo-bridge` RSS 约 +20–25MB/2min 未做泄漏归因；dependabot 试开 6 个 PR 后关闭并移除配置。
+- 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`（行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70）；`soak.py` 基线 121.0s / 74 轮 0 错误（`mcp` RSS max 7544KB、`bridge` RSS 303436→328144KB）；RSS 归因：仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径（上游）。
+- 日常入口 M2–M4：`tools/shell-launch/regression.sh` `LAUNCH_REGRESSION_EXIT=0`（地址栏/查找/命令面板/平铺/工作区往返 `panes=3 focused=3`/Handoff Dock `released=true was_suspended=true restored=true`）。
+- 备注：`shell-launch` M5（Windows 原生）待验证；平铺仅在 `ShellSession` 层持久化、顶栏为色条无字形、查找只计数；RSS 增长已归因到 Servo `WebView::load()` 重载路径（上游）未做上游修复；dependabot 试开 6 个 PR 后关闭并移除配置。
 - 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。

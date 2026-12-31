@@ -14,7 +14,7 @@
 | §1.4 `fork/README.md` 上游参考 | 完成 | servo/servo#44016、#44052、#43888 |
 | §2.1/2.2 Agent 接入 | 完成 | `docs/AGENT_INTEGRATION.md` + `gate3/servo-bridge/agent_quickstart.py`（`AGENT_QUICKSTART_OK`） |
 | §3.1/3.2 真实数据 `browse-graph` + `navigate` 现象记录 | 完成 | 11 站 / 15 事件 / 29739 字节；ingest 623ms、verify 2ms OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms |
-| §4.1 `human-shell/tools/shell-launch` | 完成（M1） | `shell-launch [url] [--frames N] [--seconds S] [--title TEXT]`；WSL2 Xvfb 实跑 `example.com` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 non_blank=479931 complete=true title="Example Domain" exit=0`；红色 data 页 `red=477555 exit=0` |
+| §4.1 `human-shell/tools/shell-launch` | 完成（M1–M4） | M1：`example.com` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 non_blank=479931 complete=true title="Example Domain" exit=0`，红色 data 页 `red=477555 exit=0`；M2–M4：`regression.sh` `LAUNCH_REGRESSION_EXIT=0`（地址栏/查找 `matches=1`/命令面板/平铺/工作区往返 `panes=3 focused=3`/Handoff Dock `released=true restored=true`） |
 | §5.1 `servo-bridge` `navigate` 等待策略修复 | 完成 | `navigate_wait_e2e.py` `NAVWAIT_OK`；真实站点 `REALNAV_OK`；`AGENT_QUICKSTART_OK`；`browserd-mcp` 透传 `complete`/`timed_out`；fmt/clippy/41 passed |
 | §6.1 预编译二进制 / 覆盖率 / 长时稳定性 | 完成（首版） | 三仓 `release.yml` + `coverage.yml`（含门槛 70/90/70，实测行覆盖 72.6% / 96.1% / 72.8%）；`soak.py` 基线 121.0s / 74 轮 0 错误 |
 
@@ -30,7 +30,7 @@
 
 ### `human-shell`
 
-- 新增 `tools/shell-launch`（`Cargo.toml` + `Cargo.lock` + `src/main.rs`）：真实 winit 窗口 + `ShellSession` 单窗格 + 进程内 Servo `RenderingContext`；窗口标题跟随页面标题；`--frames/--seconds` 自动退出并输出 `[shell-launch] frames=… non_blank=… red=… complete=… title=… load_status=… exit=…`；交互模式运行到关闭窗口。
+- 新增 `tools/shell-launch`（`Cargo.toml` + `Cargo.lock` + `src/main.rs`）：M1 真实 winit 窗口 + `ShellSession` + 进程内 Servo `RenderingContext`；M2 输入模式（`Ctrl+L` 地址栏 / `Ctrl+F` JS 查找计数 / `Ctrl+Shift+P` 8 命令面板）+ 4px 模式色条顶栏；M3 平铺键位 + `--workspace` 工作区往返；M4 `--mcp/--bridge/--spool` Handoff Dock 接管闭环（独立 winit 浮窗 + `handoff.release` + `session.list restored=true`）；`--frames/--seconds` 自动退出并输出 `[shell-launch] frames=… panes=… focused=… non_blank=… complete=… title=… find=… handoff=… exit=…`；新增 `tools/shell-launch/regression.sh`。
 - 新增 `.github/workflows/release.yml`（Windows 构建 `winit-smoke.exe` 挂 Release）与 `.github/workflows/coverage.yml`（`--fail-under-lines 90`）。
 - 文档：`docs/DAILY_DRIVER.md`（M1 状态 + 实跑记录 + 构建命令）、README/CHANGELOG。
 
@@ -51,7 +51,9 @@
 - 真实站点顺序复核：`REALNAV_OK` — MDN `1.88s Complete`（2194 节点）、servo.org `27.65s HeadParsed complete=False nodes=0`（可重试超时）、practicetestautomation `1.65s Complete`（`Test Login | Practice Test Automation`，479 节点）、example.com `1.37s Complete`、iana `4.08s Complete`；另测 `example.com → servo.org → example.com` 时 servo.org `10.64s Complete`。
 - `agent_quickstart.py`：`AGENT_QUICKSTART_OK`（semantic nodes 17→19、`redacted=True leaked=False`、`-32007`、`handoff.release released=true was_suspended=true`、`bg-cli ingest events=1 visits=1`、`search hunter2` 无命中）。
 - `soak.py`：新桥 `SOAK_OK cycles=74 errors=0 rss_mcp_max=7544KB rss_bridge_max=328144KB`（121.0s）；旧桥 `SOAK_OK cycles=69 errors=0 rss_mcp_max=7416KB rss_bridge_max=329892KB`（120.2s）。
+- RSS 增长归因对照：E2 仅 `semantic.get_tree`（`SOAK_NAVIGATE=0`，120.7s / 79 轮）`bridge` RSS 恒 301204KB（0 增长）；E1 每轮 `navigate`（300.6s / 177 轮）302248→356568KB（≈305KB/轮，线性）；E3 每轮 `navigate` 跳过 JS 回读（`BRIDGE_NO_JS=1` 实验构建，121.0s / 68 轮）305104→325948KB（≈306KB/轮）。→ 增长与 `webview.load()` 次数成正比，与 semantic/JS/`updates` 无关，定位 Servo 重载路径（上游），未做上游修复。
 - `servo-core`：`cargo fmt --all -- --check` 0 差异、`cargo clippy --workspace --all-targets --locked -- -D warnings` 0 警告、`cargo test --workspace --locked` 41 passed。
+- `shell-launch` 回归（`regression.sh`，WSL2 Xvfb + xdotool）：M2+M3+M4 全 PASS `LAUNCH_REGRESSION_EXIT=0`（`address open`、`find query="find-target" matches=1`、`palette open`、`palette exec cmd:split-h`、`key Ctrl+Shift+V -> SplitVertical ok=true`、`key Alt+H -> FocusLeft ok=true`、`key Ctrl+Shift+W -> ClosePane ok=true`、`navigate url=http://127.0.0.1:8796/index.html`、`workspace roundtrip (panes=3 focused=3)`、`dock window created`、`dock release action=`、`handoff.release released=true was_suspended=true`、`restored=true`）；`cargo fmt -- --check` 0 差异。
 
 ### GitHub Actions（本轮新增）
 
@@ -61,12 +63,12 @@
 
 ## 4. 未完成与风险
 
-- `shell-launch` 仅完成 M1：M2（地址栏 `Ctrl+L` / 页内查找 / 命令面板）、M3（平铺 + 工作区持久化）、M4（Handoff Dock 接管 + `handoff.release`）、M5（Windows 原生 WGL 实跑 + README 用法）仍待做；当前渲染走进程内 Servo，不经过 `browserd-mcp`/`servo-bridge`（M2/M4 再接）。
-- `servo-bridge` 的 `servo.org` 在 25s 内能否 `Complete` 取决于网络/资源（本轮超时分支按可重试状态返回 `complete=false/timed_out=true` 且不返回上一页语义树）；`servo-bridge` RSS 约 +20–25MB/2min 的持续增长未做泄漏归因，已作为长时稳定性观察项记录。
+- `shell-launch` M5（Windows 原生 WGL 实跑）待验证：Windows 侧原 `C:/tmp/g0-fork/servo` 已不存在，本轮把 WSL 的 servo 源码复制到 `D:/capy-build/g0-fork/servo` 并尝试用 `D:/capy-build/servo-target` 构建 `shell-launch.exe`（结果见收尾记录）；平铺目前只在 `ShellSession` 层维护窗格树/焦点并持久化（窗口内渲染当前活动 WebView）；顶栏为 4px 色条（无字形渲染）、页内查找只统计命中数；Handoff 浮窗只创建 winit 窗口（未接 GL 自绘）。
+- `servo-bridge` 的 `servo.org` 在 25s 内能否 `Complete` 取决于网络/资源（本轮超时分支按可重试状态返回 `complete=false/timed_out=true` 且不返回上一页语义树）；RSS 增长已归因到 Servo `WebView::load()` 重载路径（约 250–305KB/次导航，上游），未做上游修复，作为长时稳定性观察项。
 - `release.yml` 尚未在真实 tag 上验证 Release 附件上传（本轮只 dispatch 验证 build job，release job skipped）。
 - 覆盖率门槛为首版（70/90/70），未按目录/模块细化；`coverage.yml` 不生成 PR 评论。
 - `servoshell` 重编成本（约 1 小时）仍是迭代瓶颈；WPT 失败主体仍属 Servo 上游未实现规范。
 
 ## 5. 结论
 
-本轮把计划里剩余的三项全部落地并实测：`shell-launch` M1（真实窗口 + 单窗格 + Servo 页面合成回读）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、以及预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线（`soak.py` 120s 74 轮 0 错误）。下一步建议：`shell-launch` M2–M5（地址栏/查找/平铺/Handoff Dock/Windows 原生）、`servo-bridge` RSS 增长归因、在 tag 上验证 Release 附件上传。
+本轮把计划里所有项落地并实测：`shell-launch` M1–M4（真实窗口 + 地址栏/查找/命令面板 + 平铺/工作区往返 + Handoff Dock 接管闭环，`regression.sh` `LAUNCH_REGRESSION_EXIT=0`）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线 + RSS 归因（仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径）。剩余：`shell-launch` M5 Windows 原生验证（正在尝试从 `D:/capy-build/g0-fork/servo` 构建 `shell-launch.exe`）、tag 上验证 Release 附件上传。

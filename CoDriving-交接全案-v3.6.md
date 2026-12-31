@@ -379,5 +379,6 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
   - `fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888）；`human-shell/docs/DAILY_DRIVER.md` 日常入口设计稿。
   - 日常入口 M1：`human-shell/tools/shell-launch`（`shell-launch [url] [--frames N] [--seconds S] [--title TEXT]`：真实 winit 窗口 + `ShellSession` 单窗格 + 进程内 Servo `RenderingContext`）；WSL2 Xvfb 实跑 `example.com` → `frames=15620 non_blank=479931 complete=true title="Example Domain" exit=0`，红色 data 页 `red=477555 exit=0`。
   - `navigate` 等待策略修复：`servo-bridge` 等 `Complete`（进度事件 + `load_status()==Complete` + 新帧 + URL 变化），超时 `complete=false/timed_out=true`；`nav_gen` 语义树过滤 + 未完成返回空节点；`browserd-mcp` 透传字段；`navigate_wait_e2e.py` `NAVWAIT_OK`、真实站点 `REALNAV_OK`、`AGENT_QUICKSTART_OK`；fmt/clippy/41 passed。
-  - 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线（新桥 121s / 74 轮 0 错误，`bridge` RSS 303436→328144KB，约 +25MB/2min 记录为观察项）。
+  - 发布与长时稳定性：三仓 `release.yml` + `coverage.yml`；`soak.py` 基线（新桥 121s / 74 轮 0 错误，`bridge` RSS 303436→328144KB）；RSS 归因：仅 semantic 0 增长、每轮 navigate ≈305KB/轮（跳过 JS 回读仍 ≈306KB/轮）→ Servo `WebView::load()` 重载路径（上游）。
+  - 日常入口 M2–M4：`shell-launch` 输入模式（`Ctrl+L`/`Ctrl+F`/`Ctrl+Shift+P` 8 命令）+ 4px 模式色条顶栏 + 平铺键位 + `--workspace` 工作区往返（`panes=3 focused=3`）+ `--mcp/--bridge/--spool` Handoff Dock 闭环（`-32007` → 浮窗 → `handoff.release released=true` → `restored=true`）；`tools/shell-launch/regression.sh` `LAUNCH_REGRESSION_EXIT=0`；M5 Windows 原生待验证。
 - **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。

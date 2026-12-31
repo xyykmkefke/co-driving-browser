@@ -6,11 +6,12 @@
 
 ### Features
 
-- **`human-shell/tools/shell-launch` M1（日常入口）**：`shell-launch [url] [--frames N] [--seconds S] [--title TEXT]` 创建真实 winit 窗口，`ShellSession` 单窗格 + 进程内 Servo `RenderingContext` 渲染页面、窗口标题跟随页面标题、GL Fence 与像素回读；WSL2 Xvfb 实跑 `https://example.com/` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 panes=2 active_surfaces=1 pixels=480000 non_blank=479931 complete=true title="Example Domain" load_status="Complete" exit=0`，红色 data 页 `red=477555 exit=0`；设计/里程碑 `human-shell/docs/DAILY_DRIVER.md`（M2–M5 待做）。
+- **`human-shell/tools/shell-launch` M1–M4（日常入口）**：`shell-launch [url] [--frames N] [--seconds S] [--title TEXT] [--workspace PATH] [--mcp PATH --bridge PATH --spool DIR] [--auto-release-ms N]`。M1 真实 winit 窗口 + `ShellSession` + 进程内 Servo `RenderingContext`（`https://example.com/` → `frames=15620 fences_ok=15620 gl_fences_ok=15620 panes=2 active_surfaces=1 pixels=480000 non_blank=479931 complete=true title="Example Domain" load_status="Complete" exit=0`，红色 data 页 `red=477555 exit=0`）；M2 输入模式（`Ctrl+L` 地址栏、`Ctrl+F` JS 查找计数、`Ctrl+Shift+P` 8 命令面板）+ 4px 模式色条顶栏；M3 平铺键位（`Ctrl+Shift+H/V/W`、`Alt+H/J/K/L`）+ `--workspace` 工作区往返；M4 `--mcp/--bridge/--spool` Handoff Dock 闭环（`-32007` → 浮窗 → `handoff.release released=true was_suspended=true` → `restored=true`）。回归 `tools/shell-launch/regression.sh` `LAUNCH_REGRESSION_EXIT=0`；M5 Windows 原生待验证。
 - **发布/覆盖率/长时稳定性首版**：三仓 `.github/workflows/release.yml`（tag `v*`/dispatch：release 二进制打包挂 GitHub Release；`servo-core` 为 `browserd-mcp`/`pool-ctl`/`chaos-suite`/`mock-worker`，`browse-graph` 为 `bg-cli`/`browse-graphd`，`human-shell` 为 `winit-smoke.exe`）与 `.github/workflows/coverage.yml`（`cargo llvm-cov --workspace --locked --lcov --fail-under-lines 70/90/70`，上传 `lcov.info`）；`servo-core/gate3/servo-bridge/soak.py` 长时基线。
 
 ### Fixed
 
+- **`servo-bridge` RSS 增长归因**：三组对照（仅 `semantic.get_tree` 120.7s / 79 轮 `bridge` RSS 恒 301204KB；每轮 `navigate` 300.6s / 177 轮 302248→356568KB ≈305KB/轮；每轮 `navigate` 跳过 JS 回读 121.0s / 68 轮 ≈306KB/轮）→ 增长随 `webview.load()` 次数线性增长，与 semantic 快照 / JS 回读 / `updates` 缓存无关，定位 Servo `WebView::load()` 重载路径（上游）；`browserd-mcp` RSS 基本平稳。未做上游修复，作为长时运行观察项。
 - **`servo-bridge` `navigate` 慢站提前返回 / 下一页回填上一页**：等待条件改为「本次导航出现进度事件 + `webview.load_status()==Complete` + 新增 ≥2 帧 + URL 变化/匹配」；25s 超时返回 `complete=false, timed_out=true`（可重试状态）；无障碍树更新按 `nav_gen` 过滤、未 `Complete` 返回空节点 + `complete=false`；`browserd-mcp` 透传 `complete`/`timed_out`。回归 `gate3/servo-bridge/navigate_wait_e2e.py` `NAVWAIT_OK`（慢页 3.1s 标题/正文正确、下一页不回填）；真实站点 `MDN → servo.org → practicetestautomation → example.com → iana` `REALNAV_OK`（4 站 Complete，servo.org 超时可重试且下一站正确 479 节点）；`agent_quickstart.py` `AGENT_QUICKSTART_OK`；fmt 0 差异 / clippy 0 警告 / 41 passed。
 
 ### CI
