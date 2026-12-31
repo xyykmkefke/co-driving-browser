@@ -27,6 +27,15 @@
 
 - GitHub Actions 计费阻塞已解决（2026-12-30）：四仓转为公开仓库（公开仓库标准 Runner 免费，且此前扫描确认工作区与历史无真实密钥/凭据，仅清理了 `servo-core/fork/*.patch` 头部与 `gate0a` 文档里的个人邮箱/本机路径），随后手动触发 CI 全部 success：`servo-core` linux-tests + b14-macos-servo-bridge、`human-shell` linux-tests + macos-tests、`browse-graph` linux-tests + macos-tests（含新增的 `cargo fmt --check` 与 `cargo clippy -D warnings` 步骤）。
 
+### CI
+
+- 三仓新增 `windows-tests.yml`（Windows `cargo test --workspace --locked`）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 20:00 UTC cron）；首次运行均 success。
+- `servo-core`：`b14-macos-servo-bridge.yml` 补丁链加入 `fork/0004`/`0005`；新增 `wpt-smoke.yml`（`workflow_dispatch` + 每日 18:00 UTC：v0.9.0 + fork 补丁 → 构建 `servoshell` → 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`）；新增 `fork/build-servoshell-linux.sh`。dependabot 试开 6 个 bump PR 后关闭并移除配置。
+
+### Docs
+
+- `servo-core/docs/AGENT_INTEGRATION.md`（Agent 接入指南）+ `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）；`servo-core/gate3/探针清单.md` §5 与 `browse-graph/docs/gate3-探针清单.md` 记录真实 11 站 → Spool → `bg-cli` 验证（ingest 15/15、verify OK、rebuild 512ms、export 19 files、真实语料 search p50 1.6ms / p95 1.7ms）；`fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888）；`human-shell/docs/DAILY_DRIVER.md` 日常入口设计稿；新增 `CoDriving-第四个15小时自主工作计划.md`。
+
 ### Docs
 
 - 工作区文档按 PdfDecomp 习惯整理（2026-12-31）：`PLAN-15H.md` / `PLAN-15H-2.md` / `PLAN-15H-3.md` 改名为 `CoDriving-第一个/第二个/第三个15小时自主工作计划.md`，`STATUS.md` → `CoDriving-进度总览.md`，`ACCEPTANCE.md` → `CoDriving-验收对照.md`（均 `git mv` 保留历史）；新增 `CoDriving-第一个/第二个/第三个15小时自主工作总结.md`、`CoDriving-交接全案-v3.6.md`（一键接管 Master Prompt、设计铁律、架构地图、契约、验证、发布、验收清单、附录、每轮增量章）、`CoDriving-构建验收报告.md`、`CoDriving-复查评估.md`、`screenshots/`（2 张编号截图证据）；`README.md` 增加「文档导航」并同步版本与测试规模；全部旧文件名引用同步替换。

@@ -308,10 +308,15 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 | `CoDriving-构建验收报告.md` | 工作区根 | 交付概览、自动化验收、逐条清单、截图、复现命令、每轮增量 |
 | `CoDriving-复查评估.md` | 工作区根 | 复查结论、复查清单、实测证据、就绪度、后续建议 |
 | `screenshots/` | 工作区根 | 编号截图证据 |
+| `CoDriving-第四个15小时自主工作计划.md` | 工作区根 | 第四轮（2026-12-31）计划：CI 补链 / Agent 接入 / 真实数据 / 日常入口（进行中） |
 | `co-driving-browser/README.md` | 根仓 | 仓库门面：立项信息、仓库结构、交付物、快速开始、验收记录、未做与边界 |
 | `co-driving-browser/CHANGELOG.md` | 根仓 | 更新日志（根仓） |
 | `co-driving-browser/00-总书/` | 根仓 | 立项总书 v3.4 全文 + v3.2→v3.3 审校报告 |
 | `co-driving-browser/docs/ARCHITECTURE.md` | 根仓 | 集群架构总图与数据流 |
+| `servo-core/docs/AGENT_INTEGRATION.md` | servo-core | Agent 接入指南（stdio JSON-RPC / MCP、方法域、错误码、实跑输出） |
+| `servo-core/gate3/servo-bridge/agent_quickstart.py` | servo-core | Agent 接入可运行示例 |
+| `servo-core/fork/build-servoshell-linux.sh` | servo-core | v0.9.0 + 补丁的一键 `servoshell` 构建脚本 |
+| `human-shell/docs/DAILY_DRIVER.md` | human-shell | 日常入口 `tools/shell-launch` 设计稿（M1–M5） |
 | `servo-core/`、`human-shell/`、`browse-graph/` | 工作区根 | 三个独立代码仓（各自 README / CHANGELOG / docs / gate*） |
 
 > 说明：`CoDriving-*.md` 与 `screenshots/` 的**编辑位置在工作区根**（本地链接 `servo-core/…`、`human-shell/…`、`browse-graph/…`、`screenshots/…` 相对工作区根解析，根仓文件加 `co-driving-browser/` 前缀）。同一份内容在根仓 `co-driving-browser/` 里保留**跟踪副本**（随提交推送、GitHub 可见、有历史）；同步由 `bash C:/tmp/sync-docs.sh` 完成：复制 → 把副本里的跨仓链接（`servo-core/`、`human-shell/`、`browse-graph/`）改写为 GitHub 绝对 URL、`co-driving-browser/00-总书/` 改写为 `00-总书/` → `git add/commit/push`。改完工作区文档务必跑一次，避免两份漂移。
@@ -363,3 +368,13 @@ Human-AI Co-Driving Browser 工作区/        ← 普通文件夹（不进 git�
 - **时间**：2026-12-30 15:50 UTC → 2026-12-31 06:50 UTC；**版本**：根 `v3.6`（`f1bd595`）/ 三子仓 `v1.2.0`（`6adffca`、`fafe8f7`、`fd18fec`）。
 - **做了什么**：WPT batch8（61 目录）+ batch9（94 目录：80 新 + 14 复跑）+ batch10（21 目录：15 有测试 + 6 无 WPT 测试，新增 485 / 161）→ 累计 **71598 测试 / 60071 as expected（83.9%）**；212 条 CRASH 去重分类 + 11 个单用例 harness 复现入 `wpt-crash-triage.md`；**修复唯一确定性真实崩溃**（Shadow DOM 999 层深树栈溢出）：fork `0004` + `0005`，单用例 `EXIT=0`、`shadow-dom/` 390/390；三仓测试 41/39/24 passed（`mask_secrets` Cookie 头脱敏 + 8 组矩阵、`zenith-arbiter` +4、`zenith-pool` +3、`shell-*` +5、`graph-index` +2、`bg-cli` +1）；端到端/基线/Windows 原生全复跑通过；磁盘清理（删 WSL target 89GB、vhdx 稀疏化）；**macOS 搁置**写入全部文档；工作区文档按 PdfDecomp 习惯整理（本轮）。
 - **详情**：[`CoDriving-第三个15小时自主工作计划.md`](CoDriving-第三个15小时自主工作计划.md) §7/§8、[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。
+
+## 12. 增量章 · 第四个 15 小时（2026-12-31，进行中）
+
+- **时间**：2026-12-31 03:10 UTC 起；**版本**：待收尾（当前仍为根 `v3.6` / 三子仓 `v1.2.0`）。
+- **做了什么**：
+  - CI：`b14-macos-servo-bridge.yml` 与 `wpt-smoke.yml` 补丁链加入 fork `0004`/`0005`（本地 `git apply --check` 干净，b14 clone+patches 步骤 CI 通过）；新增三仓 `windows-tests.yml` + `audit.yml`（首次运行均 success）；新增 `wpt-smoke.yml`（每日构建带补丁 `servoshell` 跑 `shadow-dom/` + 小 dom 目录）；`fork/build-servoshell-linux.sh`；dependabot 试开 6 个 PR 后关闭并移除。
+  - Agent 接入：`docs/AGENT_INTEGRATION.md` + `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
+  - 真实数据：真实 11 站 → Spool 15 事件 → `bg-cli ingest/verify/rebuild/export/search`（p50 1.6ms / p95 1.7ms），写入 `gate3/探针清单.md` §5 与 `browse-graph/docs/gate3-探针清单.md`；记录 `navigate` 慢站提前返回 `HeadParsed` / 标题滞后现象。
+  - `fork/README.md` 补上游参考（servo/servo#44016、#44052、#43888）；`human-shell/docs/DAILY_DRIVER.md` 日常入口设计稿。
+- **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)。

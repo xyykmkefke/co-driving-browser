@@ -3,6 +3,14 @@
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
+## 2026-12-31 本轮增量（第四个 15 小时，进行中）
+
+- **CI 补链**：`b14-macos-servo-bridge.yml` 与新增的 `wpt-smoke.yml` 都把 fork `0004`/`0005` 加入补丁链（本地 `git apply --check` 干净；b14 的 clone+patches 步骤已在 GitHub Actions 通过）；新增三仓 `windows-tests.yml`（`cargo test --workspace --locked` on windows-latest）与 `audit.yml`（`cargo audit`，push/PR 依赖变更 + 每日 cron）；`servo-core`/`human-shell`/`browse-graph` 的 `windows-tests` 与 `audit` 首次运行均 success。dependabot 试开 6 个 bump PR 后关闭并移除配置（由 `audit.yml` 覆盖依赖风险）。
+- **WPT 夜间 smoke**：`servo-core/.github/workflows/wpt-smoke.yml`（`workflow_dispatch` + 每日 18:00 UTC）：克隆 servo v0.9.0 + fork 补丁 → 构建 `servoshell`（`CARGO_PROFILE_DEV_DEBUG=0`）→ 跑 `shadow-dom/` + `dom/collections/` + `dom/abort/` + `dom/traversal/`（首次运行进行中，结果见 `CoDriving-第四个15小时自主工作计划.md` §5）。
+- **Agent 接入**：`servo-core/docs/AGENT_INTEGRATION.md`（环境变量 / stdio JSON-RPC 2.0 + MCP / 方法域 / 错误码 / 人机共驾约定 / 实跑输出）与可运行示例 `gate3/servo-bridge/agent_quickstart.py`（WSL2 实跑 `AGENT_QUICKSTART_OK`）。
+- **真实数据 browse-graph**：真实 Servo 抓 11 个站点 → 脱敏 Spool（15 事件 / 29739 字节）→ `bg-cli ingest events=15 visits=15`（623ms）、`verify OK`（2ms）、`rebuild 512ms`、`export 19 files`（3ms）、真实语料 `search` **p50 1.6ms / p95 1.7ms**；真实语义树最大 2381 节点（MDN）、1507（crates.io）、817（servo.org）；暴露 `navigate` 在慢站提前返回 `HeadParsed` 与随后一页标题滞后现象（记录在 `servo-core/gate3/探针清单.md` §5）。
+- **human-shell 日常入口**：设计稿 `human-shell/docs/DAILY_DRIVER.md`（`tools/shell-launch`：真实窗口 + 地址栏 + `ShellSession` + `browserd-mcp` 接线，M1–M5 里程碑；实现待做）。
+
 ## 2026-12-30/31 本轮增量（第三个 15 小时）
 
 - **工作区布局**（2026-12-31）：照 PdfDecomp 习惯迁入 `Human-AI Co-Driving Browser 工作区/`——`CoDriving-*.md` 与 `screenshots/` 平铺在工作区根（工作区级文档，不随根仓跟踪），`co-driving-browser/`（根仓）、`servo-core/`、`human-shell/`、`browse-graph/` 四个 git 仓同级；根仓内保留工作区文档的**跟踪副本**（GitHub 可见、有历史，`bash C:/tmp/sync-docs.sh` 同步）；推送脚本 `C:/tmp/push-all.sh` 已指向新路径。
