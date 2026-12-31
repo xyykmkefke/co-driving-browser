@@ -56,14 +56,14 @@
 ### GitHub Actions（本轮新增）
 
 - 三仓 `coverage.yml`（`cargo llvm-cov --workspace --locked --lcov --output-path lcov.info`）：首次 dispatch 均 **success**；按 lcov 统计行覆盖：`servo-core` 2667/3674 = **72.6%**、`human-shell` 2751/2864 = **96.1%**、`browse-graph` 1982/2721 = **72.8%**；随后加门槛 `--fail-under-lines 70/90/70` 并复跑 success（`servo-core` run 52900935715、`human-shell` run 52900973523、`browse-graph` run 52901009695）。
-- 三仓 `release.yml`（dispatch，非 tag 只跑 build job）：`human-shell` run 52900607489 **success**（Windows 构建 `winit-smoke.exe` 并打包）、`browse-graph` run 52900618136 **success**（三平台 `bg-cli`/`browse-graphd` 打包）；`servo-core` run 52900597656 排队中（结果见收尾时的 CI 记录）。
+- 三仓 `release.yml`（dispatch，非 tag 只跑 build job、release job skipped）：`servo-core` run 52900597656 **success**（Linux/Windows/macOS 三平台构建 `browserd-mcp`/`pool-ctl`/`chaos-suite`/`mock-worker` 并打包）、`browse-graph` run 52900618136 **success**（三平台 `bg-cli`/`browse-graphd` 打包）、`human-shell` run 52900607489 **success**（Windows 构建 `winit-smoke.exe` 并打包）。
 - 既有 CI：`servo-core` `linux-tests`（52900367627）/`windows-tests`（52900367547）success；`human-shell` `audit`（52900406341）success。
 
 ## 4. 未完成与风险
 
 - `shell-launch` 仅完成 M1：M2（地址栏 `Ctrl+L` / 页内查找 / 命令面板）、M3（平铺 + 工作区持久化）、M4（Handoff Dock 接管 + `handoff.release`）、M5（Windows 原生 WGL 实跑 + README 用法）仍待做；当前渲染走进程内 Servo，不经过 `browserd-mcp`/`servo-bridge`（M2/M4 再接）。
 - `servo-bridge` 的 `servo.org` 在 25s 内能否 `Complete` 取决于网络/资源（本轮超时分支按可重试状态返回 `complete=false/timed_out=true` 且不返回上一页语义树）；`servo-bridge` RSS 约 +20–25MB/2min 的持续增长未做泄漏归因，已作为长时稳定性观察项记录。
-- `release.yml` 尚未在真实 tag 上验证 Release 附件上传（本轮只 dispatch 验证 build job）；`servo-core` dispatch 构建仍在排队。
+- `release.yml` 尚未在真实 tag 上验证 Release 附件上传（本轮只 dispatch 验证 build job，release job skipped）。
 - 覆盖率门槛为首版（70/90/70），未按目录/模块细化；`coverage.yml` 不生成 PR 评论。
 - `servoshell` 重编成本（约 1 小时）仍是迭代瓶颈；WPT 失败主体仍属 Servo 上游未实现规范。
 
