@@ -30,7 +30,7 @@
 ### Docs
 
 - 工作区文档按 PdfDecomp 习惯整理（2026-12-31）：`PLAN-15H.md` / `PLAN-15H-2.md` / `PLAN-15H-3.md` 改名为 `CoDriving-第一个/第二个/第三个15小时自主工作计划.md`，`STATUS.md` → `CoDriving-进度总览.md`，`ACCEPTANCE.md` → `CoDriving-验收对照.md`（均 `git mv` 保留历史）；新增 `CoDriving-第一个/第二个/第三个15小时自主工作总结.md`、`CoDriving-交接全案-v3.6.md`（一键接管 Master Prompt、设计铁律、架构地图、契约、验证、发布、验收清单、附录、每轮增量章）、`CoDriving-构建验收报告.md`、`CoDriving-复查评估.md`、`screenshots/`（2 张编号截图证据）；`README.md` 增加「文档导航」并同步版本与测试规模；全部旧文件名引用同步替换。
-- 工作区布局照 PdfDecomp 迁移（2026-12-31）：工作区 `Human-AI Co-Driving Browser 工作区/` 为普通文件夹——`CoDriving-*.md`（11 份）与 `screenshots/` 平铺在工作区根（工作区级文档，不再随本仓跟踪，历史保留在本仓提交记录中），本仓移为 `co-driving-browser/`，`servo-core/`、`human-shell/`、`browse-graph/` 提到工作区根同级；本 README 改为 `../` 引用工作区文档与三个子仓；`C:/tmp/push-all.sh` 指向新路径。
+- 工作区布局照 PdfDecomp 迁移（2026-12-31）：工作区 `Human-AI Co-Driving Browser 工作区/` 为普通文件夹——`CoDriving-*.md`（11 份）与 `screenshots/` 平铺在工作区根（工作区级文档；本仓保留它们的跟踪副本，由 `C:/tmp/sync-docs.sh` 从工作区根同步，副本内跨仓链接改写为 GitHub 绝对 URL），本仓移为 `co-driving-browser/`，`servo-core/`、`human-shell/`、`browse-graph/` 提到工作区根同级；本 README 改为 `../` 引用工作区文档与三个子仓；`C:/tmp/push-all.sh` 指向新路径。
 
 ## v3.4 — 2026-12-29
 

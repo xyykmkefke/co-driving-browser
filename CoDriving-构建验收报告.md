@@ -1,0 +1,179 @@
+# 个人人机共驾浏览器集群 · 构建验收报告
+
+> 视角：交付验收——交付了什么、怎么构建、怎么验、证据在哪、哪些没验。
+> 详细判据映射见 [`CoDriving-验收对照.md`](CoDriving-验收对照.md)；状态总览见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)；总入口见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)。
+> 规则：只记录**已实测**结果；未验证项明确标注「未验证 / 待对应平台」。
+> 最近更新：2026-12-31（根 `v3.6` / 三子仓 `v1.2.0`）。
+
+## 目录
+
+- [1. 交付概览](#1-交付概览)
+- [2. 仓库与版本](#2-仓库与版本)
+- [3. 自动化验收结果](#3-自动化验收结果)
+- [4. 逐条验收清单](#4-逐条验收清单)
+- [5. 截图证据](#5-截图证据)
+- [6. 已知取舍与边界](#6-已知取舍与边界)
+- [7. 复现命令](#7-复现命令)
+- [8. 每轮增量验收](#8-每轮增量验收)
+
+---
+
+## 1. 交付概览
+
+| 项 | 内容 |
+| --- | --- |
+| 项目 | 个人人机共驾浏览器集群（Human-AI Co-Driving Browser） |
+| 版本 | 根 `v3.6`；`servo-core` `v1.2.0`；`human-shell` `v1.2.0`；`browse-graph` `v1.2.0`（2026-12-31） |
+| 依据 | 立项总书 v3.4（个人非商业），[`00-总书/`](00-总书/) |
+| 交付形态 | 四个公开 GitHub 仓库（根 + 三子仓）+ 总书 + 审校报告 + 验收对照 + 探针清单 + 复现命令 + Release |
+| 验收结论 | Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧（`servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8）**通过**；Gate 2 第 1 项（`human-shell`）**本机可验证部分通过**（S1–S7、S9、S8 Linux `fcitx5`/`ibus`）；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）** |
+| 验证环境 | Windows x86_64 原生 + WSL2 Ubuntu 24.04（Xvfb + llvmpipe 软件 GL）+ GitHub Actions（Linux / macOS runners） |
+| 最小端到端 | 真实 Servo 语义树 → `servo-core/tools/emit_spool.py` → Spool → 真 `bg-cli ingest` → `ledger.jsonl` + CAS + FTS5 → `bg-cli search 语义树` 命中（2026-12-28 跑通，每轮端到端复跑再验） |
+
+## 2. 仓库与版本
+
+| 仓库 | 角色 | 版本 / tag | 最近 CI |
+| --- | --- | --- | --- |
+| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6`（`f1bd595`） | 文档仓（无 CI） |
+| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 10 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0`（`6adffca`） | `linux-tests`@`5014e89` success；`b14-macos-servo-bridge` / `c2-macos-servo` 既有 workflow 保留 |
+| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0`（`fafe8f7`） | `linux-tests` / `macos-tests`@`5760a6a` success |
+| [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三：本地因果浏览图谱与记忆引擎 | `v1.0.0` / `v1.1.0` / `v1.2.0`（`fd18fec`） | `linux-tests` / `macos-tests`@`044424a` success |
+
+- 四仓均 **PUBLIC**、`main` 唯一分支、`main...origin/main` 同步；历史提交身份为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
+- 标准文件（根仓 `co-driving-browser/`）：`README.md`、`CHANGELOG.md`、`LICENSE`（MIT；Servo 派生按 MPL-2.0）、`NOTICE`、`CONTRIBUTING.md`、`SECURITY.md`、`.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md`、`docs/ARCHITECTURE.md`；工作区级文档 `CoDriving-*.md` 与 `screenshots/` 位于工作区根（见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md) 附录 A）。
+- Release notes 存档：`C:/tmp/rel-root-36.md`、`rel-servo-120.md`、`rel-hs-120.md`、`rel-bg-120.md`。
+
+## 3. 自动化验收结果
+
+### 3.1 单元 / 集成测试（2026-12-31 最终数字）
+
+| 仓库 | Windows 原生 | Linux（WSL2） | fmt / clippy |
+| --- | --- | --- | --- |
+| `servo-core` | 40 passed / 0 failed | **41 passed / 0 failed**（`zenith-shm` 1 项 `cfg(target_os = "linux")`） | `cargo fmt --all -- --check` 0 差异；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告 |
+| `human-shell` | 39 passed / 0 failed | **39 passed / 0 failed** | 同上 |
+| `browse-graph` | 24 passed / 0 failed | **24 passed / 0 failed** | 同上 |
+
+覆盖：`servo-core`（`browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 15、`zenith-ipc` gate1 6 + `mask_secrets` 矩阵、`zenith-pool` 6、`zenith-shm` 7）、`human-shell`（`shell-app` 6、`shell-compositor` 3、`shell-hud` 9、`shell-ime` 6、`shell-tiling` 9、`shell-widgets` 6）、`browse-graph`（`graph-cas` 3、`graph-dag` 3、`graph-index` 10、`graph-ingest` chaos 5、`graph-ledger` 1、`graph-mcp` 3、`bg-cli` 2）。
+
+日志：`C:/tmp/tests3.log`、`C:/tmp/tests-hs-bg.log`、`C:/tmp/win-check3-*.log`。
+
+### 3.2 WPT（真实 `servoshell`，`--processes 4 --timeout-multiplier 4`）
+
+- **累计 71598 测试 / 60071 as expected（83.9%）**，逐目录表 + 失败归因：`servo-core/gate3/wpt-results.md`。
+- batch8（61 个顶层目录）+ batch9（94 个目录：80 新 + 14 个 js-misc/dom 合集复跑，5623 / 4575，81.4%）+ batch10（21 个剩余顶层目录：15 个有测试 + 6 个无 WPT 测试，新增 485 / 161）全部跑完；batch6（23 目录）、batch7（43 目录）此前完成；`css/` 全量 86 目录 35148 / 30925（88%）。
+- **Shadow DOM 深树崩溃修复**：fork `0004` + `0005` 后 `shadow-dom/` **390/390 as expected**（原 389/390 + 1 CRASH），单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` `EXIT=0`（日志 `/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`）。
+- 崩溃归因：212 条 CRASH 去重分类（媒体栈 181 + 其余 31），11 个单用例 harness 复现（§2.1 6 个 + §2.2 5 个）写入 `servo-core/gate3/wpt-crash-triage.md`；上游 servo/servo#43998 已 `CLOSED`（2026-04-08）。
+- 日志镜像：`D:/capy-build/wpt-logs/`（381 文件 / 166MB）。
+- batch10 结果：`cookiestore` 76/76、`accessibility` 60/59、`acid` 3/3、`cssom` 2/2、`print` 1/1 全过/近全过；`ai` 200（5，内置 AI API 未定义）、`connection-allowlist` 90（9，Service Worker/WebRTC 未实现）、`js-self-profiling` 28（0，`Profiler` 未定义）、`svg-aam` 7（2）、`content-dpr` 6（1）、`delegated-ink` 5（3）、`background-sync` 3（0）、`installedapp` 2（0）、`dpub-aam` 1（0）、`graphics-aria` 1（0）；6 个目录无 WPT 测试（`annotation-model`/`annotation-protocol`/`annotation-vocab`/`dpub-aria`/`graphics-aam`/`conformance-checkers`）。
+
+### 3.3 端到端（2026-12-31 复跑，最终代码 + fork 0004/0005 重编译的 `servoshell`/`servo-bridge`）
+
+| 侧 | 项目 | 结果 |
+| --- | --- | --- |
+| WSL2 | `e2e_drive.py`（单进程 + `--multiprocess`）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py` | 6 脚本全 `EXIT=0`（`/root/g3/e2e-sec41.log`） |
+| WSL2 | 真实站点 `login_flow.py`、`login_flow_negative.py`、`logout_flow.py`、`login_flow_site2.py`、`captcha_handoff.py` | 5 脚本全 `EXIT=0`（`/root/g3/sec42.log`） |
+| WSL2 | `perf_baseline.py` | `navigate` p50 **475.4ms** / p95 **1615.2ms**；`semantic.get_tree` p50 **6042.4ms** / p95 **8855.1ms**（5 站 × 3 次，`EXIT_PERF=0`） |
+| WSL2 | `site_baseline.py` | 8 站 `EXIT=0`（docs.rs/baidu/bing/example/MDN/demo.guru99 真实内容；wikipedia/HN 因本机 DNS 污染 `Error loading page`） |
+| WSL2 | `human-shell/tools/winit-smoke/regression.sh` | 纯键位 + MCP 均 `REGRESSION_EXIT=0`（`PASS: handoff.release released=true`） |
+| WSL2 | `human-shell/tools/shell-servo-smoke`（Xvfb） | `gl_fences_ok=6300 composite_red=119377 EXIT=0`（`/root/g3/sec4b.log`） |
+| Windows 原生 | `e2e_drive.py`（单/多进程）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`winit-smoke.exe`、`shell-servo-smoke.exe` | 7 项全 `EXIT=0`（`C:/tmp/win-e2e-sec45.log`，runner `C:/tmp/win-e2e-sec45.py`） |
+
+### 3.4 混沌 / 性能 / 安全
+
+- `chaos-suite` 5/5 PASS（SHM 违约、强杀轮换 + `GAP_MARKER`、高内存冷驱逐与背压、`lease.preempt` 幂等、Spool CRC 门控与 ack 水位）。
+- `browse-graph`：`bg-cli bench` 查询 `p50 8.908ms / p95 10.317ms` PASS；`rebuild()` 批处理写后 2960.5ms → 2399.7ms（约 −19%，空闲复测 1921.1ms）；`near_duplicates` 9.4ms。
+- 脱敏：`mask_secrets` Cookie 头脱敏 + 8 组矩阵用例；端到端 Spool 明文密码 0 命中。
+
+### 3.5 CI
+
+最近一次全 success：`servo-core` `linux-tests`@`5014e89`、`human-shell` `macos-tests`/`linux-tests`@`5760a6a`、`browse-graph` `macos-tests`/`linux-tests`@`044424a`；三仓 Linux CI 含 `cargo fmt --check` 与 `cargo clippy -- -D warnings`。
+
+## 4. 逐条验收清单
+
+| 门禁 | 判据范围 | 状态 | 证据位置 |
+| --- | --- | --- | --- |
+| Gate 0a | A0–A1、P1–P8（无窗口缓存驻留、WebRender 计数） | ✔ 通过 | `servo-core/gate0a/探针清单.md` |
+| Gate 0b | B0–B4（0px 几何等价、DisplayList 截断归零、SHM 违约写槽 0 panic） | ✔ 通过 | `servo-core/gate0b/探针清单.md` |
+| Gate 0c | C0–C4（Linux seccomp-bpf + userns、macOS Seatbelt、250ms 热轮换） | ✔ 通过 | `servo-core/gate0c/探针清单.md` |
+| Gate 1 | G1–G5（ACL 矩阵、写三元组/幂等/lease、`SetTrustedInputValue`、脱敏、Spool） | ✔ 通过 | `servo-core/gate1/探针清单.md` |
+| Gate 2 第 2 项 | H1–H6（双模分词、10k 节点 p50 9.184ms / p95 10.549ms、只读 MCP、域 ACL、防注入、删库重建 `missing_cas=0`） | ✔ 通过 | `browse-graph/docs/gate2-探针清单.md` |
+| Gate 2 第 1 项 | S1–S9（三段式坐标、平铺、IME 状态机、页内查找、`<select>`、帧调度器、Keychain 绑定、输入法矩阵、`RenderingContext` 接线 + GL Fence + 4 窗格 GPU 合成） | ◑ 本机可验证部分通过（S1–S7、S9、S8 Linux `fcitx5`/`ibus`） | `human-shell/docs/gate2-探针清单.md` |
+| Gate 3 `servo-core` | B1–B18（控制面 ACL/幂等/审计/脱敏/仲裁/SHM/池/混沌/真实 Servo 驱动/真实站点流程/WPT 子集/基线） | ✔ 通过 | `servo-core/gate3/探针清单.md` |
+| Gate 3 `human-shell` | D1–D14（Handoff Dock、Split & Delegate、租约感知冷驱逐、命令面板、平铺键位、工作区持久化、合成面预算与 GPU Fence、真实窗口联调） | ☑ 通过（本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
+| Gate 3 `browse-graph` | T1–T8（simhash 近重复、`browse-graphd`、Spool 混沌回归、`GAP_MARKER`、幂等重放、开放格式导出、完整性校验、只读聚合工具） | ✔ 通过 | `browse-graph/docs/gate3-探针清单.md` |
+
+**未验证 / 不在范围**：macOS 原生拼音（macOS 已搁置）；验证码自动求解（不做，转人工接管）；Storage Buckets API（Servo 上游未实现）；全量 WPT（已跑 71598 测试，含 batch10；`webvtt/rendering` 暂缓）。
+
+## 5. 截图证据
+
+| 文件 | 内容 | 来源 |
+| --- | --- | --- |
+| [`screenshots/01-key-screenshot-e2e-real-page.png`](screenshots/01-key-screenshot-e2e-real-page.png) | 真实 Servo `WebView` 渲染的页面经 `session.screenshot` 回读（800×600 PNG base64，`non_blank_pixels=479481/480000`）：输入框 + `Go` 按钮 + `keydown:a+ctrl` 文本 | `servo-core/gate3/servo-bridge/key_screenshot_e2e.py`（日志 `/root/g3/key-e2e/screenshot.png`） |
+| [`screenshots/02-gate0c-shm-double-buffer-out3.png`](screenshots/02-gate0c-shm-double-buffer-out3.png) | Gate 0c C1b 沙箱内容进程经 SHM 双缓冲槽输出的帧（`Hello C1b` / `hello sandbox`） | `servo-core/gate0c/c1b/out3.png` |
+
+> 说明：本项目为无头/软件 GL 验证环境（WSL2 Xvfb + llvmpipe、Windows WGL 离屏），没有桌面 GUI 截图流水线；4 窗格 GPU 合成 pass 的证据是像素回读数值（`composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=6300`），不是图片。
+
+## 6. 已知取舍与边界
+
+- **不设预算、不设工期、不设人力**（总书 6.1）：只回答值不值得做、能不能证伪、失败怎么退；每轮按「尽可能多」排任务，未完成不影响已交付部分。
+- **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**；已有 macOS CI workflow 保留但不再作为验收项。
+- **验证码不自动求解**：按人机共驾协议挂起 `Handoff-Suspended`（`-32005`）→ 人类 `handoff.release` 接管。
+- **WPT 失败属上游**：媒体栈、Navigation API、Service Worker、WebRTC、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS、WebCryptoAPI 等为 Servo v0.9.0 未实现规范；fork 只保留 10 个最小补丁（`servo-core/fork/README.md`）。
+- **外网依赖**：`wikipedia.org`、`news.ycombinator.com` 本机 DNS 污染/网络不可达，`site_baseline.py` 如实记录 `Error loading page`。
+- **无头环境**：Windows 原生 WGL 离屏与 WSL2 Xvfb 软件 GL 可验证合成/栅格/输入注入；真实物理显示器交互未在本机验证。
+
+## 7. 复现命令
+
+```bash
+# ── 三仓单元/集成测试（WSL2）
+export PATH="$HOME/.cargo/bin:$PATH"
+cd /root/g3/servo-core  && cargo test --offline --workspace -j 4 && cargo fmt --all -- --check
+cd /root/g3/human-shell && cargo test --offline --workspace -j 4
+cd /root/g3/browse-graph && cargo test --offline --workspace -j 4
+# Windows 原生：PYTHONUTF8=1；target 在 D:/capy-build/
+
+# ── 真实 Servo 端到端（WSL2）
+cd /root/g3/servo-core/gate3/servo-bridge
+python3 e2e_drive.py && python3 e2e_drive.py --multiprocess
+python3 key_screenshot_e2e.py && python3 interaction_e2e.py && python3 form_controls_e2e.py
+python3 real_worker_e2e.py && python3 login_flow.py && python3 login_flow_negative.py
+python3 logout_flow.py && python3 login_flow_site2.py && python3 captcha_handoff.py
+python3 perf_baseline.py && python3 site_baseline.py
+
+# ── human-shell 壳层
+bash /root/g3/human-shell/tools/winit-smoke/regression.sh
+/root/g3/human-shell/tools/shell-servo-smoke
+
+# ── WPT（真实 servoshell）
+cd /root/g0c/servo
+./mach test-wpt --bin /root/g3/bin/servoshell --no-manifest-update \
+  --processes 4 --timeout-multiplier 4 <dir>/
+# 或：servo-core/gate3/wpt-run.sh <日志名> <路径...>
+
+# ── 混沌
+/root/g3/servo-core/target/debug/chaos-suite
+
+# ── 推送（DNS 污染环境）
+bash C:/tmp/push-all.sh
+```
+
+完整证据索引：`servo-core/gate3/REPRO.md`。
+
+## 8. 每轮增量验收
+
+### 8.1 第一个 15 小时（2026-12-29，根 `v3.4` / 三子仓 `v1.0.0`）
+
+- 验收项：B18 真实站点 5 流程（登录/负向/登出/第二站点/验证码接管）全 `EXIT=0`；`key`/`press`/`screenshot`/`click_at`/`hover`/`wheel`/`back`/`forward`/`reload`/`type_keys`/`scroll_by`/`select` 三平台验证；`human-shell` S8 Linux `fcitx5` + `ibus` 通过；`winit-smoke/regression.sh` `REGRESSION_EXIT=0`；`chaos-suite` 5/5 PASS；三仓 CI（Linux + macOS）与 fmt/clippy 门禁。
+- 测试数字：`servo-core` 33（Win）/ 34（Linux）、`human-shell` 32、`browse-graph` 21 passed。
+- 详情：[`CoDriving-第一个15小时自主工作总结.md`](CoDriving-第一个15小时自主工作总结.md)。
+
+### 8.2 第二个 15 小时（2026-12-30，根 `v3.5` / 三子仓 `v1.1.0`）
+
+- 验收项：WPT `css/` 全量 86 目录（35148 / 30925，88%）+ `html/semantics`/`canvas`/`browsers`/小目录 + `js-misc` 12 目录 + batch5/batch6；`gate3/wpt-results.md` + `wpt-run.sh` 落盘；`browse-graph` `rebuild()` −19%；四仓转公开后 CI 全 success；四仓 `docs/ARCHITECTURE.md`。
+- 测试数字：`servo-core` 34（Linux）/ 33（Win）、`human-shell` 34、`browse-graph` 21 passed。
+- 详情：[`CoDriving-第二个15小时自主工作总结.md`](CoDriving-第二个15小时自主工作总结.md)。
+
+### 8.3 第三个 15 小时（2026-12-31，根 `v3.6` / 三子仓 `v1.2.0`）
+
+- 验收项：WPT batch8 + batch9 → 累计 71598 / 60071（83.9%）；212 条 CRASH 分类 + 11 个单用例 harness 复现；fork `0004` + `0005` 修复 Shadow DOM 深树崩溃（`shadow-dom/` 390/390）；三仓测试 41/39/24 passed；端到端 WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项全 `EXIT=0`；`perf_baseline` / `site_baseline` 复跑；磁盘清理；macOS 搁置写入文档；工作区文档整理（PdfDecomp 习惯）。
+- 详情：[`CoDriving-第三个15小时自主工作总结.md`](CoDriving-第三个15小时自主工作总结.md)。
