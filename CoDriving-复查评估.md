@@ -2,7 +2,7 @@
 
 > 视角：独立复查——文档数字与实测是否一致、门禁证据是否站得住、还有哪些没验、能不能继续往下做。
 > 相关文档：[`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)、[`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md)、[`CoDriving-进度总览.md`](CoDriving-进度总览.md)。
-> 最近复查：2026-12-31（根 `v3.7` / 三子仓 `v1.3.0`）。
+> 最近复查：2026-12-31（根 `v3.7.1` / `human-shell` `v1.3.1` / `servo-core`、`browse-graph` `v1.3.0`）。
 
 ## 目录
 
@@ -17,7 +17,7 @@
 
 ## 1. 结论
 
-**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6/v3.7` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0/v1.3.0`），`v1.3.0` 三仓 Release 带预编译二进制资产（`servo-core` Linux/Windows/macOS tar.gz/zip、`browse-graph` 三平台、`human-shell` Windows `winit-smoke.exe`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71598 / 60071 = 83.9%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（`webvtt/rendering` 暂缓、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。
+**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6/v3.7` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0/v1.3.0`），`v1.3.0` 三仓 Release 带预编译二进制资产（`servo-core` Linux/Windows/macOS tar.gz/zip、`browse-graph` 三平台、`human-shell` Windows `winit-smoke.exe`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71598 / 60071 = 83.9%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（`webvtt/rendering` 暂缓、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。「都做」收口后重打 `human-shell` `v1.3.1`（`f70edca`）与根 `v3.7.1`（`8ca53c7`），`v1.3.1` Release 含 `shell-launch.exe`（188207616 B，下载 HTTP 206 `MZ` 验证）+ `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）。
 
 **主要备注（不影响交付）**：
 
@@ -39,7 +39,7 @@
 | R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
 | R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
 | R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
-| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`18a9d8b`、`human-shell`@`ca3de0c`、`browse-graph`@`196b268`、根 `880b0ae`）；tag 与 Release 四对一致（`v3.4/v3.5/v3.6/v3.7` ↔ `v1.0.0/v1.1.0/v1.2.0/v1.3.0`）；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓 `coverage.yml`（行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70）与 `release.yml`（`v1.3.0` tag 构建并上传 7 个二进制资产）均 success |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`18a9d8b`、`human-shell`@`f70edca`、`browse-graph`@`196b268`、根 `8ca53c7`）；tag 与 Release 一致（根 `v3.4/v3.5/v3.6/v3.7/v3.7.1`；`human-shell` `v1.0.0/v1.1.0/v1.2.0/v1.3.0/v1.3.1`；`servo-core`/`browse-graph` `v1.0.0/v1.1.0/v1.2.0/v1.3.0`）；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓 `coverage.yml`（行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70）与 `release.yml`（`v1.3.0` tag 构建并上传 7 个二进制资产）均 success；`human-shell` `v1.3.1` `release.yml`（run 52947979038）success 并上传 `human-shell-x86_64-pc-windows-msvc.zip`，`shell-launch.exe` 已上传（下载 HTTP 206 `MZ`）；根 `v3.7.1` Release 已创建 |
 | R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 381 文件/166MB）；Windows target 均在 D: |
 | R12 | 工作区结构与文档链接 | ✔ 通过 | `Human-AI Co-Driving Browser 工作区/`：`CoDriving-*.md` + `screenshots/` 平铺在工作区根（编辑位置），根仓内保留跟踪副本（GitHub 可见、有历史，`sync-docs.sh` 同步）；`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个仓同级（PdfDecomp 式布局）；两份文档链接校验 0 失效（§3.6） |
 | R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |
@@ -67,6 +67,7 @@
 
 - 根 `v3.6`（`f1bd595`）↔ `servo-core` `v1.2.0`（`6adffca`）、`human-shell` `v1.2.0`（`fafe8f7`）、`browse-graph` `v1.2.0`（`fd18fec`）；Release notes 存档 `C:/tmp/rel-*.md`。
 - 根 `v3.7` ↔ `servo-core` `v1.3.0`（`18a9d8b`）、`human-shell` `v1.3.0`（`ca3de0c`）、`browse-graph` `v1.3.0`（`196b268`）；`v1.3.0` 三仓 Release 已由 `release.yml` 上传预编译二进制资产；Release notes 存档 `C:/tmp/rel-root-37.md`、`rel-servo-130.md`、`rel-hs-130.md`、`rel-bg-130.md`。
+- 根 `v3.7.1`（`8ca53c7`）↔ `human-shell` `v1.3.1`（`f70edca`）、`servo-core` `v1.3.0`（`18a9d8b`）、`browse-graph` `v1.3.0`（`196b268`）；`v1.3.1` Release 资产：`shell-launch.exe`（188207616 B）+ `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）；Release notes 存档 `C:/tmp/rel-root-371.md`、`rel-hs-131.md`。
 - 四仓 `main...origin/main` 同步干净；`gh run list` 最近一次 CI 全 success。
 
 ### 3.5 文档整理复查（2026-12-31）
@@ -134,5 +135,5 @@
 - 追加（自主推进续）：事件驱动空闲循环（`WinitWaker` + `ControlFlow::Wait` + `ui_dirty` 按需合成 + 空闲 4ms 休眠；WSL2 交互空闲 CPU 2.60s→0.18s/3s、Windows 交互 8s CPU 9.39s→1.17s）、`Ctrl+Q` 退出、回归新增交互模式阶段（`LAUNCH_REGRESSION_EXIT=0` 普通/MCP）。
 - 追加（「都做」批次）：IME 预编辑/候选框定位（`ime_composition` 状态机 + `set_ime_cursor_area`，Windows 真实 IME 事件验证）、Servo ContextMenu 自绘右键菜单、`arboard` 剪贴板/拖选/链接点击、`win-input-test.ps1` Windows 原生输入自动化；`cargo test --bin shell-launch` 2 passed；WSL2 普通/MCP 回归 `LAUNCH_REGRESSION_EXIT=0`。
 - 追加（「都做」续）：多窗格 GPU 合成（单一共享 GL 上下文 + 每窗格 FBO 纹理 `glBlitFramebuffer` + 透明 UI 叠加层着色器混合），WSL2 普通/MCP 回归 `LAUNCH_REGRESSION_EXIT=0`，Windows `example.com`/红蓝两窗格/1478×994 缩放/`win-input-test.ps1` 全部 `exit=0`，交互空闲 8s CPU 0.5s。
-- 备注：仍保留的限制：无标签页/书签/历史 UI（只有键盘/命令面板后退前进）、WebGL external image 不可用（`connection()/adapter()` 返回 `None`）、窗口缩放后首帧统计可能为过渡帧、`<select>`/`<input type=file|color>`/权限条等 embedder control 未接、输入法只接 Commit/Disabled（未接预编辑/候选框，回归未覆盖 IME）、鼠标拖选/右键菜单/权限条未接、Windows 侧键盘输入未自动化验证（Xvfb 回归覆盖，Windows 仅自动化验证启动/多窗格/实时缩放）；RSS 增长已归因到 Servo `WebView::load()` 重载路径（上游）未做上游修复；dependabot 试开 6 个 PR 后关闭并移除配置；追加提交在 `v3.7`/`v1.3.0` tag 之后未重打 tag。
+- 备注：仍保留的限制：无标签页/书签/历史 UI（只有键盘/命令面板后退前进）、WebGL external image 不可用（`connection()/adapter()` 返回 `None`）、窗口缩放后首帧统计可能为过渡帧、`<select>`/`<input type=file|color>`/`alert()`/权限条/tooltip 等其它 embedder control 未接、IME 候选窗未自绘（仅 `set_ime_cursor_area`，真实中文 IME 需人工验证）；RSS 增长已归因到 Servo `WebView::load()` 重载路径（上游，约 250–305KB/次）未做上游修复（观察项保持）；dependabot 试开 6 个 PR 后关闭并移除配置；已重打 tag：`human-shell` `v1.3.1`（`f70edca`）与根仓 `v3.7.1`（`8ca53c7`），Release 资产含 `shell-launch.exe`。
 - 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §5、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。

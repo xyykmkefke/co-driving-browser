@@ -3,7 +3,7 @@
 > 视角：交付验收——交付了什么、怎么构建、怎么验、证据在哪、哪些没验。
 > 详细判据映射见 [`CoDriving-验收对照.md`](CoDriving-验收对照.md)；状态总览见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)；总入口见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)。
 > 规则：只记录**已实测**结果；未验证项明确标注「未验证 / 待对应平台」。
-> 最近更新：2026-12-31（根 `v3.7` / 三子仓 `v1.3.0`）。
+> 最近更新：2026-12-31（根 `v3.7.1` / `human-shell` `v1.3.1` / `servo-core`、`browse-graph` `v1.3.0`）。
 
 ## 目录
 
@@ -23,7 +23,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 项目 | 个人人机共驾浏览器集群（Human-AI Co-Driving Browser） |
-| 版本 | 根 `v3.7`；`servo-core` `v1.3.0`；`human-shell` `v1.3.0`；`browse-graph` `v1.3.0`（2026-12-31） |
+| 版本 | 根 `v3.7.1`；`human-shell` `v1.3.1`；`servo-core` `v1.3.0`；`browse-graph` `v1.3.0`（2026-12-31） |
 | 依据 | 立项总书 v3.4（个人非商业），[`00-总书/`](00-总书/) |
 | 交付形态 | 四个公开 GitHub 仓库（根 + 三子仓）+ 总书 + 审校报告 + 验收对照 + 探针清单 + 复现命令 + Release |
 | 验收结论 | Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧（`servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8）**通过**；Gate 2 第 1 项（`human-shell`）**本机可验证部分通过**（S1–S7、S9、S8 Linux `fcitx5`/`ibus`）；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）** |
@@ -34,14 +34,14 @@
 
 | 仓库 | 角色 | 版本 / tag | 最近 CI |
 | --- | --- | --- | --- |
-| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6` / `v3.7` | 文档仓（无 CI） |
+| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6` / `v3.7` / `v3.7.1` | 文档仓（无 CI） |
 | [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 10 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`18a9d8b`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建并上传 Release 资产；`wpt-smoke` / `b14-macos-servo-bridge` success |
-| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`ca3de0c`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）Windows 构建 `winit-smoke.exe` 并上传 Release 资产 |
+| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`ca3de0c`）/ `v1.3.1`（`f70edca`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）Windows 构建 `winit-smoke.exe` 并上传 Release 资产；`release`（`v1.3.1`，run 52947979038）success 上传 `human-shell-x86_64-pc-windows-msvc.zip`，另上传 `shell-launch.exe`（188207616 B，下载 HTTP 206 `MZ` 验证） |
 | [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三：本地因果浏览图谱与记忆引擎 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`196b268`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建 `bg-cli`/`browse-graphd` 并上传 Release 资产 |
 
 - 四仓均 **PUBLIC**、`main` 唯一分支、`main...origin/main` 同步；历史提交身份为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
 - 标准文件（根仓 `co-driving-browser/`）：`README.md`、`CHANGELOG.md`、`LICENSE`（MIT；Servo 派生按 MPL-2.0）、`NOTICE`、`CONTRIBUTING.md`、`SECURITY.md`、`.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md`、`docs/ARCHITECTURE.md`；工作区级文档 `CoDriving-*.md` 与 `screenshots/` 位于工作区根（见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md) 附录 A）。
-- Release notes 存档：`C:/tmp/rel-root-36.md`、`rel-servo-120.md`、`rel-hs-120.md`、`rel-bg-120.md`。
+- Release notes 存档：`C:/tmp/rel-root-36.md`、`rel-servo-120.md`、`rel-hs-120.md`、`rel-bg-120.md`、`rel-root-37.md`、`rel-hs-130.md`、`rel-root-371.md`、`rel-hs-131.md`。
 
 ## 3. 自动化验收结果
 
@@ -193,4 +193,5 @@ bash C:/tmp/push-all.sh
 - 日常入口续做（事件驱动空闲循环 + Ctrl+Q）：`WinitWaker` + `ControlFlow::Wait` + `ui_dirty` 按需合成 + 空闲 4ms 休眠；WSL2 交互空闲主线程 CPU 3s 窗口 2.60s→0.18s，Windows 交互 8s 累计 CPU 9.39s→1.17s（`frames=22 … exit=0`）；`Ctrl+Q` 退出；`regression.sh` 交互阶段 PASS，普通/MCP 两模式 `LAUNCH_REGRESSION_EXIT=0`；Windows auto-exit 复跑 `example.com` `frames=2250 … present=232 exit=0`、红/蓝两窗格 `red=240000 blue=240000 exit=0`、`MoveWindow` 1478×994 `red=734566 blue=734566 exit=0`；`cargo fmt` 0 差异。
 - 日常入口续做（IME/右键菜单/剪贴板/拖选/链接 + Windows 自动化）：IME 预编辑状态机（`cargo test --offline --bin shell-launch` 2 passed：`ime_composition_state_machine`、`normalize_url_rules`）+ `ime control`/`ime cursor area`；ContextMenu 自绘 `context menu open pane=1 items=7 …` / `dismiss`；`arboard` 剪贴板 `clipboard set/get text_len=15`、`Typed:abclect-me-text mo`、`Red Pane`；Windows `win-input-test.ps1` 实跑 `clipboard set/get text_len=18`、`ime commit ui mode=address text="http://127.0.0.1:8789/red.html"` → `address submit` → `Red Page` → `history back can=true` → `exit=0`；WSL2 普通/MCP `LAUNCH_REGRESSION_EXIT=0`；`cargo fmt` 0 差异。
 - 日常入口续做（多窗格 GPU 合成）：`SharedGl` + `GpuPaneContext` + `GpuPresenter`（`glBlitFramebuffer` + 透明 UI 着色器混合）；WSL2 普通/MCP 回归 `LAUNCH_REGRESSION_EXIT=0`（`composite views=2 panes=2 composited=2 pixels=700000 red=337970 blue=339886`）；Windows `example.com` `frames=4210 … exit=0`、红/蓝两窗格 `red=229200 blue=229200 exit=0`、`MoveWindow` 1478×994 `red=714613 blue=714613 exit=0`、`win-input-test.ps1` `exit=0`、交互空闲 8s CPU 0.5s；`cargo test --offline --bin shell-launch` 2 passed；`cargo fmt` 0 差异、无 shell-launch 编译警告。
+- 发布收口（`v1.3.1` / `v3.7.1`）：`human-shell` `release.yml run 52947979038 success，自动创建 Release 并上传 `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）；随后经 API 上传 `shell-launch.exe`（188207616 B，Windows x86_64 单文件，仅依赖系统 DLL + VC++ 运行库 `MSVCP140`/`VCRUNTIME140`）并验证资产下载（HTTP 206，`MZ` 头）；Release notes 替换为策划文案（`C:/tmp/rel-hs-131.md`）；根仓 `v3.7.1`（`8ca53c7`）tag 与 Release 已创建（`C:/tmp/rel-root-371.md`）。
 - 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md)、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md)。
