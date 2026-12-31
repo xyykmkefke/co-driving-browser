@@ -27,6 +27,10 @@
 
 - GitHub Actions 计费阻塞已解决（2026-12-30）：四仓转为公开仓库（公开仓库标准 Runner 免费，且此前扫描确认工作区与历史无真实密钥/凭据，仅清理了 `servo-core/fork/*.patch` 头部与 `gate0a` 文档里的个人邮箱/本机路径），随后手动触发 CI 全部 success：`servo-core` linux-tests + b14-macos-servo-bridge、`human-shell` linux-tests + macos-tests、`browse-graph` linux-tests + macos-tests（含新增的 `cargo fmt --check` 与 `cargo clippy -D warnings` 步骤）。
 
+### Docs
+
+- 工作区文档按 PdfDecomp 习惯整理（2026-12-31）：`PLAN-15H.md` / `PLAN-15H-2.md` / `PLAN-15H-3.md` 改名为 `CoDriving-第一个/第二个/第三个15小时自主工作计划.md`，`STATUS.md` → `CoDriving-进度总览.md`，`ACCEPTANCE.md` → `CoDriving-验收对照.md`（均 `git mv` 保留历史）；新增 `CoDriving-第一个/第二个/第三个15小时自主工作总结.md`、`CoDriving-交接全案-v3.6.md`（一键接管 Master Prompt、设计铁律、架构地图、契约、验证、发布、验收清单、附录、每轮增量章）、`CoDriving-构建验收报告.md`、`CoDriving-复查评估.md`、`screenshots/`（2 张编号截图证据）；`README.md` 增加「文档导航」并同步版本与测试规模；全部旧文件名引用同步替换。
+
 ## v3.4 — 2026-12-29
 
 ### Highlights
@@ -42,7 +46,7 @@
 
 ### Docs
 
-- `README.md`、`STATUS.md`、`ACCEPTANCE.md`、`PLAN-15H.md`、`00-总书/`；各仓 `gate*/探针清单.md`、`gate3/REPRO.md`。
+- `README.md`、`CoDriving-进度总览.md`、`CoDriving-验收对照.md`、`CoDriving-第一个15小时自主工作计划.md`、`00-总书/`；各仓 `gate*/探针清单.md`、`gate3/REPRO.md`。
 
 ### Tests
 

@@ -10,7 +10,7 @@
 | # | 任务 | 产出 / 验收 | 状态 |
 |---|------|-------------|------|
 | 0.1 | batch8 剩余顶层目录 WPT（`webgl`、`webgpu`、`webcodecs`、`webauthn`、`mediacapture-streams`、`webtransport`、`webusb`、`webhid`、`webmidi`、`webnn`、`payment-request`、`contenteditable`、`uievents`、`permissions`、`xml` 等 61 个目录，脚本 `C:/tmp/wpt-batch8.sh`，日志 `/root/g3/wpt-top4-*.log`，完成标记 `/root/g3/wpt-batch8.done`） | 逐目录 `Ran N tests` 汇总行 | 进行中（`webgl` 7/29） |
-| 0.2 | batch8 结果滚动写入 `servo-core/gate3/wpt-results.md`、`探针清单.md` B16/§4、`STATUS.md`、`ACCEPTANCE.md`、`PLAN-15H-3.md`、README、`REPRO.md`、`CHANGELOG.md` 并推送 | 根仓 + servo-core `origin/main` 同步 | 滚动 |
+| 0.2 | batch8 结果滚动写入 `servo-core/gate3/wpt-results.md`、`探针清单.md` B16/§4、`CoDriving-进度总览.md`、`CoDriving-验收对照.md`、`CoDriving-第三个15小时自主工作计划.md`、README、`REPRO.md`、`CHANGELOG.md` 并推送 | 根仓 + servo-core `origin/main` 同步 | 滚动 |
 | 0.3 | batch8 低分目录归因写入 `wpt-results.md` 失败归因表与 issue #1 | issue #1 更新 | 待 0.1 |
 
 ## 1. WPT 覆盖扩展（T+0 → T+7h）
@@ -62,7 +62,7 @@
 |---|------|-------------|
 | 5.1 | `CHANGELOG.md`（根 + servo-core + human-shell + browse-graph）写入本轮增量 | 文档提交 |
 | 5.2 | 打新 Release（根 `v3.6`、三仓 `v1.2.0`，如测试/文档增量足够）；tag + release 推送并验证 | `gh release list` 出现新版本 |
-| 5.3 | `STATUS.md` / `ACCEPTANCE.md` / `PLAN-15H-3.md` 完成情况表更新（已完成 / 未完成 / 原因） | 文档提交 |
+| 5.3 | `CoDriving-进度总览.md` / `CoDriving-验收对照.md` / `CoDriving-第三个15小时自主工作计划.md` 完成情况表更新（已完成 / 未完成 / 原因） | 文档提交 |
 | 5.4 | 最终校验：四仓 `git status -sb` 同步、`gh run list` 最近手动触发 CI 为 success、`gh release list`、issue #1/#2/#3 状态 | 汇总报告 |
 | 5.5 | 清理：`C:/tmp/backup-*.bundle` 已删；检查 D 盘 `wpt-logs` 大小；不触碰 `~/.capy/worktrees` 旧 worktree | 记录 |
 
@@ -86,7 +86,7 @@
 
 | 项 | 状态 | 产出 |
 | --- | --- | --- |
-| §0 batch8 滚动文档（0.2 / 0.3） | 完成 | `wpt-results.md` 61 行 + batch8 归因 31 行；issue #1/#3；CHANGELOG/README/STATUS/ACCEPTANCE/PLAN-15H-2/REPRO |
+| §0 batch8 滚动文档（0.2 / 0.3） | 完成 | `wpt-results.md` 61 行 + batch8 归因 31 行；issue #1/#3；CHANGELOG/README/STATUS/ACCEPTANCE/第二个 15 小时/REPRO |
 | §1.1 日志镜像 | 完成 | `D:/capy-build/wpt-logs/` 359 文件 / 165MB |
 | §1.2 issue #3 | 完成 | batch8 + batch9 勾选与未跑清单 |
 | §1.3 batch9 | 完成 | 94 目录（80 新 + 14 复跑），5623 / 4575（81.4%）；`/root/g3/wpt-batch9.done` |

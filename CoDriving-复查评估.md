@@ -1,0 +1,112 @@
+# 个人人机共驾浏览器集群 · 复查评估
+
+> 视角：独立复查——文档数字与实测是否一致、门禁证据是否站得住、还有哪些没验、能不能继续往下做。
+> 相关文档：[`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)、[`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md)、[`CoDriving-进度总览.md`](CoDriving-进度总览.md)。
+> 最近复查：2026-12-31（根 `v3.6` / 三子仓 `v1.2.0`）。
+
+## 目录
+
+- [1. 结论](#1-结论)
+- [2. 复查清单](#2-复查清单)
+- [3. 实测证据](#3-实测证据)
+- [4. 就绪度](#4-就绪度)
+- [5. 后续建议](#5-后续建议)
+- [6. 每轮复查章节](#6-每轮复查章节)
+
+---
+
+## 1. 结论
+
+**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71113 / 59910 = 84.2%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（WPT batch10 运行中、WPT 剩余目录、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。
+
+**主要备注（不影响交付）**：
+
+1. WPT batch10（21 个剩余顶层目录）在 2026-12-31 02:44 UTC 仍在运行（`acid` 完成、`ai` 运行中），完成后需汇总进 `servo-core/gate3/wpt-results.md` 与 issue #3。
+2. fork `0004`/`0005` 是 `/root/g0c/servo` 的本地提交（未向上游 servo/servo 提 PR；上游 #43998 已 CLOSED）；补丁文件在 `servo-core/fork/` 已存档。
+3. `/root/g0c/target-linux` 已删（省 89GB），重编 `servoshell` 需约 1 小时全量构建；`/root/g3/bin/*` 二进制保留。
+4. 工作区文档刚按 PdfDecomp 习惯整理（计划改名 `CoDriving-*`、新增总结/交接/报告/复查、`STATUS.md`→`CoDriving-进度总览.md`、`ACCEPTANCE.md`→`CoDriving-验收对照.md`），本次复查已确认交叉引用全部更新。
+
+## 2. 复查清单
+
+| # | 复查项 | 结论 | 依据 |
+| --- | --- | --- | --- |
+| R1 | 文档数字与实测一致（WPT / 测试 / 覆盖率） | ✔ 通过 | `wpt-results.md` 累计行、`STATUS`/`ACCEPTANCE`/`README`/`CHANGELOG`/计划总结一致：71113 / 59910（84.2%）；41（Linux）/40（Win）、39、24 passed |
+| R2 | 三仓 fmt / clippy / test（WSL2 + Windows 原生） | ✔ 通过 | `C:/tmp/tests3.log`、`C:/tmp/tests-hs-bg.log`、`C:/tmp/win-check3-*.log`：fmt 0 差异、clippy 0 警告、测试全过 |
+| R3 | 门禁证据链（Gate 0–3 每条判据有测试名/日志/命令） | ✔ 通过 | `servo-core/gate{0a,0b,0c,1,3}/探针清单.md`、`human-shell/docs/gate{2,3}-探针清单.md`、`browse-graph/docs/gate{2,3}-探针清单.md` |
+| R4 | fork 补丁清单与仓库状态一致 | ✔ 通过（有备注） | `servo-core/fork/README.md` 10 行 ↔ `fork/*.patch` 10 个；`0004`/`0005` 为 `/root/g0c/servo` 本地提交 `1973ee4eb`/`61bc13680`（author `ci <ci@local>`），未推上游 |
+| R5 | 端到端复跑（WSL2 6 + 真实站点 5 + Windows 7） | ✔ 通过 | `/root/g3/e2e-sec41.log`、`/root/g3/sec42.log`、`C:/tmp/win-e2e-sec45.log` 全 `EXIT=0` |
+| R6 | 性能/站点基线 | ✔ 通过（有备注） | `navigate` p50 475.4ms / p95 1615.2ms；`semantic.get_tree` p50 6042.4ms / p95 8855.1ms；8 站 `EXIT=0`，wikipedia/HN 因本机 DNS 污染 `Error loading page` |
+| R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
+| R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
+| R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`5014e89`、`human-shell`@`5760a6a`、`browse-graph`@`044424a`）；tag 与 Release 三对一致 |
+| R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 359 文件/165MB）；Windows target 均在 D: |
+| R12 | 工作区结构与文档链接 | ✔ 通过 | 根目录文档统一 `CoDriving-*` 前缀平铺；`servo-core/`、`human-shell/`、`browse-graph/` 位置未动；交叉引用已更新（见 §3.5） |
+| R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |
+| R14 | 未验证项与风险披露 | ✔ 通过 | batch10 运行中；WPT 剩余目录与 `webvtt/rendering` 暂缓；外网站点 DNS 污染；无头环境无物理显示交互——全部在文档中标注 |
+
+## 3. 实测证据
+
+### 3.1 测试与门禁
+
+- `servo-core`：41 passed（Linux）/ 40 passed（Windows）；`human-shell`：39 passed；`browse-graph`：24 passed。
+- `cargo fmt --all -- --check` 0 差异；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告（WSL2 与 Windows 原生各一遍）。
+
+### 3.2 WPT
+
+- 累计 71113 测试 / 59910 as expected（84.2%）；batch8 61 目录 + batch9 94 目录；`shadow-dom/` 390/390；单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` `EXIT=0`（`/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`）。
+- batch10 进度：`/root/g3/wpt-batch10.progress` 显示 `done acid 02:34:26`；完成标记 `/root/g3/wpt-batch10.done` 尚未出现（2026-12-31 02:44 UTC 复查）。
+
+### 3.3 端到端与基线
+
+- WSL2：`e2e_drive.py`（单/多进程）、`key_screenshot_e2e.py`、`interaction_e2e.py`、`form_controls_e2e.py`、`real_worker_e2e.py` 全 `EXIT=0`；真实站点 5 流程全 `EXIT=0`；`winit-smoke` `REGRESSION_EXIT=0`；`shell-servo-smoke` `gl_fences_ok=6300 EXIT=0`。
+- Windows 原生：7 项全 `EXIT=0`。
+- 基线：`navigate` p50 475.4ms / p95 1615.2ms；`semantic.get_tree` p50 6042.4ms / p95 8855.1ms；8 站 `EXIT=0`（2 站 DNS 污染）。
+
+### 3.4 版本与 CI
+
+- 根 `v3.6`（`f1bd595`）↔ `servo-core` `v1.2.0`（`6adffca`）、`human-shell` `v1.2.0`（`fafe8f7`）、`browse-graph` `v1.2.0`（`fd18fec`）；Release notes 存档 `C:/tmp/rel-*.md`。
+- 四仓 `main...origin/main` 同步干净；`gh run list` 最近一次 CI 全 success。
+
+### 3.5 文档整理复查（2026-12-31）
+
+- 改名：`PLAN-15H.md` → `CoDriving-第一个15小时自主工作计划.md`、`PLAN-15H-2.md` → `CoDriving-第二个15小时自主工作计划.md`、`PLAN-15H-3.md` → `CoDriving-第三个15小时自主工作计划.md`、`STATUS.md` → `CoDriving-进度总览.md`、`ACCEPTANCE.md` → `CoDriving-验收对照.md`（均 `git mv`，保留历史）。
+- 新增：`CoDriving-第一个/第二个/第三个15小时自主工作总结.md`、`CoDriving-交接全案-v3.6.md`、`CoDriving-构建验收报告.md`、`CoDriving-复查评估.md`、`screenshots/`（2 张编号 PNG）。
+- 交叉引用：`README.md`、`CHANGELOG.md`、计划/总结/报告/总览/对照中的旧文件名引用全部替换（`rg "PLAN-15H|STATUS\\.md|ACCEPTANCE\\.md"` 复查仅剩历史 CHANGELOG 的旧版本记录与说明性文字）。
+
+## 4. 就绪度
+
+| 维度 | 评级 | 说明 |
+| --- | --- | --- |
+| 可交付 | ★★★★★ | 四仓 PUBLIC、Release/tag/CI 齐；总书 + 验收对照 + 探针清单 + 复现命令完整 |
+| 可复现 | ★★★★☆ | 三仓测试与端到端双平台可复跑；重编 `servoshell` 需约 1 小时且依赖 `/root/g0c/servo` 检出与本地补丁提交（target 已删） |
+| 可继续 | ★★★★★ | 追踪 issue #1/#2/#3 与 `wpt-results.md` 给出清晰的下一步；WSL/Windows 构建脚本齐备 |
+| 证据强度 | ★★★★☆ | 每条判据有测试名/日志；WPT 失败归因区分上游与本项目；无头环境下物理显示交互未验（已披露） |
+
+## 5. 后续建议
+
+1. **batch10 收尾**：等 `/root/g3/wpt-batch10.done` 出现（或 `conformance-checkers` 卡住时单独拆分），汇总 `top6-*` 行、更新 `wpt-results.md` 累计行与归因、更新 issue #3 与根文档。
+2. **WPT 剩余目录**：按 `wpt-results.md` 未跑清单继续；`webvtt/rendering` 视频用例建议单独用 `--timeout-multiplier 8` 或跳过媒体用例。
+3. **测试继续加边界**：三仓各自挑 `zenith-arbiter`（驱逐边界）、`shell-compositor`（预算/栅栏）、`graph-index`（检索边界）加 1–2 个用例，保持 fmt/clippy/test 三绿。
+4. **上游回馈（可选）**：把 fork `0004` 的 `ShadowRoot::bind_to_tree` 守卫整理成 servo/servo 的 PR 说明（上游 #43998 已 CLOSED，仅作记录）。
+5. **文档维护**：每轮 15 小时工作按「计划（四段）→ 总结（五段）→ 交接全案增量章 → 构建验收报告/复查评估增量节 → CHANGELOG → tag/Release」闭环；根目录文档保持 `CoDriving-*` 前缀平铺，截图放 `screenshots/`。
+
+## 6. 每轮复查章节
+
+### 6.1 第一轮复查（2026-12-29，根 `v3.4` / 三子仓 `v1.0.0`）
+
+- 通过项：Gate 3 B18 真实站点 5 流程全 `EXIT=0`；`key`/`press`/`screenshot` 与鼠标/滚轮/历史/表单控件动作三平台验证；S8 Linux `fcitx5` + `ibus` 通过；`chaos-suite` 5/5 PASS；三仓 CI 与 fmt/clippy 门禁落地。
+- 备注：macOS 原生拼音待对应平台（后搁置）；WPT 仅 `dom/` 全量 + `html/` 子集；wikipedia/HN 渲染错误页（网络原因）。
+- 证据：`CoDriving-第一个15小时自主工作计划.md` §8、`CoDriving-第一个15小时自主工作总结.md` §3。
+
+### 6.2 第二轮复查（2026-12-30，根 `v3.5` / 三子仓 `v1.1.0`）
+
+- 通过项：WPT `css/` 全量 86 目录 + batch5/batch6；`browse-graph` `rebuild()` −19%；四仓转公开后 CI 全 success；四仓 `docs/ARCHITECTURE.md` 与标准文件齐备。
+- 备注：`css/` 低通过率目录为 Servo 未实现规范；`/storage/` 等顶层目录未跑（第三轮补）。
+- 证据：`CoDriving-第二个15小时自主工作计划.md` §8、`CoDriving-第二个15小时自主工作总结.md` §3。
+
+### 6.3 第三轮复查（2026-12-31，根 `v3.6` / 三子仓 `v1.2.0`）
+
+- 通过项：WPT 累计 71113 / 59910（84.2%）；Shadow DOM 深树崩溃修复（fork `0004` + `0005`，`shadow-dom/` 390/390）；三仓测试 41/39/24 passed；端到端 WSL2 6 + 真实站点 5 + Windows 7 全 `EXIT=0`；磁盘清理（D: 153.6GB / C: 18.6GB）；macOS 搁置口径统一；工作区文档整理完成。
+- 备注：batch10 运行中；`0004`/`0005` 未推上游；`target-linux` 已删需重编才能再跑 WPT。
+- 证据：`CoDriving-第三个15小时自主工作计划.md` §7/§8、`CoDriving-第三个15小时自主工作总结.md` §3、`servo-core/gate3/wpt-results.md`。

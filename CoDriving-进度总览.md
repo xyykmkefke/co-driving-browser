@@ -1,9 +1,9 @@
-# 项目进度总览（截至 2026-12-29）
+# 项目进度总览（截至 2026-12-31）
 
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
-## 2026-12-30/31 本轮增量（PLAN-15H-3）
+## 2026-12-30/31 本轮增量（第三个 15 小时）
 
 - **WPT 覆盖**：batch8（61 个顶层目录）+ batch9（94 个顶层目录，其中 80 个新目录 + 14 个 js-misc/dom 合集目录单独复跑）全部跑完；累计 **71113 测试 / 59910 as expected（84.2%）**，逐目录见 [`servo-core/gate3/wpt-results.md`](servo-core/gate3/wpt-results.md)（`top4-*` / `top5-*` 行与 batch8/batch9 失败归因表）。日志镜像 `D:/capy-build/wpt-logs/`（359 文件 / 165MB）。
 - **WPT 崩溃归因**：212 条 CRASH 去重分类（181 条媒体栈 + 31 条其余），单用例 harness 复现写入 [`servo-core/gate3/wpt-crash-triage.md`](servo-core/gate3/wpt-crash-triage.md)；上游 servo/servo#43998 已 `CLOSED`（2026-04-08）。**唯一确定性真实崩溃已修复**：`shadow-dom/build-deep-detached-shadow-then-append-text.html`（999 层嵌套 shadow root）经 fork 补丁 `0004`（`ShadowRoot::bind_to_tree` `is_shadow_tree` 守卫 + `ShadowIncluding::Yes`，`attachShadow` `IsShadowTree::No`）与 `0005`（`SERVO_STYLE_THREAD_STACK_SIZE_KB` 8192 → 32768）后单用例 `EXIT=0`、`shadow-dom/` **390/390 as expected**（原 389/390 + 1 CRASH）。
@@ -24,7 +24,7 @@
 | Gate 3（`servo-core` 侧） | ✔ 通过（B1–B18：`browserd-mcp` 完整适配器、`zenith-arbiter`、`zenith-shm`（Linux 真实 `memfd` 双映射 + `rkyv` 校验）、`zenith-pool`（含 `RealContentPool` + `pool-ctl` 管理真实 Servo Content Worker；Linux/WSL2 与 Windows 强杀后均自动拉起新内容进程）、`chaos-suite` 5 场景、适配器↔Worker 池联动、语义树返回脱敏、MCP 协议兼容、SHM 帧校验与强杀轮换联动、`gate3/servo-bridge` 在 WSL2 与 Windows 上驱动真实 Servo `WebView` 端到端（`navigate`/`step_action`/`semantic.get_tree`/`wait`，含多进程内容子进程）、真实站点登录/登出/负向/第二站点/验证码接管流程（practicetestautomation.com 公开凭据登录成功、错误密码 `Your password is invalid!`、`Log out` 回登录页、demo.guru99.com 真实 form POST `Successfully Logged in...` 且 Spool 无明文密码、挑战页 Agent 会话 `-32005 Handoff-Suspended` → 人类接管手动完成验证）、WPT 核心子集 19 测试全过（全目录：`dom/nodes` 453 测试 450 通过 + 3 个 `NodeList` debug 超时，`--timeout-multiplier 4` 重跑 3 个全部通过；`dom/events` 218 测试 217 通过 + 1 个 GamepadEvent 未暴露；`html/dom` 391 测试全过、`dom/collections` + `dom/abort` + `dom/traversal` + `dom/ranges` 118 测试全过、`dom/lists` + `dom/observable` + 6 个顶层 dom 测试 62 个中 61 通过 + 1 个预期 TIMEOUT 被记为 CRASH；扩跑 `dom/events dom/nodes url console hr-time gamepad touch-events storage` 868 测试 825 通过 + 1 TIMEOUT + 36 unexpected subtest（22 个 `/storage/` Storage Buckets 未实现 + GamepadEvent 未暴露），`url`/`console`/`hr-time`/`gamepad`/`touch-events` 全过；GamepadEvent 用 `--features "bundled,harfrust,js_jit,multiprocess,gamepad"` 重编 servoshell 后复测通过）、常访问站点公开页基线 + 性能基线（navigate p50 244.1ms / p95 6079.1ms，semantic.get_tree p50 1700.0ms / p95 6471.9ms）、真实键盘事件（key/press）与截图（session.screenshot）、真实鼠标/滚轮/历史导航（click_at/hover/wheel/back/forward/reload，interaction_e2e.py 全过）、真实表单控件（type_keys/scroll_by/select，form_controls_e2e.py 全过）） | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
 | Gate 3（`human-shell` 侧） | ☑ 通过（本机可验证部分，D1–D14）：平台无关核心 + `tools/winit-smoke` 在 WSL2 Xvfb X11 与 Windows 原生窗口创建真实 winit 0.30 窗口、xdotool 键位驱动分割/关闭/命令面板、合成面 `present`/`wait_fence`；经 `browserd-mcp` 控制面驱动真实 Servo `WebView`（`navigate` Complete、13 节点、脱敏）；Agent 越域 `-32007` → `Handoff Dock` 真实 winit 浮窗（X11 窗口树可观测）→ 人类释放 → `handoff.release`（`released=true, was_suspended=true`）→ 恢复 `Human-Owned`；浮窗用 surfman widget surface + GL 自绘内容（WSL2 Xvfb `highlight_pixels=4920 total_pixels=43200`、Windows 原生 `highlight_pixels=7440 total_pixels=97200`，`APP_EXIT=0`）；S9 4 窗格 GPU 合成 pass 已在 Windows 原生 WGL（真实 GPU 驱动）实跑通过（`composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok=1161`、`APP_EXIT=0`） | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md) |
 
-## 本机可验证的测试规模（Windows + WSL2 Linux，2026-12-28）
+## 本机可验证的测试规模（Windows + WSL2 Linux，2026-12-31）
 
 | 仓库 | 测试 | Windows | Linux（WSL2 Ubuntu 24.04） |
 | --- | --- | --- | --- |

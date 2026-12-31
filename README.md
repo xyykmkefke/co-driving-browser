@@ -7,6 +7,7 @@
 
 - [立项信息](#立项信息)
 - [仓库结构](#仓库结构)
+- [文档导航](#文档导航)
 - [交付物](#交付物)
 - [快速开始](#快速开始)
 - [验收记录](#验收记录)
@@ -19,7 +20,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 项目名 | 个人人机共驾浏览器集群 |
-| 版本 | v3.5（2026-12-30；立项总书 v3.4，个人非商业） |
+| 版本 | v3.6（2026-12-31；立项总书 v3.4，个人非商业；三子仓 v1.2.0） |
 | 仓库位置 | 工作区根目录（本文件所在目录即 `co-driving-browser` 仓库根）；`servo-core/`、`human-shell/`、`browse-graph/` 为独立仓库 |
 | 状态 | Gate 0（0a/0b/0c）、Gate 1、Gate 2 第 2 项、Gate 3（三仓）通过；Gate 2 第 1 项本机可验证部分通过（**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**） |
 | 交付形态 | 四个公开 GitHub 仓库 + 总书 / 审校报告 / 验收对照 / 复现命令 |
@@ -28,24 +29,43 @@
 ## 仓库结构
 
 ```text
-co-driving-browser/          ← 本仓：立项总书、进度总览、验收对照
+co-driving-browser/          ← 本仓：立项总书、进度总览、验收对照、计划/总结/交接/报告
 ├── 00-总书/                  # 立项总书 v3.4 全文 + v3.2→v3.3 审校报告
 ├── README.md                 # 本文件
-├── STATUS.md                 # 项目进度总览（各门禁状态、测试规模、未做项）
-├── ACCEPTANCE.md             # Gate 0–3 验收对照报告（判据 → 证据映射）
-├── PLAN-15H.md               # 15 小时自主工作计划与执行结果
+├── CoDriving-交接全案-v3.6.md          # 总入口：铁律 / 架构 / 契约 / 验证 / 发布 / 验收清单 / 附录 / 每轮增量
+├── CoDriving-进度总览.md               # 项目进度总览（各门禁状态、测试规模、未做项）
+├── CoDriving-验收对照.md               # Gate 0–3 验收对照报告（判据 → 证据映射）
+├── CoDriving-构建验收报告.md           # 交付概览 / 自动化验收 / 逐条清单 / 截图 / 复现命令
+├── CoDriving-复查评估.md               # 复查结论 / 复查清单 / 实测证据 / 就绪度 / 后续建议
+├── CoDriving-第N个15小时自主工作计划.md  # 三个 15 小时轮次的计划（N = 一 / 二 / 三）
+├── CoDriving-第N个15小时自主工作总结.md  # 三个 15 小时轮次的总结
 ├── CHANGELOG.md              # 更新日志
 ├── LICENSE                   # MIT
+├── screenshots/              # 编号截图证据
+├── docs/                     # 集群架构总图与数据流
 ├── servo-core/               # 项目一：浏览器内核与控制总线（独立仓库）
 ├── human-shell/              # 项目二：原生桌面工作台与宿主外壳（独立仓库）
 └── browse-graph/             # 项目三：本地因果浏览图谱与记忆引擎（独立仓库）
 ```
 
+## 文档导航
+
+| 想知道什么 | 读这份 |
+| --- | --- |
+| 新接手，想一口气接管 | [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)（含一键接管 Master Prompt、铁律、架构、契约、附录） |
+| 现在做到哪了 | [`CoDriving-进度总览.md`](CoDriving-进度总览.md) |
+| 每条门禁判据的证据在哪 | [`CoDriving-验收对照.md`](CoDriving-验收对照.md) |
+| 交付了什么、怎么构建、怎么验 | [`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md) |
+| 独立复查结论与后续建议 | [`CoDriving-复查评估.md`](CoDriving-复查评估.md) |
+| 每轮 15 小时的计划与结果 | `CoDriving-第一个/第二个/第三个15小时自主工作计划.md` 与 `-工作总结.md` |
+| 立项依据与审校 | [`00-总书/`](00-总书/)、[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| 版本变化 | [`CHANGELOG.md`](CHANGELOG.md) |
+
 ## 交付物
 
 | 仓库 | 是什么 | 门禁状态 | 证据 |
 | --- | --- | --- | --- |
-| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 立项总书 + 进度总览 + 验收对照 | — | `00-总书/`、[STATUS.md](STATUS.md)、[ACCEPTANCE.md](ACCEPTANCE.md) |
+| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 立项总书 + 进度总览 + 验收对照 + 交接全案 | — | `00-总书/`、[`CoDriving-进度总览.md`](CoDriving-进度总览.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md) |
 | [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一 · 多进程浏览器内核与控制总线（Servo v0.9.0 fork） | Gate 0a/0b/0c、Gate 1、Gate 3（B1–B18）✔ | [`servo-core/gate3/探针清单.md`](servo-core/gate3/探针清单.md) |
 | [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二 · 零拷贝原生桌面工作台与宿主外壳 | Gate 2 第 1 项 ◑（本机可验证部分）、Gate 3 D1–D14 ✔ | [`human-shell/docs/gate3-探针清单.md`](human-shell/docs/gate3-探针清单.md) |
 | [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三 · 本地优先因果浏览图谱与开放格式记忆引擎 | Gate 2 第 2 项 ✔、Gate 3 T1–T8 ✔ | [`browse-graph/docs/gate3-探针清单.md`](browse-graph/docs/gate3-探针清单.md) |
@@ -80,7 +100,7 @@ cd servo-core/gate3/servo-bridge && python3 e2e_drive.py
 | Gate 3（`human-shell` 侧） | ☑ 通过（D1–D14，本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3（`browse-graph` 侧） | ✔ 通过（T1–T8） | `browse-graph/docs/gate3-探针清单.md` |
 
-测试规模（2026-12-29）：`servo-core` 33 passed（Windows）/ 34 passed（Linux）、`browse-graph` 21 passed、`human-shell` 34 passed；三仓 Linux CI 与 macOS CI（`human-shell`、`browse-graph`）均通过；`servo-core` macOS CI `b14-macos-servo-bridge` 全绿（补丁 + 构建 + `e2e_drive` / `key_screenshot` / `interaction` / `form_controls`）。完整明细见 [STATUS.md](STATUS.md) 与 [ACCEPTANCE.md](ACCEPTANCE.md)。
+测试规模（2026-12-31）：`servo-core` 41 passed（Linux）/ 40 passed（Windows，`zenith-shm` 1 项 `cfg(target_os = "linux")`）、`human-shell` 39 passed、`browse-graph` 24 passed；三仓 `cargo fmt --check` 0 差异 / `cargo clippy -D warnings` 0 警告（WSL2 与 Windows 原生各复跑一遍）；CI 最近一次全 success（`servo-core` `linux-tests`、`human-shell` `linux-tests`/`macos-tests`、`browse-graph` `linux-tests`/`macos-tests`）。端到端（WSL2 6 脚本 + 真实站点 5 流程 + Windows 原生 7 项）全 `EXIT=0`。完整明细见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md) 与 [`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)。
 
 ## 未做与边界
 

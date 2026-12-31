@@ -11,7 +11,7 @@
 | 0.2 | 重跑 `gate3/servo-bridge/login_flow.py`（真实站点 practicetestautomation.com 公开凭据 `student`/`Password123`） | 日志出现 `Logged In Successfully` / `logged-in-successfully`，`login_ok: True`，`LOGIN_EXIT=0` | 待 0.1 |
 | 0.3 | Windows 重编 `shell-servo-smoke.exe`（含 4 窗格 GPU 合成 pass，surfman WGL 真实驱动） | 新 exe 运行输出 `composite_pixels=480000 composite_red≈119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`gl_fences_ok>0`、`APP_EXIT=0` | 进行中（后台编译） |
 | 0.4 | macOS CI `b14-macos-servo-bridge`（run 52327698451，已用重生成的 g3b 补丁触发） | 补丁步骤通过；若构建/e2e 失败则修 workflow 并重跑 | 进行中（排队/运行） |
-| 0.5 | 把 0.2–0.4 结果写入 `servo-core/gate3/探针清单.md`、`servo-core/README.md`、`STATUS.md`、`ACCEPTANCE.md`、`human-shell/docs/gate2-探针清单.md`、`human-shell/docs/gate3-探针清单.md` 并提交推送 | 四仓 `git status` 干净、`origin/main` 同步 | 待 0.2–0.4 |
+| 0.5 | 把 0.2–0.4 结果写入 `servo-core/gate3/探针清单.md`、`servo-core/README.md`、`CoDriving-进度总览.md`、`CoDriving-验收对照.md`、`human-shell/docs/gate2-探针清单.md`、`human-shell/docs/gate3-探针清单.md` 并提交推送 | 四仓 `git status` 干净、`origin/main` 同步 | 待 0.2–0.4 |
 
 ## 1. Gate 3 真实站点流程补全（T+2h → T+5h）
 
@@ -58,7 +58,7 @@
 | 5.1 | 新增 GitHub Actions：`servo-core` Linux 测试（`cargo test`）、`human-shell` Linux 测试、`browse-graph` Linux 测试 | workflow 文件 + 一次成功 run |
 | 5.2 | `cargo fmt --check` / `cargo clippy` 清理（只修不破坏行为） | 记录结果 |
 | 5.3 | 清理临时文件与 C: 盘空间（保留证据日志，删除中间 target） | `df -h /c` 记录 |
-| 5.4 | 最终验收报告：`ACCEPTANCE.md` 更新 + 四仓提交推送 + 总结 | 四仓 `origin/main` 同步 |
+| 5.4 | 最终验收报告：`CoDriving-验收对照.md` 更新 + 四仓提交推送 + 总结 | 四仓 `origin/main` 同步 |
 
 ## 6. 任务池（有余力继续做，按优先级）
 
@@ -87,6 +87,6 @@
 | 2 WPT 与内核验证 | ✔ 2.1 扩跑 868 测试（825 通过、1 TIMEOUT、36 unexpected subtest，失败集中在 `/storage/` Storage Buckets 未实现）；2.2 GamepadEvent 根因定位（`gamepad` feature 未启用）并重编复测通过；2.3 `xpath-evaluation-detached-nodes` 为 runner 归类差异；2.4 性能基线完成 |
 | 3 human-shell Gate 2/3 | ✔ 3.1 `ibus` + `libpinyin` 通过；3.2 Windows IME 探测如实记录（无头自动化不可行）；3.3 Windows `winit-smoke` + MCP + servo-bridge 重跑通过；3.4 Windows 4 窗格 GPU 合成 pass 通过；3.5 新增 2 个状态快照测试（human-shell 26 passed） |
 | 4 browse-graph 与混沌/安全 | ✔ 4.1–4.4 全过（browse-graph 21 passed；`chaos-suite` 5/5 PASS；`mask_secrets_matrix` 新增；三仓测试复跑通过） |
-| 5 CI 与工程化 | ✔ 5.1 三仓 Linux CI 通过 + `human-shell`/`browse-graph` macOS CI 通过；5.2 fmt 整体重排 + clippy 清理（三仓 `cargo fmt --all -- --check` 0 差异、`cargo clippy --workspace --all-targets` 0 警告；servo-core 2 个公开 API `too_many_arguments` 加 `#[allow]`、human-shell `FindState::next` → `next_match`；CI 加 `cargo fmt --check`）；5.3 磁盘 C: 25.22GB / D: 55.49GB 可用；5.4 `ACCEPTANCE.md` 更新 |
+| 5 CI 与工程化 | ✔ 5.1 三仓 Linux CI 通过 + `human-shell`/`browse-graph` macOS CI 通过；5.2 fmt 整体重排 + clippy 清理（三仓 `cargo fmt --all -- --check` 0 差异、`cargo clippy --workspace --all-targets` 0 警告；servo-core 2 个公开 API `too_many_arguments` 加 `#[allow]`、human-shell `FindState::next` → `next_match`；CI 加 `cargo fmt --check`）；5.3 磁盘 C: 25.22GB / D: 55.49GB 可用；5.4 `CoDriving-验收对照.md` 更新 |
 | 6 任务池 | ✔ P1 `key`/`press` 与 `session.screenshot` 完成并三平台验证；✔ P2 8 站点基线（6 站正常 + wikipedia/HN 渲染 Servo 错误页，如实记录）、`bg-cli bench` WSL2 复跑（p50 10.813ms / p95 13.281ms PASS）、2 个状态快照测试；✔ P3 `gate3/REPRO.md` 证据索引、`human-shell`/`browse-graph` macOS CI；✔ P1 `winit-smoke` 完整 Handoff Dock + 命令面板 + 平铺键位回归（`tools/winit-smoke/regression.sh`，WSL2 Xvfb + xdotool，纯键位与 MCP 两种模式均 `REGRESSION_EXIT=0`，日志 `/tmp/winit-smoke-regression.log`） |
 | 未做/未验证 | macOS 原生拼音（无 macOS 环境）、验证码自动求解（不做，转人工接管）、全量 WPT（`dom/` 全量 + `html/` 子集/其余目录已跑，`css/` 仅代表目录） |

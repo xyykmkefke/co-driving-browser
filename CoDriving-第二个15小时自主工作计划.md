@@ -8,7 +8,7 @@
 | # | 任务 | 产出 / 验收 | 状态 |
 |---|------|-------------|------|
 | 0.1 | `html/browsers`（841 测试）+ `html/` 小目录（~430 测试）WPT 重跑（设备离线时在 155/841 中断，已用 4 进程重启） | `/root/g3/wpt-html-browsers.log`、`/root/g3/wpt-html-small.log` 出现 `Ran N tests` 汇总 | 进行中 |
-| 0.2 | 0.1 结果写入 `servo-core/gate3/探针清单.md` B16、`STATUS.md`、`ACCEPTANCE.md`、`servo-core/README.md` 并提交推送 | 根仓 + servo-core `origin/main` 同步 | 待 0.1 |
+| 0.2 | 0.1 结果写入 `servo-core/gate3/探针清单.md` B16、`CoDriving-进度总览.md`、`CoDriving-验收对照.md`、`servo-core/README.md` 并提交推送 | 根仓 + servo-core `origin/main` 同步 | 待 0.1 |
 
 ## 1. WPT 覆盖扩展（T+1h → T+7h，后台长跑 + 分段写文档）
 
@@ -60,7 +60,7 @@
 
 | # | 任务 | 产出 / 验收 |
 |---|------|-------------|
-| 5.1 | 结果写入本文件 §8、`STATUS.md`、`ACCEPTANCE.md`、`servo-core/README.md`、各仓 `CHANGELOG.md` | 文档 |
+| 5.1 | 结果写入本文件 §8、`CoDriving-进度总览.md`、`CoDriving-验收对照.md`、`servo-core/README.md`、各仓 `CHANGELOG.md` | 文档 |
 | 5.2 | 四仓提交推送 + `origin/main` 同步核对 | 四仓同步 |
 | 5.3 | WPT 日志镜像到 `D:/capy-build/wpt-logs/`，磁盘空间记录 | 空间记录 |
 
