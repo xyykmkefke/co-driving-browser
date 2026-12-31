@@ -204,3 +204,10 @@ bash C:/tmp/push-all.sh
 - **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6。
 
 发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
+
+### 第六轮增量验收（2026-12-31，用户「都做」：④ 长时稳定性 + ⑤ 收尾项）
+
+- **④ 长时稳定性**：`rss_probe.py`（80/400/1500 次导航）+ `rss_smaps.py` + `SERVO_BRIDGE_HISTORY_MAX=2` 对照 + 临时插桩（已回滚）定位为 GC 触发过懒；fork `0007` 修复后 1500 次导航 RSS 平台期 322→325 MB（HWM 325.3 MB，耗时 30.5 s 不变）；`soak.py` 120 s：80 轮 0 错误、`servo-bridge` 301736→315120 KB（max 318904 KB，GC 回落），`browserd-mcp` 7364→7404 KB。
+- **⑤ WPT / #2**：batch11 16 目录 57 测试 / 7 as expected / 2 ERROR / 48 unexpected subtest / 无 CRASH·TIMEOUT，累计 71655 / 60078（83.8%）；`triage2` 7 用例 6 as expected、仅 `dom/xpath-evaluation-detached-nodes.html` 为 `CRASH [expected TIMEOUT]`；`window-open-nourl.html` 3/3 `EXIT=0`。
+- **发布**：`servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）。
+- **详情**：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §8、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7。

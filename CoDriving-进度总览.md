@@ -3,6 +3,15 @@
 > 四个仓库：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`，均以 `main` 为唯一分支并同步 `origin/main`。
 > 本文件只记录**已实测**的状态；未验证项明确标注「待对应平台 / 待联调」。
 
+## 2026-12-31 第六轮增量（用户「都做」：④ 长时稳定性 + ⑤ 收尾项，完成）
+
+- **④ `WebView::load()` RSS 增长（定位 + 修复）**：根因不是引用泄漏——每次导航新建的 Window/Document 在会话历史淘汰时 `tear_down()`+`clear_js_runtime()` 已清干净（GC 后存活堆 1.2–4.3 MiB，`[trusted:gc]` 仅 `Document=3 Performance=3`），但 SpiderMonkey 分配触发阈值要等 GC 堆涨到 ~37 MiB 才回收（1500 次导航只触发 6 次 GC，每次 RSS 回落 ~44 MiB），旧文档在两次 GC 之间累积。fork 补丁 `0007-gate3-script-gc-after-pipeline-exit.patch`：`ScriptThread::handle_exit_pipeline_msg` 收尾处 `JSGC_BYTES > 8 MiB` 就 `JS_GC(cx, GCReason::API)`；已接入 WSL/Windows fork、`servo-core` 三处 CI 补丁链、`human-shell/release.yml`、`fork/README.md`（12 个补丁）。`servo-bridge` 新增 `SERVO_BRIDGE_HISTORY_MAX` 环境变量。
+- **④ 复测**：`rss_probe.py PROBE_N=1500`：RSS 在 ~105 次导航到 322 MB 平台期、1500 次 325.0 MB（HWM 325.3 MB，修复前锯齿 331↔383 MB、HWM 385 MB），耗时 30.5 s 不变；`soak.py` 120 s：80 轮 0 错误、`browserd-mcp` 7364→7404 KB、`servo-bridge` 301736→315120 KB（max 318904 KB，第 ~64 轮 GC 回落；修复前 69 轮 308760→329620 KB 线性）。
+- **⑤ `servo-core` #2 复核**：`wpt-run.sh triage2`（7 用例）6 as expected，仅 `dom/xpath-evaluation-detached-nodes.html` 为 `CRASH [expected TIMEOUT]`（runner 归类差异）；`contentType.window.js` 不再挂起、`window-open-nourl.html` 单独复跑 3/3 `EXIT=0`、`select-appearance-button-after-option`/`interestfor-plain-inline-element.tentative`/`NodeList-…indexOf-{1,2,3}` 均通过。
+- **⑤ WPT batch11**：剩余 16 个顶层目录 57 测试 / 7 as expected / 2 ERROR（serviceworker idlharness）/ 48 unexpected subtest / 无 CRASH·TIMEOUT；累计 **71655 测试、60078 as expected（83.8%）**。
+- 发布：`servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）。
+- 详情：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §8、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7、`servo-core/gate3/探针清单.md`、`servo-core/gate3/wpt-results.md`、`servo-core/gate3/wpt-crash-triage.md`。
+
 ## 2026-12-31 第五轮增量（自主推进，完成）
 
 - **日常入口 embedder controls**：7 种 `EmbedderControl`（`<select>` 单选/多选、`<input type=color>`、`<input type=file>`、`alert`/`confirm`/`prompt`、`<img alt>` tooltip）经 `App::overlay` 自绘叠加层 + `shell-widgets` 状态机接管（日志 `select open/submit`、`color picker open/submit`、`file picker open/submit`、`dialog open/confirm/dismiss`、`tooltip show/hide`）；IME 预编辑 `[preedit]` 浮层；overlay 激活时 `set_ime_allowed(false)` + `Ime::Commit` 兜底（修 Windows 拼音输入法吞 Enter / 组合字母）；Servo fork `0006` 修 `<select>` focus 即隐藏（`!= "blur"` → `== "blur"`，已加入 `servo-core` CI 补丁链与 `fork/README.md`）。

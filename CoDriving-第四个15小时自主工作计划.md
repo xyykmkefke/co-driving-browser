@@ -149,3 +149,14 @@
 - 提交：`human-shell` `3eab9ca`（tag `v1.3.2`）、`servo-core` `ac59fd1`；均 `main...origin/main`。
 
 发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
+
+## 8. 追加（2026-12-31，用户「都做」：④ 长时稳定性 + ⑤ 收尾项）
+
+| 项 | 状态 | 产出 |
+| --- | --- | --- |
+| ④ `WebView::load()` RSS 增长定位 | 完成 | `rss_probe.py`（直连 bridge，80/400/1500 次导航采样 RSS/线程/smaps）+ `rss_smaps.py`；`SERVO_BRIDGE_HISTORY_MAX=2` 对照排除「会话历史保留旧文档」上限效应；临时插桩（已回滚）确认 `handle_exit_pipeline_msg` 的 `tear_down()`+`clear_js_runtime()` 已清干净、GC 后存活堆仅 1.2–4.3 MiB、GC 在 1500 次导航里只触发 6 次（GC 堆涨到 ~37 MiB 才回收，每次 GC RSS 回落 ~44 MiB）→ 根因是 SpiderMonkey 分配触发阈值太懒，不是引用泄漏 |
+| ④ 修复 | 完成 | fork 补丁 `0007-gate3-script-gc-after-pipeline-exit.patch`：`ScriptThread::handle_exit_pipeline_msg` 收尾处 `JSGC_BYTES > 8 MiB` 就 `JS_GC(cx, GCReason::API)`；WSL `/root/g0c/servo` + Windows `D:/capy-build/g0-fork/servo` + `servo-core/fork/` 存档 + 三处 CI 补丁链（`wpt-smoke.yml`、`b14-macos-servo-bridge.yml`、`fork/build-servoshell-linux.sh`）+ `human-shell/release.yml`；`fork/README.md` 12 个补丁；`servo-bridge` 新增 `SERVO_BRIDGE_HISTORY_MAX` 环境变量（诊断/调优） |
+| ④ 复测 | 完成 | `rss_probe.py PROBE_N=1500`：RSS 在 ~105 次导航到 322 MB 平台期、1500 次 325.0 MB（HWM 325.3 MB），耗时 30.5 s 与修复前一致；`soak.py` 120 s：80 轮 0 错误、`browserd-mcp` 7364→7404 KB、`servo-bridge` 301736→315120 KB（max 318904 KB，第 ~64 轮 GC 回落 318652→312224 KB）；修复前 69 轮 308760→329620 KB（max 329892 KB）线性无回落 |
+| ⑤ `servo-core` #2 非媒体 CRASH 复核 | 完成 | `wpt-run.sh triage2`（7 用例）：6 as expected、仅 `dom/xpath-evaluation-detached-nodes.html` 为 `CRASH [expected TIMEOUT]`（runner 归类差异）；`contentType.window.js` 不再挂起、`window-open-nourl.html` 无 SIGSEGV 且单独复跑 3/3 `EXIT=0`、`select-appearance-button-after-option`/`interestfor-plain-inline-element.tentative`/`NodeList-…indexOf-{1,2,3}` 均通过；结论入 `wpt-crash-triage.md` |
+| ⑤ WPT 剩余子目录 | 完成 | batch11（16 个剩余顶层目录，`web-extensions/` 无测试）：57 测试 / 7 as expected / 2 ERROR（serviceworker idlharness）/ 48 unexpected subtest / 无 CRASH·TIMEOUT；累计 71655 测试、60078 as expected（83.8%）；`wpt-results.md`/`探针清单.md` 更新 |
+| 发布 | 完成 | `servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）并上传 Release |

@@ -224,3 +224,12 @@ D:\capy-build\servo-target\debug\shell-servo-smoke.exe
 - 证据：`human-shell/docs/DAILY_DRIVER.md` §4.9、[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6。
 
 发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
+
+## 2026-12-31 第六轮增量（用户「都做」：④ 长时稳定性 + ⑤ 收尾项）
+
+- ④ RSS 增长定位：`rss_probe.py` 默认 80 次导航 +≈300 KB/次（`smaps`：`[anon:js-gc-heap]` +13004 KB、匿名堆 +9628 KB），`SERVO_BRIDGE_HISTORY_MAX=2` 仍 +≈305 KB/次；插桩显示 GC 后存活堆 1.2–4.3 MiB、1500 次导航仅 6 次 GC（GC 堆 ~37 MiB 才回收，每次 RSS 回落 ~44 MiB）→ 非泄漏，GC 触发过懒。
+- ④ 修复：fork `0007-gate3-script-gc-after-pipeline-exit.patch`（`handle_exit_pipeline_msg` 收尾 `JSGC_BYTES > 8 MiB` → `JS_GC(cx, GCReason::API)`），WSL/Windows fork + `servo-core` 三处 CI 补丁链 + `human-shell/release.yml` + `fork/README.md`（12 个补丁）；`servo-bridge` 新增 `SERVO_BRIDGE_HISTORY_MAX`。
+- ④ 复测：`rss_probe.py PROBE_N=1500` 平台期 322→325.0 MB（HWM 325.3 MB，30.5 s）；`soak.py` 120 s 80 轮 0 错误、`servo-bridge` 301736→315120 KB（max 318904 KB，GC 回落 318652→312224 KB；修复前 69 轮 308760→329620 KB）。
+- ⑤ `servo-core` #2：`triage2` 7 用例 6 as expected、1 `CRASH [expected TIMEOUT]`（`dom/xpath-evaluation-detached-nodes.html`）；`contentType.window.js`、`select-appearance-button-after-option.html`、`interestfor-plain-inline-element.tentative.html`、`NodeList-…indexOf-{1,2,3}.html` 均按预期通过；`window-open-nourl.html` 单独复跑 3/3 `EXIT=0`。
+- ⑤ WPT batch11：16 个剩余顶层目录 57 测试 / 7 as expected / 2 ERROR / 48 unexpected subtest / 无 CRASH·TIMEOUT；累计 71655 测试、60078 as expected（83.8%）；日志镜像 `D:/capy-build/wpt-logs/`。
+- 证据：`servo-core/gate3/探针清单.md`、`servo-core/gate3/wpt-results.md`、`servo-core/gate3/wpt-crash-triage.md`、`servo-core/fork/README.md`、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7。

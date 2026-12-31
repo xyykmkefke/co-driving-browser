@@ -116,3 +116,28 @@
 本轮把「日常入口补全 + 图谱联动 + 发布工程收尾」按计划一次推进完成并实测：`human-shell` `3eab9ca`（tag `v1.3.2`）、`servo-core` `ac59fd1`；WSL2 回归普通 + MCP（含图谱）`LAUNCH_REGRESSION_EXIT=0`、单测 5 passed、`cargo fmt` 0 差异；Windows 原生 `shell-launch.exe` 重建后 `win-input-test.ps1` 全流程 `exit=0`、`example.com`/红蓝两窗格/空闲 CPU 复测通过。
 
 发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
+
+## 7. 追加（2026-12-31，用户「都做」：④ 长时稳定性 + ⑤ 收尾项）
+
+### 7.1 完成情况
+
+④ 把上一轮留下的 `WebView::load()` 每轮导航 ~250–305 KB 的 RSS 增长定位并修掉：不是引用泄漏，而是 Servo 的共享 JS runtime 里 SpiderMonkey GC 分配触发阈值太大（GC 堆涨到 ~37 MiB 才回收一次，存活堆仅 1.2–4.3 MiB），旧文档/脚本对象在两次 GC 之间累积；fork 补丁 `0007` 在管线退出收尾按 `JSGC_BYTES > 8 MiB` 主动 `JS_GC`，1500 次导航 RSS 平台期 322→325 MB（修复前锯齿 331↔383 MB、HWM 385 MB），120 s soak 平稳回落。⑤ 复核 `servo-core` #2 非媒体 CRASH（挂起/flaky 候选在 harness 下全部按预期通过，仅剩 WPT 元数据预期 TIMEOUT 的 runner 归类差异）并跑完最后 16 个顶层 WPT 目录（batch11，57 测试 / 7 as expected，累计 71655 / 60078 = 83.8%）。
+
+### 7.2 关键改动
+
+- **fork `0007`**：`components/script/event_loop/script_thread.rs` 的 `ScriptThread::handle_exit_pipeline_msg` 收尾处新增 `const PIPELINE_EXIT_GC_THRESHOLD_BYTES: u32 = 8 * 1024 * 1024;`，读 `JS_GetGCParameter(cx.raw_cx(), JSGC_BYTES)`，超过阈值就 `JS_GC(cx, GCReason::API)`（与 `internals.gc()` / `TriggerGarbageCollection` 同一调用）；补丁 `servo-core/fork/0007-gate3-script-gc-after-pipeline-exit.patch`，WSL/Windows 两处 fork、`servo-core` CI 补丁链（`wpt-smoke.yml`、`b14-macos-servo-bridge.yml`、`fork/build-servoshell-linux.sh`）与 `human-shell/release.yml` 均已接入，`fork/README.md` 12 个补丁。
+- **`servo-bridge`**：`SERVO_BRIDGE_HISTORY_MAX` 环境变量覆盖 `prefs.session_history_max_length`（默认 20，日志 `[servo-bridge] session_history_max_length=N`），用于诊断与按内存预算调优。
+- **文档**：`servo-core/gate3/探针清单.md`（RSS 定位与修复记录 + batch11/#2 复核）、`wpt-results.md`（batch11 逐目录 + triage2/nourl 行 + 累计 71655/60078）、`wpt-crash-triage.md`（非媒体 CRASH 复核表）、`fork/README.md`。
+
+### 7.3 验证记录
+
+- `rss_probe.py`：默认 prefs 下 80 次导航线性 +≈300 KB/次、`smaps` 增量集中 `[anon:js-gc-heap]` +13004 KB 与匿名堆 +9628 KB；`SERVO_BRIDGE_HISTORY_MAX=2` 仍 +≈305 KB/次（400 次 299→355 MB）；插桩版 1500 次导航只触发 6 次 GC（`EAGER_ALLOC_TRIGGER`，`bytes=38567936→1228800`，chunks 41→8），`[trusted:gc]` 仅 `Document=3 Performance=3`。
+- 修复后：`rss_probe.py PROBE_N=1500`（30.5 s）RSS 322 MB（nav ~105）→ 325.0 MB（nav 1500）、HWM 325.3 MB；`soak.py` 120 s：80 轮 0 错误、18 节点稳定、`browserd-mcp` RSS 7364→7404 KB、`servo-bridge` 301736→315120 KB（max 318904 KB，GC 回落 318652→312224 KB）。
+- WPT：`batch11` `Ran 57 tests finished in 35.0 seconds`（7 as expected、2 ERROR、48 unexpected subtest、无 CRASH/TIMEOUT）；`triage2` `Ran 7 tests finished in 205.5 seconds`（6 as expected、1 CRASH [expected TIMEOUT]）；`window-open-nourl.html` 单独复跑 3/3 `EXIT=0`；WPT 日志镜像 `D:/capy-build/wpt-logs/`。
+- 提交：`servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）。
+
+### 7.4 未完成与风险
+
+- `0007` 只覆盖「管线退出时」的主动 GC：单页长时间跑 JS 分配仍按 SpiderMonkey 自身阈值回收；GC 阈值 8 MiB 是按本机工作量（简单页面 ~250 KB/次导航）选的，重页面会更频繁触发（每次 GC 开销与堆大小成正比，1500 次导航总耗时未变）。
+- `session_history_max_length` 默认仍为 20（约 10 MB bfcache 保留），需要更低内存可用 `SERVO_BRIDGE_HISTORY_MAX`。
+- macOS 仍搁置；WPT 未实现 API（batch11 的 Background Fetch / Content Index / Payment Request 等）属 Servo 上游范围。

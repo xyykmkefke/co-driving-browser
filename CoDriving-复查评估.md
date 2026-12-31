@@ -145,3 +145,9 @@
 - 证据：[`CoDriving-第四个15小时自主工作计划.md`](CoDriving-第四个15小时自主工作计划.md) §7、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §6、`human-shell/docs/DAILY_DRIVER.md` §4.9、`human-shell/tools/shell-launch/README.md`。
 
 发布：`human-shell` tag `v1.3.2`（重打到 `254f7d2`）`release.yml` run `52984885609` **success**（`build-linux-shell-launch` 15m11s：Linux `human-shell-x86_64-unknown-linux-gnu.tar.gz` 50781483 B、Windows `human-shell-x86_64-pc-windows-msvc.zip` 489887 B、`SHA256SUMS.txt`）；经 API 上传 `shell-launch.exe`（188578304 B，SHA256 `C12C5B72…ACAB4`，asset id 978712937）并验证下载（exe HTTP 206 `MZ`、tar.gz SHA256 与 `SHA256SUMS.txt` 一致）；根仓 `v3.7.2`（`f6e16d7`）tag 与 Release 已建。首次 tag 触发 run `52982734327` 在 `cargo build` 失败——servo 克隆在 human-shell 工作区内被 cargo 当作本仓 workspace 成员、继承 `workspace.package` 缺 `rust-version`；改为克隆到 `$RUNNER_TEMP/servo-build`（`254f7d2`）后复跑成功。
+
+### 6.6 第六轮复查（2026-12-31，`human-shell` `v1.3.3` / 根仓 `v3.7.3`）
+
+- 通过项：RSS 增长定位（非泄漏、GC 触发过懒）+ fork `0007` 修复（`handle_exit_pipeline_msg` 按 `JSGC_BYTES > 8 MiB` 触发 `JS_GC`），WSL/Windows fork 与 `servo-core`/`human-shell` CI 补丁链同步；`rss_probe.py PROBE_N=1500` 平台期 322→325 MB（修复前 331↔383 MB 锯齿、HWM 385 MB）；`soak.py` 120 s 80 轮 0 错误且 GC 回落；`servo-core` #2 复核（7 用例 6 as expected，仅 expected-TIMEOUT 归类差异；`window-open-nourl` 3/3 通过）；WPT batch11 57 测试 / 7 as expected，累计 71655 / 60078（83.8%）。
+- 备注：`0007` 只在管线退出时主动 GC；macOS 仍搁置；未实现 API（batch11 各目录）属 Servo 上游范围。
+- 证据：`servo-core/gate3/探针清单.md`（RSS 定位与修复段）、`servo-core/gate3/wpt-results.md`（batch11 / triage2 / nourl 行）、`servo-core/gate3/wpt-crash-triage.md`（非媒体 CRASH 复核）、`servo-core/fork/README.md`（12 个补丁）、[`CoDriving-第四个15小时自主工作总结.md`](CoDriving-第四个15小时自主工作总结.md) §7。
