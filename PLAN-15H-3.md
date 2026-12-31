@@ -109,7 +109,7 @@
 | §4.3 基线 | 完成 | `navigate` p50 475.4 / p95 1615.2；`semantic.get_tree` p50 6042.4 / p95 8855.1；8 站 `EXIT=0`（wikipedia/HN DNS 污染） |
 | §4.4 human-shell smoke | 完成 | `winit-smoke` 键位 + MCP `REGRESSION_EXIT=0`；`shell-servo-smoke` `gl_fences_ok=6300 EXIT=0` |
 | §4.5 Windows e2e | 完成 | 7 项全 `EXIT=0`（`C:/tmp/win-e2e-sec45.log`） |
-| §4.6 日志镜像 | 完成 | 359 文件 / 165MB（D: 曾满载，清理 `D:/capy-build/servo-target/debug/build` 10GB 后恢复 10.7GB 可用） |
+| §4.6 日志镜像 | 完成 | 359 文件 / 165MB（D: 曾满载；收尾清理：删 `D:/capy-build/servo-target/debug/build` 10GB、WSL `/root/g0c/target-linux` 89GB 与三仓 target（保留 `/root/g3/bin/{servoshell,servo-bridge,browserd-mcp,bg-cli}`）、`C:/tmp` 旧 target 与 fork 检出约 2GB；vhdx 已稀疏化，D: 可用 153.6GB、C: 可用 18.6GB） |
 | §5.1 四仓 CHANGELOG | 完成 | 根 + 三子仓 Unreleased 更新 |
 | §5.2 Release | 完成 | 根 `v3.6`、三仓 `v1.2.0` |
 | §5.3 STATUS/ACCEPTANCE/PLAN | 完成 | 本轮增量段 + 完成情况表 |
