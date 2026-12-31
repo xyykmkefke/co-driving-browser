@@ -39,7 +39,7 @@
 | R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
 | R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
 | R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
-| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`6f9191a`、`human-shell`@`ea0a512`、`browse-graph`@`a1439a8`）；tag 与 Release 三对一致；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓新增 `coverage.yml`（`cargo llvm-cov`）与 `release.yml`（`v*` 构建二进制挂 Release） |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`18a9d8b`、`human-shell`@`ca3de0c`、`browse-graph`@`196b268`、根 `880b0ae`）；tag 与 Release 四对一致（`v3.4/v3.5/v3.6/v3.7` ↔ `v1.0.0/v1.1.0/v1.2.0/v1.3.0`）；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓 `coverage.yml`（行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70）与 `release.yml`（`v1.3.0` tag 构建并上传 7 个二进制资产）均 success |
 | R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 381 文件/166MB）；Windows target 均在 D: |
 | R12 | 工作区结构与文档链接 | ✔ 通过 | `Human-AI Co-Driving Browser 工作区/`：`CoDriving-*.md` + `screenshots/` 平铺在工作区根（编辑位置），根仓内保留跟踪副本（GitHub 可见、有历史，`sync-docs.sh` 同步）；`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个仓同级（PdfDecomp 式布局）；两份文档链接校验 0 失效（§3.6） |
 | R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |

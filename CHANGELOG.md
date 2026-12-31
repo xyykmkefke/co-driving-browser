@@ -18,6 +18,7 @@
 
 - 三仓新增 `coverage.yml`：首次 dispatch 均 success，行覆盖 `servo-core` 72.6%（2667/3674）、`human-shell` 96.1%（2751/2864）、`browse-graph` 72.8%（1982/2721）；加门槛 `--fail-under-lines 70/90/70` 后复跑 success（`servo-core` run 52900935715、`human-shell` run 52900973523、`browse-graph` run 52901009695）。
 - 三仓新增 `release.yml`：dispatch 验证 build job —— `servo-core` run 52900597656 success（Linux/Windows/macOS 三平台 `browserd-mcp`/`pool-ctl`/`chaos-suite`/`mock-worker`）、`browse-graph` run 52900618136 success（三平台 `bg-cli`/`browse-graphd`）、`human-shell` run 52900607489 success（Windows `winit-smoke.exe`）；非 tag 时 release job skipped。
+- **tag 触发的 Release（`v1.3.0`）**：三仓 `release.yml` 全部 success 并上传资产 —— `servo-core` run 52909377676（Linux tar.gz / Windows zip / macOS tar.gz）、`human-shell` run 52909388834（Windows zip，含 `winit-smoke.exe`）、`browse-graph` run 52909399431（Linux tar.gz / Windows zip / macOS tar.gz）；根仓 `v3.7`（`880b0ae`）tag 与 Release 已创建。
 
 ### Tests
 

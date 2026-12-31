@@ -60,6 +60,7 @@
 - 三仓 `coverage.yml`（`cargo llvm-cov --workspace --locked --lcov --output-path lcov.info`）：首次 dispatch 均 **success**；按 lcov 统计行覆盖：`servo-core` 2667/3674 = **72.6%**、`human-shell` 2751/2864 = **96.1%**、`browse-graph` 1982/2721 = **72.8%**；随后加门槛 `--fail-under-lines 70/90/70` 并复跑 success（`servo-core` run 52900935715、`human-shell` run 52900973523、`browse-graph` run 52901009695）。
 - 三仓 `release.yml`（dispatch，非 tag 只跑 build job、release job skipped）：`servo-core` run 52900597656 **success**（Linux/Windows/macOS 三平台构建 `browserd-mcp`/`pool-ctl`/`chaos-suite`/`mock-worker` 并打包）、`browse-graph` run 52900618136 **success**（三平台 `bg-cli`/`browse-graphd` 打包）、`human-shell` run 52900607489 **success**（Windows 构建 `winit-smoke.exe` 并打包）。
 - 既有 CI：`servo-core` `linux-tests`（52900367627）/`windows-tests`（52900367547）success；`human-shell` `audit`（52900406341）success。
+- **tag 触发的 Release（`v1.3.0`）**：三仓 `release.yml` 在 tag push 上全部 **success** 并自动上传资产 —— `servo-core` run 52909377676（`servo-core-x86_64-unknown-linux-gnu.tar.gz`、`servo-core-x86_64-pc-windows-msvc.zip`、`servo-core-aarch64-apple-darwin.tar.gz`）、`human-shell` run 52909388834（`human-shell-x86_64-pc-windows-msvc.zip`，含 `winit-smoke.exe`）、`browse-graph` run 52909399431（`browse-graph-x86_64-unknown-linux-gnu.tar.gz`、`browse-graph-x86_64-pc-windows-msvc.zip`、`browse-graph-aarch64-apple-darwin.tar.gz`）；三仓 Release notes 已替换为策划文案（`C:/tmp/rel-*-130.md`）；根仓 `v3.7` tag（`880b0ae`）与 Release 已创建（`C:/tmp/rel-root-37.md`）。
 
 ## 4. 未完成与风险
 
@@ -71,4 +72,4 @@
 
 ## 5. 结论
 
-本轮把计划里所有项落地并实测：`shell-launch` M1–M4（真实窗口 + 地址栏/查找/命令面板 + 平铺/工作区往返 + Handoff Dock 接管闭环，`regression.sh` `LAUNCH_REGRESSION_EXIT=0`）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线 + RSS 归因（仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径）。剩余：`shell-launch` M5 Windows 原生验证（需 Windows 侧重新准备 servo 源码；本轮因 WSL↔NTFS 复制过慢未完成）、tag 上验证 Release 附件上传（本轮随后完成，见 §3）。
+本轮把计划里所有项落地并实测：`shell-launch` M1–M4（真实窗口 + 地址栏/查找/命令面板 + 平铺/工作区往返 + Handoff Dock 接管闭环，`regression.sh` `LAUNCH_REGRESSION_EXIT=0`）、`servo-bridge` `navigate` 等待策略修复（慢站不再提前返回 / 超时返回可重试状态 / 下一站不再回填上一页标题与语义树）、预编译二进制（三仓 `release.yml`）、覆盖率门槛（实测 72.6% / 96.1% / 72.8%，门槛 70/90/70）与长时稳定性基线 + RSS 归因（仅 semantic 0 增长、每轮 navigate ≈305KB/轮 → Servo `WebView::load()` 重载路径）。剩余：`shell-launch` M5 Windows 原生验证（需 Windows 侧重新准备 servo 源码；本轮因 WSL↔NTFS 复制过慢未完成）。tag Release 附件上传已验证完成（三仓 `v1.3.0` 共 7 个资产 + 根 `v3.7` Release）。

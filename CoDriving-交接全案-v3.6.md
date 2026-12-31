@@ -245,7 +245,7 @@ cp /root/g0c/target-linux/debug/servoshell /root/g3/bin/servoshell
 | 第一个 15 小时 | 2026-12-29 | `v3.4`（`d9e5a51`） | `v1.0.0`（`3a8e2fe`） | `v1.0.0`（`79ad637`） | `v1.0.0`（`c05d8b3`） |
 | 第二个 15 小时 | 2026-12-30 | `v3.5`（`4d4cb16`） | `v1.1.0`（`77d2035`） | `v1.1.0`（`5547a6f`） | `v1.1.0`（`24107d2`） |
 | 第三个 15 小时 | 2026-12-31 | `v3.6`（`f1bd595`） | `v1.2.0`（`6adffca`） | `v1.2.0`（`fafe8f7`） | `v1.2.0`（`fd18fec`） |
-| 第四个 15 小时 | 2026-12-31 | `v3.7`（`待打 tag`） | `v1.3.0`（`18a9d8b`） | `v1.3.0`（`ca3de0c`） | `v1.3.0`（`196b268`） |
+| 第四个 15 小时 | 2026-12-31 | `v3.7`（`880b0ae`） | `v1.3.0`（`18a9d8b`） | `v1.3.0`（`ca3de0c`） | `v1.3.0`（`196b268`） |
 
 - Release notes 存档：`C:/tmp/rel-root-36.md`、`rel-servo-120.md`、`rel-hs-120.md`、`rel-bg-120.md`；查看 `gh release list -R xyykmkefke/<repo>`。
 - 四仓 **PUBLIC**（2026-12-30 转公开，公开前已扫描确认工作区与历史无真实密钥/凭据）；历史提交身份改写为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
