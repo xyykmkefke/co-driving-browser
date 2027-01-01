@@ -133,6 +133,8 @@
 
 - `rss_probe.py`：默认 prefs 下 80 次导航线性 +≈300 KB/次、`smaps` 增量集中 `[anon:js-gc-heap]` +13004 KB 与匿名堆 +9628 KB；`SERVO_BRIDGE_HISTORY_MAX=2` 仍 +≈305 KB/次（400 次 299→355 MB）；插桩版 1500 次导航只触发 6 次 GC（`EAGER_ALLOC_TRIGGER`，`bytes=38567936→1228800`，chunks 41→8），`[trusted:gc]` 仅 `Document=3 Performance=3`。
 - 修复后：`rss_probe.py PROBE_N=1500`（30.5 s）RSS 322 MB（nav ~105）→ 325.0 MB（nav 1500）、HWM 325.3 MB；`soak.py` 120 s：80 轮 0 错误、18 节点稳定、`browserd-mcp` RSS 7364→7404 KB、`servo-bridge` 301736→315120 KB（max 318904 KB，GC 回落 318652→312224 KB）。
+- 加长 soak（2027-01-01，`SOAK_SECONDS=300`，同一 `0007` bridge）：300.8 s / 190 轮 / 0 错误 / 18 节点稳定；`browserd-mcp` RSS 7336→6832 KB（max 7420 KB），`servo-bridge` RSS 300864→287164 KB（max 319432 KB）：第 ~86 轮 GC 后回落到 286.7 MB，随后 104 轮（86→190）只涨 4.5 MB（≈43 KB/轮），对比修复前 ≈305 KB/轮（同区间会涨 ~30 MB）。
+- WSL 本地工具二进制已用含 `0007` 的 fork 重编：`/root/g0c/target-linux/debug/shell-launch`（368118024 B）、`/root/g3/bin/servoshell`（515122824 B，旧版备份 `/root/g3/bin/servoshell.pre-0007`；重编后 `deprecation-reporting` + `intervention-reporting` + `timing-entrytypes-registry` 7/7 as expected，`EXIT=0`）。
 - WPT：`batch11` `Ran 57 tests finished in 35.0 seconds`（7 as expected、2 ERROR、48 unexpected subtest、无 CRASH/TIMEOUT）；`triage2` `Ran 7 tests finished in 205.5 seconds`（6 as expected、1 CRASH [expected TIMEOUT]）；`window-open-nourl.html` 单独复跑 3/3 `EXIT=0`；WPT 日志镜像 `D:/capy-build/wpt-logs/`。
 - 提交：`servo-core` `950f076`、`human-shell` `d2ffbaa`（tag `v1.3.3`）、根仓 tag `v3.7.3`；Windows `shell-launch.exe` 用含 `0007` 的 fork 重建（188569600 B，SHA256 `16ab906ab1aedb2b50bcf50a2617a8ecf616902001ab0b731bfeec3896e09546`）。
 
