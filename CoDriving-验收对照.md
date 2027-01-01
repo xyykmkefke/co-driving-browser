@@ -1,6 +1,6 @@
 # Gate 0–3 验收对照报告
 
-> 日期：2026-12-28（最近更新 2026-12-31）　｜　范围：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`
+> 日期：2026-12-28（最近更新 2027-01-01）　｜　范围：根仓 `co-driving-browser` + `servo-core` + `human-shell` + `browse-graph`
 > 规则：只记录**已实测**证据；每条判据区分「本机已验证」与「外部环境待验」。本机环境：Windows x86_64 + WSL2 Ubuntu 24.04（`Ubuntu2Test`，Xvfb + llvmpipe 软件 GL）。
 
 ## 1. 门禁总览
@@ -12,7 +12,7 @@
 | Gate 0c（沙箱与 250ms 热轮换） | ✔ 通过 | [`servo-core/gate0c/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate0c/探针清单.md) §8/§9/§10（C0、C1a/C1b、C2、C3a/C3、C4a/C4） | WSL2 Linux + macOS 26 arm64 CI（C2） |
 | Gate 1（ACL / 写三元组 / SessionPolicy / 脱敏 / Spool） | ✔ 通过 | [`servo-core/gate1/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate1/探针清单.md)（G1–G5，含 fork 原生 `SetTrustedInputValue`） | Windows + fork |
 | Gate 2 第 2 项（`browse-graph` 检索与 MCP） | ✔ 通过 | [`browse-graph/docs/gate2-探针清单.md`](https://github.com/xyykmkefke/browse-graph/blob/main/docs/gate2-探针清单.md)（H1–H6；p50 9.184ms / p95 10.549ms） | Windows + WSL2 |
-| Gate 2 第 1 项（`human-shell` OSR 壳层与输入法） | ◑ 进行中（S1–S7、S9 本机可验证部分通过，含 Windows 原生 WGL 4 窗格 GPU 合成 pass；S8 Linux `fcitx5` 部分通过，macOS 原生拼音待对应平台） | [`human-shell/docs/gate2-探针清单.md`](https://github.com/xyykmkefke/human-shell/blob/main/docs/gate2-探针清单.md)（S1–S9） | Windows + WSL2 Xvfb |
+| Gate 2 第 1 项（`human-shell` OSR 壳层与输入法） | ◑ 本机可验证部分通过（S1–S7、S9 含 Windows 原生 WGL 4 窗格 GPU 合成 pass；S8 Linux `fcitx5` + `ibus` 均通过；macOS 原生拼音已搁置，不再作为验收项） | [`human-shell/docs/gate2-探针清单.md`](https://github.com/xyykmkefke/human-shell/blob/main/docs/gate2-探针清单.md)（S1–S9） | Windows + WSL2 Xvfb |
 | Gate 3（`servo-core` 侧） | ✔ 通过 | [`servo-core/gate3/探针清单.md`](https://github.com/xyykmkefke/servo-core/blob/main/gate3/探针清单.md)（B1–B17） | Windows + WSL2 |
 | Gate 3（`human-shell` 侧） | ☑ 通过（本机可验证部分，D1–D14） | [`human-shell/docs/gate3-探针清单.md`](https://github.com/xyykmkefke/human-shell/blob/main/docs/gate3-探针清单.md)（D1–D14） | Windows + WSL2 Xvfb |
 | Gate 3（`browse-graph` 侧） | ✔ 通过 | [`browse-graph/docs/gate3-探针清单.md`](https://github.com/xyykmkefke/browse-graph/blob/main/docs/gate3-探针清单.md)（T1–T8） | Windows + WSL2 |
@@ -28,7 +28,7 @@
 | S5 | `<select>` 下拉浮层 | `shell-widgets`：`select_popup_navigation` | ☑ 本机已验证 |
 | S6 | 逐 `WebView` 帧调度器（60/20/0 fps） | `shell-app`：`frame_scheduler_tiered_refresh` | ☑ 本机已验证 |
 | S7 | OS Keychain 来源绑定填充 | `shell-app`：`keychain_origin_binding` | ☑ 本机已验证 |
-| S8 | macOS 原生拼音 / Linux `fcitx5`/`ibus` 输入法矩阵 | WSL2 Xvfb + `fcitx5 5.1.7` + `pinyin` + winit XIM：`tools/winit-smoke` `WINIT_SMOKE_IME=1` 实跑 `ime preedit="" cursor=None` → `ime commit="你好"`，`ime summary preedit_count=1 commit_count=1 last_commit="你好"`，候选窗 `Fcitx5 Input Window 367x58+100+110` 与 `set_ime_cursor_area((100,100),(2,20))` 一致（x=100、y=110），`APP_EXIT=0`；WSL2 Xvfb + `ibus 1.5.29` + `ibus-libpinyin 1.15.7` + winit XIM：preedit 序列 `年→你→你和→你哈→你好` → `ime commit="你好"`，`ime summary preedit_count=7 commit_count=1 last_commit="你好"`，候选窗 `ibus-ui-gtk3 359x64+100+100` 位于光标区域原点（x=100、y=100），`APP_EXIT=0`；macOS 原生拼音无 macOS 环境 | ◑ Linux `fcitx5` + `ibus` 部分通过；macOS 原生拼音待验 |
+| S8 | Linux `fcitx5`/`ibus` 输入法矩阵（macOS 原生拼音已搁置） | WSL2 Xvfb + `fcitx5 5.1.7` + `pinyin` + winit XIM：`tools/winit-smoke` `WINIT_SMOKE_IME=1` 实跑 `ime preedit="" cursor=None` → `ime commit="你好"`，`ime summary preedit_count=1 commit_count=1 last_commit="你好"`，候选窗 `Fcitx5 Input Window 367x58+100+110` 与 `set_ime_cursor_area((100,100),(2,20))` 一致（x=100、y=110），`APP_EXIT=0`；WSL2 Xvfb + `ibus 1.5.29` + `ibus-libpinyin 1.15.7` + winit XIM：preedit 序列 `年→你→你和→你哈→你好` → `ime commit="你好"`，`ime summary preedit_count=7 commit_count=1 last_commit="你好"`，候选窗 `ibus-ui-gtk3 359x64+100+100` 位于光标区域原点（x=100、y=100），`APP_EXIT=0`；macOS 原生拼音无 macOS 环境 | ☑ Linux `fcitx5` + `ibus` 通过；macOS 已搁置（2026-12-31 决定，不再作为验收项） |
 | S9 | winit/servo 壳层接线（真实窗口 + 合成面/GPU Fence + 覆盖层） | `tools/shell-servo-smoke`：winit 0.30 事件循环 + `shell-compositor` 合成面/GPU Fence + 真实 Servo `RenderingContext` 直接接线（`HeadlessTileContext`：surfman Generic + `RenderingContext`），WSL2 Xvfb 实跑 `frames=9700 fences_ok=9700 panes=2 active_surfaces=1`、回读 `pixels=480000 non_blank=480000 red=477474`、`title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`（无 panic/segfault）；Windows 原生（surfman WGL）实跑 `frames=7300 fences_ok=7301`、回读 `pixels=480000 non_blank=480000 red=478239`、`APP_EXIT=0`；WSL2 追加真实 GL Fence（`gl_fences_ok=3540`）与 4 窗格 GPU 合成 pass（`gl.blit_framebuffer` 合成到纹理 FBO 左上象限 + 3 个覆盖层象限，回读 `composite_pixels=480000 composite_red=119377 composite_green=120000 composite_blue=120000 composite_yellow=120000`、`panes=5 active_surfaces=4`、`APP_EXIT=0`）；Windows 原生（surfman WGL，真实 GPU 驱动）重编后 4 窗格 GPU 合成 pass 两次一致：`frames=1160/1220 fences_ok=1161/1221 gl_fences_ok=1161/1221 panes=5 active_surfaces=4 composite_pixels=480000 composite_red=119561 composite_green=120000 composite_blue=120000 composite_yellow=120000 title="Shell Servo S9" load_status="Complete"`、`APP_EXIT=0`；`tools/winit-smoke` 另验证真实 winit 窗口 + 键位驱动平铺/命令面板 + 合成面 `present`/`wait_fence` | ☑ 本机已验证（WSL2 Xvfb + Windows 原生 WGL 真实 GPU 驱动） |
 
 **Gate 2 第 1 项结论**：S1–S7、S9 本机可验证部分通过（S9 含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass）；S8 Linux `fcitx5` 部分通过（WSL2 Xvfb + fcitx5 pinyin + winit XIM）；macOS 原生拼音需在 macOS 平台补验。
@@ -190,7 +190,7 @@ D:\capy-build\servo-target\debug\shell-servo-smoke.exe
 ## 6. 结论
 
 - Gate 0、Gate 1、Gate 2 第 2 项、Gate 3 三个仓库侧的本机可验证判据全部通过，证据见各仓探针清单。
-- Gate 2 第 1 项（`human-shell`）为 ◑ 进行中：S1–S7、S9 本机可验证部分通过（含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass），S8 Linux `fcitx5` + `ibus` 两部分通过；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**（原「需在 macOS 平台补验。
+- Gate 2 第 1 项（`human-shell`）为本机可验证部分通过：S1–S7、S9（含 WSL2 与 Windows 原生 WGL 上的真实 GL Fence 与 4 窗格 GPU 合成 pass），S8 Linux `fcitx5` + `ibus` 均通过；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**。
 - 所有未验证项已在 §4 明确列出，未计入通过。
 
 ## 2026-12-30/31 复跑记录（第三个 15 小时）
@@ -257,3 +257,14 @@ D:\capy-build\servo-target\debug\shell-servo-smoke.exe
 - **稳定性第三阶段 · 300 s soak（含 `0008` 的 `servo-bridge`）**：301.3 s / 192 轮 / **0 错误** / 18 节点稳定；`browserd-mcp` RSS 7380→8008 KB（max 8008 KB），`servo-bridge` RSS 299144→314876 KB（max 319376 KB，期间 GC 回落）；对照 0007 的 300 s soak（300.8 s / 190 轮 / 0 错误 / bridge 300864→287164 KB，max 319432 KB）同一量级，无回退。
 - **`servo-core` wpt-smoke CI（16 补丁链）**：run `53085754691`（`c0065c0`，0004–0010 链）**success**：step 6 clone+patches ✓、step 7 build servoshell ✓（6m17s）、step 8 WPT subset ✓（3m40s）；run `53086759422`（`652e10f`，含 `0011` 的 16 补丁链）**success**：step 6 `clone servo v0.9.0 + fork patches (incl. 0004-0011)` ✓（27s）、step 7 build servoshell ✓（8m54s）、step 8 WPT subset ✓（4m16s）。
 - **开销备注**：`0008` 在 `handle_messages` 每批消息读一次 `JSGC_BYTES`（`JS_GetGCParameter`），`PROBE_N=1500` 导航探针从 30.5 s（0007）到 31.6 s（0008–0010），约 +3.6%，可接受。
+
+
+## 2027-01-01 第八至十一轮增量（`human-shell` `v1.3.5`–`v1.3.8` / 根 `v3.7.5`–`v3.7.8`）
+
+- 门禁结论不变：Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧通过；Gate 2 第 1 项本机可验证部分通过（S8 Linux `fcitx5` + `ibus` 通过，macOS 已搁置）——**验收口径内无缺口**。
+- 第八轮：`trusted-types` P2 结案（`crypto.subtle` 已暴露，`script-enforcement-008/009` 2/2、`WebCryptoAPI/digest/` 2/2、`trusted-types/` 250/249 唯一意外单跑通过）；`shell-launch` 缩放持久化、地址栏 `about:`/`file:`、另存页面绝对 URL、图谱 Spool 原子读取。
+- 第九轮：`WebCryptoAPI/` 全目录 **340/340 as expected**（226.4 s，`EXIT=0`）；`shell-launch` 下载 / 标签页持久化 / 历史删除 / 书签改名。
+- 第十轮：`Shift+Enter` 查找上一个、`Ctrl+Shift+T` 重开标签页、`upload-release-exe.sh`；**1 小时 soak** `seconds=3600.2 / cycles=2319 / errors=0 / nodes_last=18`（`/tmp/soak-3600.json`）。
+- 第十一轮：`shell-launch-ci.yml`（fmt + 8 单测 + Xvfb `regression.sh` + `cargo llvm-cov` 8.6%，门槛 8）run `53123481632`/`53126701103` success；Windows `shell-launch.exe` 改 `--release`（118259712 B，SHA256 `b64a24373b6f7862217ee3694709f6230601b2d934ac086b66ec91f124783555`）；`browserd-mcp` 内存上限修复（`servo-core` `ec1e362`）+ 40 分钟 soak（`seconds=2401.2 / cycles=1501 / errors=0`，`browserd-mcp` RSS 持平 9920 KB 达 690 s / 432 轮）；查找大小写不敏感、下载上限 16 MiB；测试 `servo-core` 42（Linux）/ 41（Windows）、`human-shell` 40、`browse-graph` 24、`shell-launch` 8；WPT 累计 71655 / 60078（83.8%，所有顶层目录已跑完）。
+- 发布：`human-shell` `v1.3.8`（Release id `506381629`，notes `C:/tmp/rel-hs-138.md`）；根仓 `v3.7.8`（Release id `506389272`，notes `C:/tmp/rel-root-378.md`）；`servo-core` `2b3cf76`；`browse-graph` 无改动（`196b268`）。
+- 仍未做：上游 Servo 能力缺口（B 类：媒体栈、Navigation API、Service Worker、WebRTC 等）与 `shell-launch` 体验长尾（C 类）见 `CoDriving-进度总览.md`。

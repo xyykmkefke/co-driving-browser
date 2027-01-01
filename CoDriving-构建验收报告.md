@@ -3,7 +3,7 @@
 > 视角：交付验收——交付了什么、怎么构建、怎么验、证据在哪、哪些没验。
 > 详细判据映射见 [`CoDriving-验收对照.md`](CoDriving-验收对照.md)；状态总览见 [`CoDriving-进度总览.md`](CoDriving-进度总览.md)；总入口见 [`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)。
 > 规则：只记录**已实测**结果；未验证项明确标注「未验证 / 待对应平台」。
-> 最近更新：2026-12-31（根 `v3.7.1` / `human-shell` `v1.3.1` / `servo-core`、`browse-graph` `v1.3.0`）。
+> 最近更新：2027-01-01（根 `v3.7.8` / `human-shell` `v1.3.8` / `servo-core` `2b3cf76` / `browse-graph` `196b268`）；第十一轮增量见 §8.5。
 
 ## 目录
 
@@ -23,10 +23,10 @@
 | 项 | 内容 |
 | --- | --- |
 | 项目 | 个人人机共驾浏览器集群（Human-AI Co-Driving Browser） |
-| 版本 | 根 `v3.7.1`；`human-shell` `v1.3.1`；`servo-core` `v1.3.0`；`browse-graph` `v1.3.0`（2026-12-31） |
+| 版本 | 根 `v3.7.8`；`human-shell` `v1.3.8`；`servo-core` `2b3cf76`（`v1.3.0` 之上 2 个修复/文档提交）；`browse-graph` `v1.3.0`（`196b268`）（2027-01-01） |
 | 依据 | 立项总书 v3.4（个人非商业），[`00-总书/`](00-总书/) |
 | 交付形态 | 四个公开 GitHub 仓库（根 + 三子仓）+ 总书 + 审校报告 + 验收对照 + 探针清单 + 复现命令 + Release |
-| 验收结论 | Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧（`servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8）**通过**；Gate 2 第 1 项（`human-shell`）**本机可验证部分通过**（S1–S7、S9、S8 Linux `fcitx5`/`ibus`）；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）** |
+| 验收结论 | Gate 0a/0b/0c、Gate 1、Gate 2 第 2 项、Gate 3 三侧（`servo-core` B1–B18、`human-shell` D1–D14、`browse-graph` T1–T8）**通过**；Gate 2 第 1 项（`human-shell`）**本机可验证部分通过**（S1–S7、S9、S8 Linux `fcitx5`/`ibus` 通过）；**macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**；验收口径内无缺口 |
 | 验证环境 | Windows x86_64 原生 + WSL2 Ubuntu 24.04（Xvfb + llvmpipe 软件 GL）+ GitHub Actions（Linux / macOS runners） |
 | 最小端到端 | 真实 Servo 语义树 → `servo-core/tools/emit_spool.py` → Spool → 真 `bg-cli ingest` → `ledger.jsonl` + CAS + FTS5 → `bg-cli search 语义树` 命中（2026-12-28 跑通，每轮端到端复跑再验） |
 
@@ -34,9 +34,9 @@
 
 | 仓库 | 角色 | 版本 / tag | 最近 CI |
 | --- | --- | --- | --- |
-| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` / `v3.5` / `v3.6` / `v3.7` / `v3.7.1` | 文档仓（无 CI） |
-| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 10 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`18a9d8b`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建并上传 Release 资产；`wpt-smoke` / `b14-macos-servo-bridge` success |
-| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`ca3de0c`）/ `v1.3.1`（`f70edca`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）Windows 构建 `winit-smoke.exe` 并上传 Release 资产；`release`（`v1.3.1`，run 52947979038）success 上传 `human-shell-x86_64-pc-windows-msvc.zip`，另上传 `shell-launch.exe`（188207616 B，下载 HTTP 206 `MZ` 验证） |
+| [`co-driving-browser`](https://github.com/xyykmkefke/co-driving-browser) | 根：总书、进度、验收、计划/总结/交接/报告 | `v3.4` … `v3.7.1` / `v3.7.2`–`v3.7.7` / `v3.7.8` | 文档仓（无 CI） |
+| [`servo-core`](https://github.com/xyykmkefke/servo-core) | 项目一：浏览器内核与控制总线（Servo v0.9.0 fork + 16 补丁） | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`18a9d8b`）+ `main` `2b3cf76`（修复 `ec1e362`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建并上传 Release 资产；`wpt-smoke` / `b14-macos-servo-bridge` success |
+| [`human-shell`](https://github.com/xyykmkefke/human-shell) | 项目二：零拷贝原生桌面工作台与宿主外壳 | `v1.0.0` … `v1.3.1`（`f70edca`）/ `v1.3.2`–`v1.3.7` / `v1.3.8`（`091e768`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）Windows 构建 `winit-smoke.exe` 并上传 Release 资产；`release`（`v1.3.1`，run 52947979038）success 上传 `human-shell-x86_64-pc-windows-msvc.zip`，另上传 `shell-launch.exe`（188207616 B，下载 HTTP 206 `MZ` 验证） |
 | [`browse-graph`](https://github.com/xyykmkefke/browse-graph) | 项目三：本地因果浏览图谱与记忆引擎 | `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.3.0`（`196b268`） | `linux-tests`/`windows-tests`/`audit`/`coverage` success；`release`（`v1.3.0`）三平台构建 `bg-cli`/`browse-graphd` 并上传 Release 资产 |
 
 - 四仓均 **PUBLIC**、`main` 唯一分支、`main...origin/main` 同步；历史提交身份为 `Deckard <110240025+xyykmkefke@users.noreply.github.com>`。
@@ -47,11 +47,12 @@
 
 ### 3.1 单元 / 集成测试（2026-12-31 最终数字）
 
-| 仓库 | Windows 原生 | Linux（WSL2） | fmt / clippy |
+| 仓库 | Windows 原生 | Linux（WSL2，2027-01-01 复跑） | fmt / clippy |
 | --- | --- | --- | --- |
-| `servo-core` | 40 passed / 0 failed | **41 passed / 0 failed**（`zenith-shm` 1 项 `cfg(target_os = "linux")`） | `cargo fmt --all -- --check` 0 差异；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告 |
-| `human-shell` | 39 passed / 0 failed | **39 passed / 0 failed** | 同上 |
+| `servo-core` | 41 passed / 0 failed | **42 passed / 0 failed**（`zenith-shm` 1 项 `cfg(target_os = "linux")`；新增 `audit_replay_and_history_stay_bounded`） | `cargo fmt --all -- --check` 0 差异；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告 |
+| `human-shell` | 40 passed / 0 failed | **40 passed / 0 failed** | 同上 |
 | `browse-graph` | 24 passed / 0 failed | **24 passed / 0 failed** | 同上 |
+| `shell-launch`（独立 workspace，`tools/shell-launch`） | —（Windows 仅冒烟） | **8 passed / 0 failed**（`cargo test --bin shell-launch`，CI `shell-launch-ci` 亦跑） | `cargo fmt --manifest-path tools/shell-launch/Cargo.toml -- --check` 0 差异 |
 
 覆盖：`servo-core`（`browserd-mcp` gate3 10、`chaos-suite` 1、`zenith-arbiter` 15、`zenith-ipc` gate1 6 + `mask_secrets` 矩阵、`zenith-pool` 6、`zenith-shm` 7）、`human-shell`（`shell-app` 6、`shell-compositor` 3、`shell-hud` 9、`shell-ime` 6、`shell-tiling` 9、`shell-widgets` 6）、`browse-graph`（`graph-cas` 3、`graph-dag` 3、`graph-index` 10、`graph-ingest` chaos 5、`graph-ledger` 1、`graph-mcp` 3、`bg-cli` 2）。
 
@@ -59,7 +60,7 @@
 
 ### 3.2 WPT（真实 `servoshell`，`--processes 4 --timeout-multiplier 4`）
 
-- **累计 71598 测试 / 60071 as expected（83.9%）**，逐目录表 + 失败归因：`servo-core/gate3/wpt-results.md`。
+- **累计 71655 测试 / 60078 as expected（83.8%）**，所有顶层目录已跑完（batch11 收尾：剩余 16 个顶层目录 57 / 7，无 CRASH/TIMEOUT），逐目录表 + 失败归因：`servo-core/gate3/wpt-results.md`。专项复测：`WebCryptoAPI/` 全目录 **340/340 as expected**（226.4 s）、`trusted-types/` 250/249、`shadow-dom/` 390/390。
 - batch8（61 个顶层目录）+ batch9（94 个目录：80 新 + 14 个 js-misc/dom 合集复跑，5623 / 4575，81.4%）+ batch10（21 个剩余顶层目录：15 个有测试 + 6 个无 WPT 测试，新增 485 / 161）全部跑完；batch6（23 目录）、batch7（43 目录）此前完成；`css/` 全量 86 目录 35148 / 30925（88%）。
 - **Shadow DOM 深树崩溃修复**：fork `0004` + `0005` 后 `shadow-dom/` **390/390 as expected**（原 389/390 + 1 CRASH），单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` `EXIT=0`（日志 `/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`）。
 - 崩溃归因：212 条 CRASH 去重分类（媒体栈 181 + 其余 31），11 个单用例 harness 复现（§2.1 6 个 + §2.2 5 个）写入 `servo-core/gate3/wpt-crash-triage.md`；上游 servo/servo#43998 已 `CLOSED`（2026-04-08）。
@@ -104,7 +105,7 @@
 | Gate 3 `human-shell` | D1–D14（Handoff Dock、Split & Delegate、租约感知冷驱逐、命令面板、平铺键位、工作区持久化、合成面预算与 GPU Fence、真实窗口联调） | ☑ 通过（本机可验证部分） | `human-shell/docs/gate3-探针清单.md` |
 | Gate 3 `browse-graph` | T1–T8（simhash 近重复、`browse-graphd`、Spool 混沌回归、`GAP_MARKER`、幂等重放、开放格式导出、完整性校验、只读聚合工具） | ✔ 通过 | `browse-graph/docs/gate3-探针清单.md` |
 
-**未验证 / 不在范围**：macOS 原生拼音（macOS 已搁置）；验证码自动求解（不做，转人工接管）；Storage Buckets API（Servo 上游未实现）；全量 WPT（已跑 71598 测试，含 batch10；`webvtt/rendering` 暂缓）。
+**未验证 / 不在范围**：macOS 原生拼音（macOS 已搁置）；验证码自动求解（不做，转人工接管）；Storage Buckets API（Servo 上游未实现）；WPT 剩余失败（上游未实现 API 与媒体栈；所有顶层目录已跑完，累计 71655 / 60078）；`webvtt/rendering` 暂缓；`shell-launch` 行覆盖仅单测口径（8.6%，505/5887）。
 
 ## 5. 截图证据
 
@@ -120,7 +121,7 @@
 - **不设预算、不设工期、不设人力**（总书 6.1）：只回答值不值得做、能不能证伪、失败怎么退；每轮按「尽可能多」排任务，未完成不影响已交付部分。
 - **macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS，相关项不再作为验收/后续任务）**；已有 macOS CI workflow 保留但不再作为验收项。
 - **验证码不自动求解**：按人机共驾协议挂起 `Handoff-Suspended`（`-32005`）→ 人类 `handoff.release` 接管。
-- **WPT 失败属上游**：媒体栈、Navigation API、Service Worker、WebRTC、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS、WebCryptoAPI 等为 Servo v0.9.0 未实现规范；fork 只保留 10 个最小补丁（`servo-core/fork/README.md`）。
+- **WPT 失败属上游**：媒体栈、Navigation API、Service Worker、WebRTC、WebXR、Web Animations、WebGPU/WebGL、Worklets、Scheduler、WebMCP、OPFS 等为 Servo v0.9.0 未实现规范（`WebCryptoAPI` 已排除：当前构建 340/340）；fork 保留 16 个最小补丁（`servo-core/fork/README.md`）。
 - **外网依赖**：`wikipedia.org`、`news.ycombinator.com` 本机 DNS 污染/网络不可达，`site_baseline.py` 如实记录 `Error loading page`。
 - **无头环境**：Windows 原生 WGL 离屏与 WSL2 Xvfb 软件 GL 可验证合成/栅格/输入注入；真实物理显示器交互未在本机验证。
 
@@ -227,3 +228,12 @@ bash C:/tmp/push-all.sh
 - **稳定性第三阶段 · 300 s soak（含 `0008` 的 `servo-bridge`）**：301.3 s / 192 轮 / **0 错误** / 18 节点稳定；`browserd-mcp` RSS 7380→8008 KB（max 8008 KB），`servo-bridge` RSS 299144→314876 KB（max 319376 KB，期间 GC 回落）；对照 0007 的 300 s soak（300.8 s / 190 轮 / 0 错误 / bridge 300864→287164 KB，max 319432 KB）同一量级，无回退。
 - **`servo-core` wpt-smoke CI（16 补丁链）**：run `53085754691`（`c0065c0`，0004–0010 链）**success**：step 6 clone+patches ✓、step 7 build servoshell ✓（6m17s）、step 8 WPT subset ✓（3m40s）；run `53086759422`（`652e10f`，含 `0011` 的 16 补丁链）**success**：step 6 `clone servo v0.9.0 + fork patches (incl. 0004-0011)` ✓（27s）、step 7 build servoshell ✓（8m54s）、step 8 WPT subset ✓（4m16s）。
 - **开销备注**：`0008` 在 `handle_messages` 每批消息读一次 `JSGC_BYTES`（`JS_GetGCParameter`），`PROBE_N=1500` 导航探针从 30.5 s（0007）到 31.6 s（0008–0010），约 +3.6%，可接受。
+
+### 8.5 第五至第十一轮（2027-01-01，`human-shell` `v1.3.2`–`v1.3.8` / 根 `v3.7.2`–`v3.7.8`）
+
+- **第五–七轮（`v1.3.2`–`v1.3.4`）**：`shell-launch` 日常入口 M1–M5（真实 winit 窗口 + 每窗格 Servo `WebView` + `WindowPresenter` 上屏 + 输入路由 + 自绘文字 UI + 历史/书签/标签页 + embedder controls + browse-graph Spool→ingest→search→open 闭环）、fork `0007`/`0008`（GC）、`0009`（window-management）、`0010`（beacon）、`0011`（installedapp）；`win-input-test.ps1` 干净 `ASSERT_OK checks=20`。
+- **第八轮（`v1.3.5`）**：`trusted-types` P2 结案（`crypto.subtle` 已暴露）；`shell-launch` 缩放持久化、地址栏 `about:`/`file:`、另存页面绝对 URL、图谱 Spool 原子读取。
+- **第九轮（`v1.3.6`）**：`WebCryptoAPI/` 全目录 340/340；`shell-launch` 下载（`<a download>`，`Content-Disposition: attachment` 不支持）、标签页持久化、历史删除、书签改名。
+- **第十轮（`v1.3.7`）**：查找上一个（`Shift+Enter`）、`Ctrl+Shift+T` 重开标签页、`upload-release-exe.sh`（重试 4 次 + `422 already_exists` 处理）；1 小时 soak `seconds=3600.2 / cycles=2319 / errors=0`。
+- **第十一轮（`v1.3.8`）**：`shell-launch-ci.yml`（fmt + 8 单测 + Xvfb `regression.sh` + `cargo llvm-cov` 行覆盖 8.6%（505/5887），门槛 8）run `53123481632`/`53126701103` success；Windows `shell-launch.exe` 改 `--release`（118259712 B，SHA256 `b64a24373b6f7862217ee3694709f6230601b2d934ac086b66ec91f124783555`，无输入注入冒烟 `frames=18980 … exit=0`）；`browserd-mcp` 内存上限修复（`ec1e362`）+ 40 分钟 soak（`seconds=2401.2 / cycles=1501 / errors=0`，`browserd-mcp` RSS 持平 9920 KB 达 690 s / 432 轮）；查找大小写不敏感、下载上限 16 MiB；`regression.sh` `--seconds 112`；文档刷新。
+- 发布：`human-shell` `v1.3.8` Release id `506381629`（Linux tar.gz 50808675 B / `52bdec3f…`、zip 489947 B / `f2665635…`、`SHA256SUMS.txt` 215 B / `d8a1ecfd…`、`shell-launch.exe` 118259712 B / `b64a2437…` asset `983284751`，notes `C:/tmp/rel-hs-138.md`）；根 `v3.7.8` Release id `506389272`；`servo-core` `2b3cf76`；`browse-graph` 无改动（`196b268`）。

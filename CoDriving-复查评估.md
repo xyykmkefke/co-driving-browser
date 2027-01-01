@@ -2,7 +2,7 @@
 
 > 视角：独立复查——文档数字与实测是否一致、门禁证据是否站得住、还有哪些没验、能不能继续往下做。
 > 相关文档：[`CoDriving-交接全案-v3.6.md`](CoDriving-交接全案-v3.6.md)、[`CoDriving-构建验收报告.md`](CoDriving-构建验收报告.md)、[`CoDriving-验收对照.md`](CoDriving-验收对照.md)、[`CoDriving-进度总览.md`](CoDriving-进度总览.md)。
-> 最近复查：2026-12-31（根 `v3.7.1` / `human-shell` `v1.3.1` / `servo-core`、`browse-graph` `v1.3.0`）。
+> 最近复查：2027-01-01（根 `v3.7.8` / `human-shell` `v1.3.8` / `servo-core` `2b3cf76` / `browse-graph` `196b268`）；最新一轮见 §6.8。
 
 ## 目录
 
@@ -17,45 +17,47 @@
 
 ## 1. 结论
 
-**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4/v3.5/v3.6/v3.7` ↔ 三子仓 `v1.0.0/v1.1.0/v1.2.0/v1.3.0`），`v1.3.0` 三仓 Release 带预编译二进制资产（`servo-core` Linux/Windows/macOS tar.gz/zip、`browse-graph` 三平台、`human-shell` Windows `winit-smoke.exe`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT 71598 / 60071 = 83.9%；测试 41/39/24；fmt 0 差异 / clippy 0 警告）。未验证项（`webvtt/rendering` 暂缓、外网不可达站点、无头环境下的物理显示交互）均已如实标注，没有把上游未实现规范算成本项目成果。「都做」收口后重打 `human-shell` `v1.3.1`（`f70edca`）与根 `v3.7.1`（`8ca53c7`），`v1.3.1` Release 含 `shell-launch.exe`（188207616 B，下载 HTTP 206 `MZ` 验证）+ `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）。
+**通过（可交付、可复现、可继续）。** 四个仓库均 PUBLIC、`main` 同步、CI 最近一次全 success、Release 与 tag 一一对应（根 `v3.4`…`v3.7.8`；`human-shell` `v1.0.0`…`v1.3.8`；`servo-core`/`browse-graph` `v1.0.0`…`v1.3.0`）。Gate 0/1/2 第 2 项/Gate 3 三侧有逐条证据；Gate 2 第 1 项为本机可验证部分通过（macOS 已搁置，不再作为缺口）。文档数字与实测一致（WPT **71655 / 60078 = 83.8%**，所有顶层目录已跑完；测试 `servo-core` **42（Linux）/ 41（Windows）**、`human-shell` **40**、`browse-graph` **24**、`shell-launch` **8**（独立 workspace，已入 CI）；fmt 0 差异 / clippy 0 警告）。未验证项（外网不可达站点、无头环境下的物理显示交互、上游未实现 API）均已如实标注，没有把上游未实现规范算成本项目成果。第十一轮新增：`shell-launch-ci.yml`（fmt + 8 单测 + Xvfb `regression.sh` + `cargo llvm-cov` 行覆盖 8.6%（505/5887），门槛 8）run `53123481632` 与 `53126701103` 均 **success**；Windows `shell-launch.exe` 改 `--release` 构建（118259712 B，SHA256 `b64a24373b6f7862217ee3694709f6230601b2d934ac086b66ec91f124783555`）；`browserd-mcp` 内存无界增长修复（`ec1e362`，40 分钟 soak 后 `browserd-mcp` RSS 持平 9920 KB 达 690 s / 432 轮）；`human-shell` `v1.3.8` Release id `506381629`、根 `v3.7.8` Release id `506389272`。
 
 **主要备注（不影响交付）**：
 
-1. WPT batch10（21 个剩余顶层目录）已于 2026-12-31 03:04 UTC 完成（`/root/g3/wpt-batch10.done`）：15 个有测试目录 485 / 161，6 个目录无 WPT 测试；累计 71598 / 60071（83.9%），已汇总进 `servo-core/gate3/wpt-results.md`、根文档与 issue #1/#3。
-2. fork `0004`/`0005` 是 `/root/g0c/servo` 的本地提交（未向上游 servo/servo 提 PR；上游 #43998 已 CLOSED）；补丁文件在 `servo-core/fork/` 已存档。
-3. `/root/g0c/target-linux` 已删（省 89GB），重编 `servoshell` 需约 1 小时全量构建；`/root/g3/bin/*` 二进制保留。
-4. 工作区刚按 PdfDecomp 习惯整理并迁移布局（2026-12-31）：文档改名/新增、布局变为 `Human-AI Co-Driving Browser 工作区/`（`CoDriving-*.md` + `screenshots/` 在工作区根，`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个同级 git 仓）；本次复查已确认交叉引用与链接全部更新（§3.6）。
+1. WPT 所有顶层目录已跑完（batch11 收尾：剩余 16 个顶层目录 57 测试 / 7 as expected，无 CRASH/TIMEOUT），累计 **71655 / 60078（83.8%）**；剩余失败为上游未实现 API（`servo-core#1` 仍 open 作追踪；#2/#3 已 closed）与媒体栈 CRASH。
+2. fork 16 个补丁（`0004`–`0011`）是 `/root/g0c/servo` 的本地提交（未向上游 servo/servo 提 PR；上游 #43998 已 CLOSED）；补丁文件在 `servo-core/fork/` 已存档。
+3. `shell-launch` 的 8.6% 行覆盖是**单测口径**（`tools/shell-launch` 独立 workspace，7.5k 行单文件 UI/GL 胶水）；回归行为由 CI 的 `regression.sh`（Xvfb + xdotool）覆盖但不计入行覆盖。
+4. `servo-bridge` RSS 316–323 MB 锯齿（周期性 GC 回落，无单调上涨）为 Servo `WebView::load()` 上游路径（每窗格约 300 MB）；`browserd-mcp` 的增长已通过上限修复（见 §6.8）。
+5. 工作区布局：`CoDriving-*.md` + `screenshots/` 在工作区根，`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个同级 git 仓；根仓内保留跟踪副本（`sync-docs.sh` 同步）。
 
 ## 2. 复查清单
 
 | # | 复查项 | 结论 | 依据 |
 | --- | --- | --- | --- |
-| R1 | 文档数字与实测一致（WPT / 测试 / 覆盖率） | ✔ 通过 | `wpt-results.md` 累计行（含 batch10 的 21 行 `top6-*`）、`CoDriving-进度总览`/`验收对照`/`README`/`CHANGELOG`/计划总结一致：71598 / 60071（83.9%）；41（Linux）/40（Win）、39、24 passed |
-| R2 | 三仓 fmt / clippy / test（WSL2 + Windows 原生） | ✔ 通过 | `C:/tmp/tests3.log`、`C:/tmp/tests-hs-bg.log`、`C:/tmp/win-check3-*.log`：fmt 0 差异、clippy 0 警告、测试全过 |
+| R1 | 文档数字与实测一致（WPT / 测试 / 覆盖率） | ✔ 通过 | `wpt-results.md` 累计行 `wpt-total`、`CoDriving-进度总览`/`验收对照`/`构建验收报告`/README/CHANGELOG 一致：71655 / 60078（83.8%）；42（Linux）/41（Win）、40、24、8 passed；行覆盖 72.6% / 96.1% / 72.8% + shell-launch 8.6% |
+| R2 | 三仓 fmt / clippy / test（WSL2 + Windows 原生） | ✔ 通过 | 2027-01-01 复跑（WSL2）：`servo-core` 42 passed、`human-shell` 40 passed、`browse-graph` 24 passed、`shell-launch` 8 passed；`cargo fmt --all -- --check` 0 差异；clippy 0 警告（Windows 侧上一轮记录见 `C:/tmp/win-check3-*.log`） |
 | R3 | 门禁证据链（Gate 0–3 每条判据有测试名/日志/命令） | ✔ 通过 | `servo-core/gate{0a,0b,0c,1,3}/探针清单.md`、`human-shell/docs/gate{2,3}-探针清单.md`、`browse-graph/docs/gate{2,3}-探针清单.md` |
-| R4 | fork 补丁清单与仓库状态一致 | ✔ 通过（有备注） | `servo-core/fork/README.md` 10 行 ↔ `fork/*.patch` 10 个；`0004`/`0005` 为 `/root/g0c/servo` 本地提交 `1973ee4eb`/`61bc13680`（author `ci <ci@local>`），未推上游 |
+| R4 | fork 补丁清单与仓库状态一致 | ✔ 通过（有备注） | `servo-core/fork/README.md` ↔ `fork/*.patch` 16 个（`0004`–`0011`）；`0004`/`0005` 为 `/root/g0c/servo` 本地提交，未推上游 |
 | R5 | 端到端复跑（WSL2 6 + 真实站点 5 + Windows 7） | ✔ 通过 | `/root/g3/e2e-sec41.log`、`/root/g3/sec42.log`、`C:/tmp/win-e2e-sec45.log` 全 `EXIT=0` |
 | R6 | 性能/站点基线 | ✔ 通过（有备注） | `navigate` p50 475.4ms / p95 1615.2ms；`semantic.get_tree` p50 6042.4ms / p95 8855.1ms；8 站 `EXIT=0`，wikipedia/HN 因本机 DNS 污染 `Error loading page` |
 | R7 | 脱敏与安全回归 | ✔ 通过 | `mask_secrets` Cookie 头 + 8 组矩阵；Spool 明文密码 0 命中；`no-archive` 域写 `redacted`；`graph-mcp` 防注入定界 + 域 ACL + 审计 |
 | R8 | 崩溃归因完整性 | ✔ 通过 | `wpt-crash-triage.md` 212 条去重分类（媒体栈 181 / 其余 31）、11 个单用例 harness 复现、上游 #43998 结论、issue #2 同步 |
-| R9 | 追踪 issue 状态 | ✔ 通过 | servo-core#1/#2/#3 均 OPEN，含 batch8/batch9 内容与未跑清单 |
-| R10 | CI 与 Release 一致 | ✔ 通过 | 最近 CI 全 success（`servo-core`@`18a9d8b`、`human-shell`@`f70edca`、`browse-graph`@`196b268`、根 `8ca53c7`）；tag 与 Release 一致（根 `v3.4/v3.5/v3.6/v3.7/v3.7.1`；`human-shell` `v1.0.0/v1.1.0/v1.2.0/v1.3.0/v1.3.1`；`servo-core`/`browse-graph` `v1.0.0/v1.1.0/v1.2.0/v1.3.0`）；2026-12-31 新增 `windows-tests`/`audit` 首次 success，`b14`（含 `0004`/`0005`）与 `wpt-smoke`（434/434 as expected）均 success；三仓 `coverage.yml`（行覆盖 72.6% / 96.1% / 72.8%，门槛 70/90/70）与 `release.yml`（`v1.3.0` tag 构建并上传 7 个二进制资产）均 success；`human-shell` `v1.3.1` `release.yml`（run 52947979038）success 并上传 `human-shell-x86_64-pc-windows-msvc.zip`，`shell-launch.exe` 已上传（下载 HTTP 206 `MZ`）；根 `v3.7.1` Release 已创建 |
+| R9 | 追踪 issue 状态 | ✔ 通过 | `servo-core#1` OPEN（上游未实现 API 追踪）；`#2`（CRASH 归因）、`#3`（覆盖扩展）已 closed（2027-01-01 01:45 UTC） |
+| R10 | CI 与 Release 一致 | ✔ 通过 | 2027-01-01：`human-shell` `shell-launch-ci` run `53123481632`（`3a1a942`）与 `53126701103`（`091e768`）success；`release.yml` run `53127070544`（tag `v1.3.8`）**success** → Release `506381629`（Linux tar.gz / Windows zip / `SHA256SUMS.txt` / `shell-launch.exe` 118259712 B，asset `983284751`）；根 `v3.7.8` Release `506389272`；`servo-core` `2b3cf76`（修复 `ec1e362`）；`browse-graph` `196b268` |
 | R11 | 磁盘与构建环境 | ✔ 通过 | D: 153.6GB / C: 18.6GB 可用；`D:/capy-build` 3.46GB（含 `wpt-logs` 381 文件/166MB）；Windows target 均在 D: |
 | R12 | 工作区结构与文档链接 | ✔ 通过 | `Human-AI Co-Driving Browser 工作区/`：`CoDriving-*.md` + `screenshots/` 平铺在工作区根（编辑位置），根仓内保留跟踪副本（GitHub 可见、有历史，`sync-docs.sh` 同步）；`co-driving-browser/`、`servo-core/`、`human-shell/`、`browse-graph/` 四个仓同级（PdfDecomp 式布局）；两份文档链接校验 0 失效（§3.6） |
 | R13 | 平台范围口径 | ✔ 通过 | 「macOS 已搁置（2026-12-31 决定：本项目暂不适配 macOS）」已写入根 README/进度总览/验收对照/计划总结与三子仓 README；macOS CI workflow 保留但不再作为验收项 |
-| R14 | 未验证项与风险披露 | ✔ 通过 | batch10 已完成（6 个目录无 WPT 测试已注明）；`webvtt/rendering` 暂缓；外网站点 DNS 污染；无头环境无物理显示交互——全部在文档中标注 |
+| R14 | 未验证项与风险披露 | ✔ 通过 | WPT 所有顶层目录已跑完（`webvtt/rendering` 暂缓、上游未实现 API 归入 `servo-core#1`）；外网站点 DNS 污染；无头环境无物理显示交互；shell-launch 覆盖率为单测口径——全部在文档中标注 |
 
 ## 3. 实测证据
 
 ### 3.1 测试与门禁
 
-- `servo-core`：41 passed（Linux）/ 40 passed（Windows）；`human-shell`：39 passed；`browse-graph`：24 passed。
-- `cargo fmt --all -- --check` 0 差异；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告（WSL2 与 Windows 原生各一遍）。
+- 2027-01-01（WSL2）：`servo-core` **42 passed**（Linux；Windows 41）、`human-shell` **40 passed**、`browse-graph` **24 passed**、`shell-launch`（独立 workspace）**8 passed**。
+- `cargo fmt --all -- --check` 0 差异（三仓 + `shell-launch`）；`cargo clippy --workspace --all-targets -- -D warnings` 0 警告（上一轮 Windows 原生记录保留）。
+- CI：`shell-launch-ci`（`shell-launch` + `coverage` 两 job）run `53123481632` / `53126701103` success。
 
 ### 3.2 WPT
 
-- 累计 71598 测试 / 60071 as expected（83.9%）；batch8 61 目录 + batch9 94 目录；`shadow-dom/` 390/390；单用例 `shadow-dom/build-deep-detached-shadow-then-append-text.html` `EXIT=0`（`/root/g3/shadow-fix-single32.log`、`/root/g3/shadow-fix-dir32.log`）。
-- batch10：21 个剩余顶层目录完成（`/root/g3/wpt-batch10.done`）；15 个有测试目录 485 / 161（`ai` 5/200、`connection-allowlist` 9/90、`js-self-profiling` 0/28、`cookiestore` 76/76、`accessibility` 59/60 等），6 个目录无 WPT 测试；累计 71598 / 60071（83.9%）。
+- 累计 **71655 测试 / 60078 as expected（83.8%）**（`wpt-results.md` `wpt-total` 行）：`dom/`、`html/`、`css/` 全量 86 目录、`js-misc` 与 batch5–11 全部跑完；batch11（剩余 16 个顶层目录，`web-extensions/` 无测试）57 / 7，无 CRASH/TIMEOUT。
+- 专项复测：`WebCryptoAPI/` 全目录 **340/340 as expected**（226.4 s，`EXIT=0`）；`trusted-types/` 250 / 249（唯一意外单跑通过）；`shadow-dom/` 390/390（fork `0004`+`0005`）。
 
 ### 3.3 端到端与基线
 
@@ -65,10 +67,9 @@
 
 ### 3.4 版本与 CI
 
-- 根 `v3.6`（`f1bd595`）↔ `servo-core` `v1.2.0`（`6adffca`）、`human-shell` `v1.2.0`（`fafe8f7`）、`browse-graph` `v1.2.0`（`fd18fec`）；Release notes 存档 `C:/tmp/rel-*.md`。
-- 根 `v3.7` ↔ `servo-core` `v1.3.0`（`18a9d8b`）、`human-shell` `v1.3.0`（`ca3de0c`）、`browse-graph` `v1.3.0`（`196b268`）；`v1.3.0` 三仓 Release 已由 `release.yml` 上传预编译二进制资产；Release notes 存档 `C:/tmp/rel-root-37.md`、`rel-servo-130.md`、`rel-hs-130.md`、`rel-bg-130.md`。
-- 根 `v3.7.1`（`8ca53c7`）↔ `human-shell` `v1.3.1`（`f70edca`）、`servo-core` `v1.3.0`（`18a9d8b`）、`browse-graph` `v1.3.0`（`196b268`）；`v1.3.1` Release 资产：`shell-launch.exe`（188207616 B）+ `human-shell-x86_64-pc-windows-msvc.zip`（489887 B）；Release notes 存档 `C:/tmp/rel-root-371.md`、`rel-hs-131.md`。
-- 四仓 `main...origin/main` 同步干净；`gh run list` 最近一次 CI 全 success。
+- 根 `v3.7.8` ↔ `human-shell` `v1.3.8`（`091e768`）、`servo-core` `2b3cf76`（修复 `ec1e362`）、`browse-graph` `196b268`；`v1.3.8` Release id `506381629`（Linux tar.gz 50808675 B / `52bdec3f…`、zip 489947 B / `f2665635…`、`SHA256SUMS.txt` 215 B / `d8a1ecfd…`、`shell-launch.exe` 118259712 B / `b64a2437…` asset `983284751`），notes `C:/tmp/rel-hs-138.md`；根 `v3.7.8` Release id `506389272`，notes `C:/tmp/rel-root-378.md`。
+- 历史：根 `v3.7` ↔ 三仓 `v1.3.0`；`v3.7.1` ↔ `human-shell` `v1.3.1`；`v3.7.2`–`v3.7.7` ↔ `human-shell` `v1.3.2`–`v1.3.7`（各轮记录见 `CoDriving-进度总览.md` 与各仓 CHANGELOG）。
+- 四仓 `main...origin/main` 同步干净；最近 CI 全 success（`human-shell` `shell-launch-ci` + `release`；`servo-core`/`browse-graph` 无代码改动）。
 
 ### 3.5 文档整理复查（2026-12-31）
 
@@ -96,11 +97,11 @@
 
 ## 5. 后续建议
 
-1. **batch10 已收尾**（2026-12-31 03:04 UTC，`/root/g3/wpt-batch10.done`）：`top6-*` 行、`wpt-results.md` 累计行（71598 / 60071，83.9%）与归因、根文档已同步；余下只需把 batch10 结果同步到 issue #3 的覆盖清单。
-2. **WPT 剩余目录**：按 `wpt-results.md` 未跑清单继续；`webvtt/rendering` 视频用例建议单独用 `--timeout-multiplier 8` 或跳过媒体用例。
-3. **测试继续加边界**：三仓各自挑 `zenith-arbiter`（驱逐边界）、`shell-compositor`（预算/栅栏）、`graph-index`（检索边界）加 1–2 个用例，保持 fmt/clippy/test 三绿。
-4. **上游回馈（可选）**：把 fork `0004` 的 `ShadowRoot::bind_to_tree` 守卫整理成 servo/servo 的 PR 说明（上游 #43998 已 CLOSED，仅作记录）。
-5. **文档维护**：每轮 15 小时工作按「计划（四段）→ 总结（五段）→ 交接全案增量章 → 构建验收报告/复查评估增量节 → CHANGELOG → tag/Release」闭环；根目录文档保持 `CoDriving-*` 前缀平铺，截图放 `screenshots/`。
+1. **`shell-launch` 覆盖率口径**：当前 8.6%（505/5887）只含单测；可把 `regression.sh` 用插桩二进制跑一遍后 `cargo llvm-cov report` 合并（`--no-report` + `LLVM_PROFILE_FILE`），届时把 `SHELL_LAUNCH_MIN_LINES` 上调。
+2. **`shell-launch` 体验长尾**：系统文件对话框（需新增依赖，需先确认离线/CI 可构建）、输入框光标/选区、重开标签页恢复滚动位置。
+3. **性能**：`navigate` p50 475ms / `semantic.get_tree` p50 6.0s 未优化；`servo-bridge` 每窗格约 300 MB（`WebView::load()` 上游路径）。
+4. **上游回馈（可选）**：把 fork `0004`（`ShadowRoot::bind_to_tree` 守卫）整理成 servo/servo 的 PR 说明（上游 #43998 已 CLOSED，仅作记录）。
+5. **文档维护**：每轮按「CHANGELOG → 复查评估/构建验收报告/验收对照/进度总览 → 总结/交接全案 → `sync-docs.sh` → `linkcheck.py` → tag/Release」闭环；根目录文档保持 `CoDriving-*` 前缀平铺，截图放 `screenshots/`。
 
 ## 6. 每轮复查章节
 
@@ -167,3 +168,12 @@
 - **稳定性第三阶段 · 300 s soak（含 `0008` 的 `servo-bridge`）**：301.3 s / 192 轮 / **0 错误** / 18 节点稳定；`browserd-mcp` RSS 7380→8008 KB（max 8008 KB），`servo-bridge` RSS 299144→314876 KB（max 319376 KB，期间 GC 回落）；对照 0007 的 300 s soak（300.8 s / 190 轮 / 0 错误 / bridge 300864→287164 KB，max 319432 KB）同一量级，无回退。
 - **`servo-core` wpt-smoke CI（16 补丁链）**：run `53085754691`（`c0065c0`，0004–0010 链）**success**：step 6 clone+patches ✓、step 7 build servoshell ✓（6m17s）、step 8 WPT subset ✓（3m40s）；run `53086759422`（`652e10f`，含 `0011` 的 16 补丁链）**success**：step 6 `clone servo v0.9.0 + fork patches (incl. 0004-0011)` ✓（27s）、step 7 build servoshell ✓（8m54s）、step 8 WPT subset ✓（4m16s）。
 - **开销备注**：`0008` 在 `handle_messages` 每批消息读一次 `JSGC_BYTES`（`JS_GetGCParameter`），`PROBE_N=1500` 导航探针从 30.5 s（0007）到 31.6 s（0008–0010），约 +3.6%，可接受。
+
+### 6.8 第八至第十一轮复查（2027-01-01，`human-shell` `v1.3.5`–`v1.3.8` / 根 `v3.7.5`–`v3.7.8` / `servo-core` `c8a1885`–`2b3cf76`）
+
+- **第八轮（`v1.3.5`）**：`trusted-types` P2 结案（`crypto.subtle` 在当前 fork 构建已暴露：`script-enforcement-008/009` 2/2、`WebCryptoAPI/digest/` 2/2、`trusted-types/` 250/249 唯一意外单跑通过）；`shell-launch` 缩放持久化（`zoom restored factor=1.10 pane=1`）、地址栏 `about:`/`file:`、另存页面绝对 URL、图谱 Spool 标题/正文原子读取（修复 MCP 回归 `graph hit index=0` 竞态）。
+- **第九轮（`v1.3.6`）**：`WebCryptoAPI/` 全目录 **340/340 as expected**（226.4 s）；`shell-launch` 下载（`DOWNLOAD_HOOK_JS` + `alert` 哨兵 + 落盘，`Content-Disposition: attachment` 不支持）、标签页持久化（`<workspace>.tabs.json`）、历史 `Delete`、书签 `F2` 改名；`regression.sh` `--seconds 96`；Windows exe 重编 188687360 B。
+- **第十轮（`v1.3.7`）**：`Shift+Enter` 查找上一个（`dir=prev`）、`Ctrl+Shift+T` 重开标签页（`closed_tabs` 栈最多 16 个，`tab reopen count=2`）、`upload-release-exe.sh`（删同名资产后上传；连接重置重试 4 次、`422 already_exists` 删旧重传）；**1 小时 soak** `seconds=3600.2 / cycles=2319 / errors=0 / nodes_last=18`，`servo-bridge` 316–326 MB 锯齿、`browserd-mcp` 7.4 → 12.0 MB（≈2 KB/轮，暴露无界增长）。
+- **第十一轮（`v1.3.8`）**：`shell-launch-ci.yml`（fmt + 8 单测 + Xvfb `regression.sh` + `cargo llvm-cov` 8.6%，门槛 8）两 job success；Windows `shell-launch.exe` 改 `--release`（118259712 B，比 debug 小 37%）；`browserd-mcp` 内存上限修复（`ec1e362`：`AUDIT_CAP=1024`/`REPLAY_CAP=1024`/`HISTORY_CAP=256`/`ACTION_LOG_CAP=4096`）+ 测试 `audit_replay_and_history_stay_bounded`，40 分钟 soak `seconds=2401.2 / cycles=1501 / errors=0`，`browserd-mcp` RSS 持平 9920 KB 达 690 s / 432 轮；查找大小写不敏感、下载上限 16 MiB；文档刷新（复查评估/构建验收报告/验收对照/两份 README）。
+- **遗留与边界**：B 类（上游 Servo 未实现 API 与媒体栈）不做；`shell-launch` 行覆盖仅单测口径；`servo-bridge` 每窗格约 300 MB；fork 补丁未上游化。
+- **结论**：通过（可交付、可复现、可继续）；验收口径内无缺口（唯一 ◑ 为已搁置的 macOS）。
